@@ -1275,7 +1275,7 @@ function buildFrost(){ let html='';
     let d='', x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const dd of DG) for(const poly of dd.p){ const r=poly[0]; let q=''; for(let j=0;j<r.length;j+=2){ const [a,b]=P(r[j],r[j+1]); x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); q+=(j?'L':'M')+a.toFixed(1)+' '+b.toFixed(1); } d+=q+'Z'; }
     // Lama's drawn card (round disc with the region's north edge): sized to the map height, set behind the map's east side as in her mock
-    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, mh=y1-y0, sc=mh*0.94/1189, sx=x0+0.42*mw, sy=y0+0.06*mh, wid=Math.max(w,sx+1292*sc), hgt=Math.max(h,sy+1189*sc);
+    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, mh=y1-y0, sc=mh*0.94/1189, sx=Math.min(x0+0.42*mw, w-1292*sc), sy=y0+0.06*mh, wid=Math.max(w,sx+1292*sc), hgt=Math.max(h,sy+1189*sc);
     f.style.left=left+'px'; f.style.top=top+'px'; f.style.width=wid+'px'; f.style.height=hgt+'px'; f.style.clipPath=`url(#fc${i})`;
     html+=`<clipPath id="fc${i}"><path transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${sc.toFixed(5)}) translate(1734 -3529)" d="${CARD_D}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>`; });
   FDEF.innerHTML=`<defs>${html}</defs>`; }
