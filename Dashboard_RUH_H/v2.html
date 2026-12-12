@@ -328,9 +328,9 @@
   body.pv #vrow .vc .fr{mix-blend-mode:var(--sb,normal);background:rgba(255,255,255,var(--fw,.32))!important;backdrop-filter:blur(var(--fb,20px)) saturate(1.1)!important;-webkit-backdrop-filter:blur(var(--fb,20px)) saturate(1.1)!important}
   /* card controls (page 2): colour opacity, blend, frost whiteness, blur */
   /* layers panel (page 2): the four maps and their four frosted shapes, each with its own opacity, blend and blur */
-  #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;flex-direction:column;gap:6px;width:250px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
+  #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;flex-direction:column;gap:6px;width:230px;box-sizing:border-box;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
   body.pv #cctl{display:flex} #cctl h5{margin:0 0 2px;font-size:11px;font-weight:700;color:#084439}
-  #cctl .ly{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px} #cctl .lr{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  #cctl .ly{display:flex;flex-direction:column;gap:1px} #cctl .lr{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:6px;cursor:pointer;white-space:nowrap}
   #cctl .lr:hover{background:rgba(8,68,57,.06)} #cctl .lr.on{background:rgba(8,68,57,.14);font-weight:600}
   #cctl .lr i{font-style:normal;width:14px;text-align:center;opacity:.85} #cctl .lr.off span{opacity:.4;text-decoration:line-through}
   #cctl .ct{display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(8,68,57,.12);padding-top:6px}
