@@ -345,10 +345,9 @@
   .vc .ff,.vc .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:8px 6px;box-sizing:border-box}
   .vc .bk{transform:rotateY(180deg);justify-content:flex-start;padding-top:34px!important;gap:8px}   /* the back is the same frosted shape, seen mirrored */
   .vc .bk > *:not(.fr){position:relative;z-index:1}
-  /* the frosted shape sits over the maps (the map is seen through the frost); titles stay sharp on top */
-  body.pv #vrow .vc .ff .fr{z-index:3!important}
-  body.pv #vrow .vc .ff svg{position:relative;z-index:1}
-  body.pv #vrow .vc .ff h6, body.pv #vrow .vc .ff h3, body.pv #vrow .vc .ff .tg{position:relative;z-index:4}
+  /* maps on top (sharp), the frosted shapes behind them */
+  body.pv #vrow .vc .ff .fr{z-index:0!important}
+  body.pv #vrow .vc .ff svg, body.pv #vrow .vc .ff h6, body.pv #vrow .vc .ff h3, body.pv #vrow .vc .ff .tg{position:relative;z-index:2}
   .vc .bk h6{font-size:11px!important;margin:0!important} .vc .bk .lgd,.vc .bk .dl{display:flex!important;width:100%!important}
   .vc .bk #lgB{display:grid!important}
   .vc .tg{position:absolute;top:4px;left:8px;font-size:12px;color:#2b2f5c;opacity:.55;cursor:pointer}
@@ -1301,7 +1300,7 @@ function buildFrost(){ let html='';
     let d='', x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const dd of DG) for(const poly of dd.p){ const r=poly[0]; let q=''; for(let j=0;j<r.length;j+=2){ const [a,b]=P(r[j],r[j+1]); x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); q+=(j?'L':'M')+a.toFixed(1)+' '+b.toFixed(1); } d+=q+'Z'; }
     // Lama's drawn card: the region outline joined to a disc on its east side; fitted once to the region outline so it sits exactly under the map
-    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, tall=true, sc=tall?mw/1271:mw*0.000748, sx=tall?x0:x0+mw*(0.0010), sy=tall?y0:y0+mw*(0.0000), wid=Math.max(w,sx+(tall?1273:1869)*sc), hgt=Math.max(h,sy+(tall?1736:1275)*sc);
+    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, tall=true, sc=tall?mw*0.000778:mw*0.000748, sx=tall?x0+mw*0.0100:x0+mw*(0.0010), sy=tall?y0+mw*(-0.0010):y0+mw*(0.0000), wid=Math.max(w,sx+(tall?1273:1869)*sc), hgt=Math.max(h,sy+(tall?1736:1275)*sc);
     for(const g of [f,v.querySelector('.bk .frb')]) if(g){ g.style.left=left+'px'; g.style.top=top+'px'; g.style.width=wid+'px'; g.style.height=hgt+'px'; g.style.clipPath=`url(#fc${i})`; }
     html+=`<clipPath id="fc${i}"><path transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${sc.toFixed(5)}) ${tall?'translate(-243.5 112.5)':'translate(983 -3898)'}" d="${tall?CARD7_D:CARD_D}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>`; });
   FDEF.innerHTML=`<defs>${html}</defs>`; }
@@ -1309,7 +1308,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
 { const K='ruhLayers', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
   const DEF={m:{op:60,mb:'normal',on:1},s:{op:32,mb:'normal',fb:20,on:1}};
   let st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
-  const L=[]; for(const [id,nm] of CARDS) L.push({id,k:'s',nm:'شكل '+nm}); for(const [id,nm] of CARDS) L.push({id,k:'m',nm:'خريطة '+nm});   /* layer stack: the frosted shapes on top, every map behind them */
+  const L=[]; for(const [id,nm] of CARDS) L.push({id,k:'m',nm:'خريطة '+nm}); for(const [id,nm] of CARDS) L.push({id,k:'s',nm:'شكل '+nm});   /* layer stack: the maps on top, every frosted shape behind them */
   for(const l of L){ l.v=Object.assign({},DEF[l.k],st[l.id+l.k]||{}); }
   let sel=L[0];
   const paint=l=>{ const c=$(l.id); if(!c) return; const v=l.v;
@@ -1320,7 +1319,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   const rows=()=>{ box.innerHTML=''; for(const l of L){ const r=document.createElement('div'); r.className='lr'+(l===sel?' on':'')+(l.v.on?'':' off');
       r.innerHTML=`<i title="إظهار / إخفاء">${l.v.on?'👁':'–'}</i><span>${l.nm}</span>`;
       r.querySelector('i').onclick=e=>{ e.stopPropagation(); l.v.on=l.v.on?0:1; paint(l); save(); rows(); };
-      r.onclick=()=>{ sel=l; rows(); ctl(); }; if(l===L[4]){ const hr=document.createElement('div'); hr.className='lsep'; hr.textContent='خلف الضبابية'; box.appendChild(hr); } box.appendChild(r); } };
+      r.onclick=()=>{ sel=l; rows(); ctl(); }; if(l===L[4]){ const hr=document.createElement('div'); hr.className='lsep'; hr.textContent='خلف الخرائط'; box.appendChild(hr); } box.appendChild(r); } };
   const ctl=()=>{ const v=sel.v; $('cOp').value=v.op; $('cOpV').textContent=v.op+'%'; $('cMb').value=v.mb;
     $('cFbL').classList.toggle('dis',sel.k!=='s'); $('cFb').value=v.fb??0; $('cFbV').textContent=sel.k==='s'?v.fb:'—'; };
   $('cOp').addEventListener('input',()=>{ sel.v.op=+$('cOp').value; $('cOpV').textContent=sel.v.op+'%'; paint(sel); save(); });
