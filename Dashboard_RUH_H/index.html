@@ -601,8 +601,8 @@ function hospLabel(x,brand,dist){ let nm=arName(x.name).replace(/^(مستشفى|
   if(!/[؀-ۿ]/.test(nm)) nm=(BRAND_AR[brand]||nm)+(dist!=='—'?' – '+dist:'');
   let w=nm.split(' '); w=w.slice(0,nm.includes('–')?6:4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); return {full:nm,short:w.join(' ')}; }
 function letterTex(ch,col){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
-  const gr=g.createRadialGradient(128,128,10,128,128,128); gr.addColorStop(0,col); gr.addColorStop(1,'#0b1024'); g.fillStyle=gr; g.fillRect(0,0,256,256);
-  g.fillStyle='#fff'; g.font='700 150px Alexandria, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor=col; g.shadowBlur=30; g.fillText(ch,128,140);
+  const gr=g.createRadialGradient(128,128,10,128,128,128); gr.addColorStop(0,'#141b38'); gr.addColorStop(0.75,'#0a0f22'); gr.addColorStop(1,col); g.fillStyle=gr; g.fillRect(0,0,256,256);
+  g.fillStyle=col; g.font='700 150px Alexandria, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor=col; g.shadowBlur=30; g.fillText(ch,128,140);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function drawLogos(){
   if(N3) return; const box=document.querySelector('.clus'), c3=$('c3'); if(box.clientWidth<50) return;
@@ -627,7 +627,7 @@ function drawLogos(){
     const col=new THREE.Color(g.hex), hot=col.clone().multiplyScalar(2.6);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(g.R,0.03,8,180),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.4),toneMapped:true}));
     ring.rotation.x=Math.PI/2; ring.position.set(g.cx,0.01,0); s3.add(ring);
-    const floor=new THREE.Mesh(new THREE.CircleGeometry(g.R,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.06,depthWrite:false}));
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(g.R,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.035,depthWrite:false}));
     floor.rotation.x=-Math.PI/2; floor.position.set(g.cx,0.005,0); s3.add(floor);
     const gl=document.createElement('div'); gl.className='glab'; gl.style.color=g.css; gl.style.borderColor=g.css; gl.textContent=g.sec; labels.appendChild(gl);
     items.push({el:gl,p:new THREE.Vector3(g.cx,0,-g.R),off:-14});
@@ -635,7 +635,7 @@ function drawLogos(){
       const disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,0.14,72),new THREE.MeshStandardMaterial({color:0x0b1222,metalness:0.6,roughness:0.35,emissive:col,emissiveIntensity:0.12}));
       disc.position.set(px,0.07,pz); s3.add(disc);
       const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,0.022,6,96),new THREE.MeshBasicMaterial({color:hot})); rim.rotation.x=Math.PI/2; rim.position.set(px,0.15,pz); s3.add(rim);
-      const beam=new THREE.Mesh(new THREE.CylinderGeometry(r*0.96,r*0.96,hgt,72,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.10,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+      const beam=new THREE.Mesh(new THREE.CylinderGeometry(r*0.96,r*0.96,hgt,72,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.045,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
       beam.position.set(px,0.15+hgt/2,pz); s3.add(beam);
       const top=new THREE.Mesh(new THREE.TorusGeometry(r*0.96,0.012,6,96),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.6),transparent:true,opacity:0.7}));
       top.rotation.x=Math.PI/2; top.position.set(px,0.15+hgt,pz); s3.add(top);
@@ -645,12 +645,12 @@ function drawLogos(){
       if(lg){ const geo=lg.clone(); geo.computeBoundingBox(); const b=geo.boundingBox, sz=b.getSize(new THREE.Vector3()), ct=b.getCenter(new THREE.Vector3());
         geo.translate(-ct.x,-ct.y,-ct.z); const s=(r*1.35)/Math.max(sz.x,sz.y); geo.scale(s,s,s);
         const src=logoMeshes.find(m=>m.userData.logo===brand).material;
-        const m=new THREE.MeshStandardMaterial({map:src.map||null,color:src.map?0xffffff:src.color,emissive:src.map?0xffffff:src.color,emissiveMap:src.map||null,emissiveIntensity:1.25,
+        const m=new THREE.MeshStandardMaterial({map:src.map||null,color:src.map?0xffffff:src.color,emissive:src.map?0xffffff:src.color,emissiveMap:src.map||null,emissiveIntensity:0.9,
           metalness:0.2,roughness:0.3,transparent:!!src.map,alphaTest:src.map?0.4:0,side:THREE.DoubleSide});
         logo=new THREE.Mesh(geo,m);
       } else { const ch=(nm.full.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,'')[0])||'م';
         const t=letterTex(ch,g.css), side=new THREE.MeshStandardMaterial({color:0x0b1222,emissive:col,emissiveIntensity:0.9,metalness:0.5,roughness:0.3});
-        const face=new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.5,1.5,1.5)});
+        const face=new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(0.9,0.9,0.9)});
         logo=new THREE.Mesh(new THREE.CylinderGeometry(r*0.6,r*0.6,0.09,64),[side,face,face]); logo.geometry.rotateX(Math.PI/2); }
       logo.position.set(px,0.35+r*0.75,pz); s3.add(logo); spin.push({m:logo,ph:i*0.7});
       const el=document.createElement('div'); el.className='hl3'; el.innerHTML=`<b>${nm.short}</b><span>${fmt(x.beds)} سرير · ${dist}</span>`;
