@@ -910,7 +910,7 @@ const ZERO=new THREE.Matrix4().makeScale(0,0,0), DIMC=new THREE.Color(0xeeedf1);
 const bigCodes=S.htower_inst.map(x=>x.name.replace('T_',''));
 function setInst(mesh,codes,mats){ codes.forEach((c,i)=>{ const k=MEMBER_OF[c]||c, on=(!FZ&&!FB)||(ALLM[k]&&inFH(ALLM[k])); mesh.setMatrixAt(i,on?mats[i]:ZERO); }); mesh.instanceMatrix.needsUpdate=true; mesh.computeBoundingSphere(); }
 // mini maps (municipalities / ranges): zone hue as in the Riyadh district map, municipalities as shades of their zone
-const ZHUE={'نطاق الشمال':0x74c98a,'نطاق الشرق':0xa7c06a,'نطاق الوسط':0xcfeee2,'نطاق الجنوب':0x45ad8e,'نطاق الغرب':0xc2dcab};
+const ZHUE={'نطاق الشمال':0x4fbf6e,'نطاق الشرق':0x93b04a,'نطاق الوسط':0x9fd8c6,'نطاق الجنوب':0x2f9e7d,'نطاق الغرب':0xa9cf8a};
 const MCOL={}; for(const z of ZONES){ const ms=[...(MUNI[z]||new Map()).keys()]; ms.forEach((b,i)=>{ const t=ms.length>1?i/(ms.length-1):0.5; MCOL[b]='#'+new THREE.Color(ZHUE[z]).offsetHSL(0,0,(t-0.5)*0.22).getHexString(); }); }
 const MMB=(()=>{ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} } return {x0,x1,z0,z1}; })();
 const MMP=DG.map(d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+(r[i]-MMB.x0).toFixed(2)+' '+(r[i+1]-MMB.z0).toFixed(2); return q+'Z';}).join('')).join(''));
