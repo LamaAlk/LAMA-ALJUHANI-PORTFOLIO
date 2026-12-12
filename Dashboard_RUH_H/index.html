@@ -248,6 +248,14 @@
   .lb4 .tx{display:flex;flex-direction:column;font-size:9px;color:#5c6270;line-height:1.35;white-space:nowrap} .lb4 .tx b{font-size:10.5px;color:#2b2f3c;font-weight:600} .lb4 .tx .ins{color:#9aa0ad}
   .leg4{position:absolute;bottom:7.5vh;left:50%;transform:translateX(-50%);display:flex;gap:14px;font-size:10px;color:#2b2f3c} .leg4 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
   .col4{position:absolute;top:13vh;font-size:12px;font-weight:700} .col4.r{right:clamp(24px,3vw,50px);color:#2f9e5a} .col4.l{left:clamp(24px,3vw,50px);color:#1f8f9a}
+  #pD{flex:none} #pD .blk{display:flex;flex-direction:column;align-items:center} #pD svg{width:150px;height:auto} #pD .lgd{width:100%;font-size:9px;margin-top:2px} #pD .dleg{margin-top:0}
+  #p5{flex:none} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:none!important;width:150px;height:150px!important} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
+  #p5 .dl .big{width:100%;text-align:center} #p5 .dl .big b{display:inline!important;margin:0 4px} #p5 .dl .r{border:0!important;gap:4px!important}
+  #p3{flex:1!important;min-height:0} #p4{flex:none}
+  #pW{flex:1.05;min-height:0;overflow:hidden} #pW .wl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+  #pW .ws h6{margin:0 0 2px;font-size:9.5px;font-weight:600;color:#2b2f5c} #pW .ws h6 small{font-weight:400;color:#8a8fae;margin-inline-start:4px}
+  #pW .wr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;font-size:9px;cursor:pointer;padding:1px 0} #pW .wr:hover span{color:#7b55f0}
+  #pW .wr i{height:5px;border-radius:3px;display:block} #pW .wr b{font-variant-numeric:tabular-nums;font-weight:500}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#7b55f0;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -291,19 +299,20 @@
       <div class="pn" id="p7"><h3>خرائط التصنيف · انقر للتصفية</h3>
         <div class="blk"><h6>البلديات</h6><svg id="mmB"></svg><div class="lgd" id="lgB"></div></div>
         <div class="blk"><h6>النطاقات</h6><svg id="mmZ"></svg><div class="lgd" id="lgZ"></div></div>
-        <div class="blk"><h6>الكثافة السكانية للأحياء</h6><svg id="mmD"></svg>
-          <div class="lgd"><div class="dleg"><i></i><div><span id="dmin"></span><span>نسمة / كم²</span><span id="dmax"></span></div></div><div id="dext"></div></div></div>
         <div class="mmf"><span id="mmS">كامل منطقة الرياض</span><button id="mmR">عرض الكل</button></div></div>
+      <div class="pn" id="pW"><h3>أكثر الأحياء رفاهيةً صحية</h3><div class="wl"></div></div>
+      <div class="pn" id="p1" style="flex:.9"><h3>المنشآت الصحية حسب السعة السريرية</h3>
+        <div class="tabs" data-t="p1"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
+        <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
     </div>
     <div id="colL" class="col">
       <div class="pn" id="p3" style="flex:1.15"><h3>أكبر المنشآت سعةً</h3>
         <div class="meta"><span class="u">الوحدة: سرير</span><span class="lg"></span></div><div class="ch"></div></div>
       <div class="pn" id="p4"><h3>الخدمات الصحية حسب التصنيف</h3>
         <div class="meta"><span class="u">الوحدة: منشأة</span><span class="lg"><span><i style="background:#4fbf6e"></i>حكومي</span><span><i style="background:#7b55f0"></i>خاص</span></span></div><div class="cats"></div></div>
+      <div class="pn" id="pD"><h3>الكثافة السكانية للأحياء</h3><div class="blk"><svg id="mmD"></svg>
+          <div class="lgd"><div class="dleg"><i></i><div><span id="dmin"></span><span>نسمة / كم²</span><span id="dmax"></span></div></div><div id="dext"></div></div></div></div>
       <div class="pn" id="p5"><h3>مؤشر الكثافة الاتجاهية</h3><div class="meta"><span class="u">من وسط الرياض (البطحاء) · نسمة / كم²</span></div><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
-      <div class="pn" id="p1" style="flex:1"><h3>المنشآت الصحية حسب السعة السريرية</h3>
-        <div class="tabs" data-t="p1"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
-        <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
     </div>
     <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <div id="kpi">
@@ -842,7 +851,20 @@ function drawP5(){ const S8=DIRN.map(()=>({pop:0,a:0,h:0}));
     ord.slice(1,4).map(o=>`<div class="r"><span>${DIRN[o.k]}</span><b>${fmt(o.d)}</b></div>`).join('')+
     `<div style="color:#8a8fae;font-size:8.5px"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.org}"></i> نقطة = مستشفى</div>`;
 }
-window.drawAll=()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5(); drawP6(); drawLogos();};
+// welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
+function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d,cl:0,n:0,cats:new Set(),beds:0}; st.set(d,o);} return o;};
+  for(const f of FAC){ if(!f.d||!inF(f.d)) continue; const o=get(f.d); o.n++; o.cats.add(f.c); if(f.cl>1) o.cl++; }
+  for(const x of ALLF){ if(x.dd&&inF(x.dd)) get(x.dd).beds+=x.beds; }
+  const L=[...st.values()];
+  const sec=(title,sub,list,val,txt,col)=>{ const top=list.filter(o=>val(o)>0).sort((a,b)=>val(b)-val(a)).slice(0,3), mx=top.length?val(top[0]):1;
+    return `<div class="ws"><h6>${title}<small>${sub}</small></h6>${top.length?top.map(o=>`<div class="wr" data-d="${DG.indexOf(o.d)}"><span>${o.d.n}</span><i style="width:${(100*val(o)/mx).toFixed(0)}%;background:linear-gradient(to left,${col},${col}66)"></i><b>${txt(o)}</b></div>`).join(''):'<div class="wr"><span style="color:#8a8fae">لا توجد بيانات</span></div>'}</div>`; };
+  $('pW').querySelector('.wl').innerHTML=
+    sec('رفاهية الوصول','منشآت داخل عناقيد 10 دقائق مشي',L,o=>o.cl,o=>fmt(o.cl)+' منشأة',C.gov)+
+    sec('رفاهية التكامل','كثرة الخدمات × تنوعها',L,o=>o.n*o.cats.size/6,o=>`${fmt(o.n)} · ${o.cats.size} أصناف`,C.org)+
+    sec('رفاهية السعة','أسرّة لكل 1,000 نسمة',L.filter(o=>o.d.pop),o=>o.beds/o.d.pop*1000,o=>(o.beds/o.d.pop*1000).toFixed(1)+' سرير',C.prv); }
+$('pW').addEventListener('click',e=>{ const r=e.target.closest('.wr[data-d]'); if(!r) return; const d=DG[+r.dataset.d];
+  stopTour(); wideLock=false; wideMode=false; lastUser=performance.now(); fly(view(new THREE.Vector3(d._c[0],0,d._c[1]),30,32,0.45),false,1800); });
+window.drawAll=()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5(); drawP6(); drawWelfare(); drawLogos();};
 // ---------- third screen: biggest hospitals as logo bubbles packed in a circle, government vs private
 function inRing(x,z,r){let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const xi=r[i],zi=r[i+1],xj=r[j],zj=r[j+1];
   if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi)) c=!c;} return c;}
@@ -1064,7 +1086,7 @@ function applyFilter(){
   BUF.forEach((b,i)=>bufMesh.setMatrixAt(i,(b.code?((!FZ&&!FB)||inFH(ALLM[b.code])):fin(b))?bufMats[i]:ZERO)); bufMesh.instanceMatrix.needsUpdate=true; bufMesh.computeBoundingSphere();
   buildClusters((FZ||FB)?fin:null); FACF=FAC.filter(fin); $('k1').textContent=fmt(FACF.length); drawP4();
   $('k3').textContent=fmt(ALLF.length); $('k2').textContent=fmt(ALLF.reduce((s,x)=>s+x.beds,0));
-  drawP1(); drawP3(); drawP5(); drawP6(); drawMini();
+  drawP1(); drawP3(); drawP5(); drawP6(); drawWelfare(); drawMini();
   if(sel&&!inFH(ALLM[sel])){ const b=[...ALLF].sort((a,b)=>b.beds-a.beds)[0]; if(b) select(b.code); else { sel=null; hlB.visible=false; } }
   stopTour(); wideLock=false; wideMode=false; lastUser=performance.now();
   if(!FZ&&!FB){ fly(VIEWS.home); return; }
