@@ -529,6 +529,19 @@ function idleCam(now,dt){
   const w=0.5-0.5*Math.cos(now/1000*2*Math.PI/PERIOD), R=NEAR+(FAR-NEAR)*w;
   sph.theta+=dt*0.035*idleK; sph.radius+=(R-sph.radius)*Math.min(1,dt*0.6)*idleK;
   cam.position.copy(controls.target).add(off.setFromSpherical(sph));
+  if(idleK>0.9&&now-lastSwap>6500){ lastSwap=now; autoPick(); }
+}
+// while the camera walks, the card moves on to another hospital that is in view, near the centre of the map
+let lastSwap=performance.now(); const recent=[]; const pv=new THREE.Vector3();
+function autoPick(){
+  const W=mapEl.clientWidth,H=mapEl.clientHeight, c=[];
+  for(const [code,h] of Object.entries(hospInfo)){ if(!HI[code]||code===sel||recent.includes(code)) continue;
+    pv.set(h.pos.x,(h.prism?h.top*0.25:h.top),h.pos.z).project(cam); if(pv.z>1) continue;
+    const x=(pv.x+1)/2, y=(1-pv.y)/2; if(x<0.3||x>0.7||y<0.12||y>0.62) continue;
+    c.push([code,Math.hypot(x-0.5,y-0.4)]); }
+  if(!c.length){ recent.length=0; return; }
+  c.sort((a,b)=>a[1]-b[1]); const pick=c[Math.floor(Math.random()*Math.min(4,c.length))][0];
+  recent.push(pick); if(recent.length>8) recent.shift(); select(pick);
 }
 renderer.setAnimationLoop(()=>{
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
