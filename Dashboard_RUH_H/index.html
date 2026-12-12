@@ -175,6 +175,13 @@
   #poplab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   .pl{position:absolute;left:0;top:0;font-size:9.5px;font-weight:500;color:#000;white-space:nowrap;opacity:0;transition:opacity .3s;
       text-shadow:0 0 2px #fff,0 0 4px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.6)}
+  /* zoom control: + / range / − , beside the left column */
+  #zc{position:absolute;top:50%;left:calc(26px + 22.5% + 16px);transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;
+      padding:10px 7px;border-radius:10px;background:rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);z-index:5}
+  #zc button{width:26px;height:26px;border:0;border-radius:7px;background:rgba(255,255,255,.55);color:#2b2f5c;font:600 16px/1 Alexandria,sans-serif;cursor:pointer}
+  #zc button:hover{background:#fff;color:#5145e5}
+  #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#5145e5;cursor:pointer}
+  #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -231,6 +238,7 @@
         <div class="meta"><span class="u">الوحدة: منشأة</span><span class="lg"><span><i style="background:#7fd3a8"></i>حكومي</span><span><i style="background:#b3a6f7"></i>خاص</span></span></div><div class="cats"></div></div>
       <div class="pn" id="p5"><h3>المنشآت حسب البعد عن المركز المالي</h3><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
     </div>
+    <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <div id="kpi">
       <div class="k"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="#5145e5"/><path d="M14 1.5a8.5 8.5 0 0 1 8.5 8.5H14z" fill="#5145e5" opacity=".45"/></svg></div>
         <div><b id="k1">—</b><small>إجمالي الخدمات الصحية</small></div></div>
@@ -575,7 +583,7 @@ function fitSun(force){ const t=(typeof controls!=='undefined')?controls.target:
 // ---------- camera
 const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=0.07;
-controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=8; controls.maxDistance=260;
+controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=8; controls.maxDistance=260;   // (zoom slider spans 8–120 km)
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
 function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
 // KAFD is a no-zoom zone (its towers are approximate): the camera is never allowed within NOZ km of it
@@ -865,6 +873,16 @@ const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
 // replay the chart animations at reveal
 setTimeout(()=>drawAll(),250);
 
+// zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
+const ZMIN=8, ZMAX=120, zr=$('zr'), zv=$('zv'); let zDrag=false;
+const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
+function zoomTo(d,smooth){ lastUser=performance.now(); stopTour(); wideLock=false; d=THREE.MathUtils.clamp(d,ZMIN,ZMAX);
+  const dir=cam.position.clone().sub(controls.target).normalize(), pos=controls.target.clone().addScaledVector(dir,d);
+  if(smooth) fly({pos,tgt:controls.target.clone()},false,600); else { anim=null; cam.position.copy(pos); } }
+$('zIn').onclick=()=>zoomTo(cam.position.distanceTo(controls.target)*0.72,true);
+$('zOut').onclick=()=>zoomTo(cam.position.distanceTo(controls.target)/0.72,true);
+zr.addEventListener('input',()=>{zDrag=true; zoomTo(v2d(+zr.value),false);}); zr.addEventListener('change',()=>{zDrag=false;});
+function updZoomUI(){ const d=cam.position.distanceTo(controls.target); if(!zDrag) zr.value=d2v(Math.max(d,ZMIN)); zv.textContent=d.toFixed(d<20?1:0)+' كم'; }
 // idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
 let lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
 for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
@@ -894,7 +912,7 @@ renderer.setAnimationLoop(()=>{
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
-  controls.update(); guardKAFD(); fitSun(); composer.render(); updateLead(); updatePop(now);
+  controls.update(); guardKAFD(); fitSun(); composer.render(); updateLead(); updatePop(now); updZoomUI();
 });
 </script>
 </body>
