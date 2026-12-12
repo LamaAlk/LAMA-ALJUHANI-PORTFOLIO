@@ -275,7 +275,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEffect,ToneMappingMode,BloomEffect} from 'postprocessing';
 import {N8AOPostPass} from 'n8ao';
 
-const D='data/', $=id=>document.getElementById(id);
+const D='data/', $=id=>document.getElementById(id); let paused=false;
 const C={gov:'#5fe3a0',prv:'#a48bff',ind:'#7b70ff',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#e8ecff',mut:'#8d9bc7',line:'#1b2442'};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
@@ -503,7 +503,7 @@ const SPH=1.25;
 // ---------- districts: shapefile pieces coloured from grey to light red by population density
 const DIS=[]; const dens=DG.filter(d=>d.dens).map(d=>d.dens).sort((a,b)=>a-b);
 const rankT=v=>{let lo=0,hi=dens.length;while(lo<hi){const m=(lo+hi)>>1; if(dens[m]<v) lo=m+1; else hi=m;} return lo/(dens.length-1);};
-const cLow=new THREE.Color(0x111a33), cHigh=new THREE.Color(0xc2415e), cNo=new THREE.Color(0x0a0f1e);
+const cLow=new THREE.Color(0x111a33), cHigh=new THREE.Color(0x8a2a48), cNo=new THREE.Color(0x080c18);
 {
   const lines=[];
   for(const d of DG){
@@ -511,7 +511,7 @@ const cLow=new THREE.Color(0x111a33), cHigh=new THREE.Color(0xc2415e), cNo=new T
       const s=new THREE.Shape(toV(poly[0])); for(const hole of poly.slice(1)) s.holes.push(new THREE.Path(toV(hole))); return s;});
     const g=new THREE.ShapeGeometry(shapes); g.rotateX(-Math.PI/2);
     const c=d.dens?cLow.clone().lerp(cHigh,rankT(d.dens)):cNo;
-    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:d.dens?0.55:0.1,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:d.dens?0.28:0.05,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     const me=new THREE.Mesh(g,m); me.position.y=0.004; me.receiveShadow=true; me.userData.d=d; scene.add(me); DIS.push(me);
     for(const poly of d.p) for(const r of poly) for(let i=0;i<r.length-2;i+=2) lines.push(r[i],0.006,r[i+1],r[i+2],0.006,r[i+3]);
   }
@@ -806,7 +806,7 @@ const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
 setTimeout(()=>drawAll(),250);
 
 // idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
-let paused=false, lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
+let lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
 for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
 const NEAR=14, FAR=30, PERIOD=26;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
 function idleCam(now,dt){
