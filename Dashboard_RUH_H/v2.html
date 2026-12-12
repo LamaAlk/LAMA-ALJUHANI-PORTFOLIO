@@ -317,6 +317,7 @@
   body.pv #vrow .vc #p5 .dn .ch{flex:none!important;width:170px!important;height:150px!important}
   .vc .blk,.vc #pD .blk{flex:none!important}
   .vc .dleg i{width:110px!important;margin:0 auto} .vc .dleg div{width:130px;margin:3px auto 0}   /* shorter colour bar */
+  .vc h6,.vc .pn h3{display:block!important;margin:3px 0 2px!important;text-align:center;font-size:11px!important}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -1243,6 +1244,9 @@ setCards('v');
     f.style.clipPath=`path(evenodd,'M0 0H${W}V${H}H0Z M${cx-rx} 0A${rx} ${ry} 0 1 0 ${cx+rx} 0A${rx} ${ry} 0 1 0 ${cx-rx} 0Z')`; };
   new ResizeObserver(cut).observe(f); cut(); } $('win').appendChild($('vrow'));   // outside the clipped map
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
+  // each title sits right under its map
+  for(const [v,svg] of [['vc1','mmB'],['vc2','mmZ']]){ const h=$(v).querySelector(':scope > h6'); $(svg).after(h); }
+  $('mmD').after($('pD').querySelector('h3')); $('p5').querySelector('.ch').after($('p5').querySelector('h3'));
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); },80); }
 function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
