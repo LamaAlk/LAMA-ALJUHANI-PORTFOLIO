@@ -69,6 +69,7 @@
   /* popup card */
   #card{position:absolute;left:31%;top:60%;width:clamp(300px,23vw,370px);padding:16px 18px 14px;border-radius:4px;
     background:rgba(255,255,255,.78);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(60,60,140,.12);transition:opacity .35s}
+  #cd{margin:-6px 0 10px;font-size:clamp(9px,.66vw,10.5px);color:var(--mut);line-height:1.6}
   #card h4{margin:0 0 12px;font-size:clamp(11px,.9vw,14px);font-weight:700;display:flex;align-items:center;gap:7px;line-height:1.4}
   #card table{width:100%;border-collapse:collapse;font-size:clamp(9px,.7vw,11px)}
   #card th{white-space:nowrap;font-weight:400;color:var(--mut);padding:0 4px 9px;text-align:center}
@@ -141,7 +142,7 @@
       <div class="k"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ff7a45" opacity=".25"/><circle cx="12" cy="12" r="4.5" fill="#ff7a45"/></svg></div>
         <div><b id="k2">—</b><small>إجمالي الأسرّة (سرير)</small></div></div>
     </div>
-    <div id="card"><h4><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#2b2f5c"/></svg><span id="cn"></span></h4>
+    <div id="card"><h4><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#2b2f5c"/></svg><span id="cn"></span></h4><div id="cd"></div>
       <table><thead><tr><th></th><th>القطاع</th><th>الأسرّة</th><th>الترتيب</th><th>البعد عن المركز</th></tr></thead><tbody id="ct"></tbody></table></div>
     <div id="tip"></div>
     <div id="hint">اسحب للتدوير · العجلة للتقريب · انقر على أي مستشفى لعرض بياناته</div>
@@ -221,6 +222,12 @@ scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; scene.env
 
 // ---------- data
 const [S,HI,GP]=await Promise.all([fetchP('scene.json','json'),fetchP('hosp_info.json','json'),fetchP('geo.json','json')]);
+// one campus = one facility: buildings of the same operator on the same site become departments of the main hospital
+const MERGE={H089:['H073','H074','H088'],H001:['H028','H015','H029','H030'],H010:['H008','H011','H024'],H004:['H018'],H086:['H085'],H026:['H025'],H000:['H069']};
+const MEMBER_OF={}; const arName=n=>(n.includes('|')?n.split('|').pop():n).trim();
+for(const [m,list] of Object.entries(MERGE)){ if(!HI[m]) continue; const ok=list.filter(c=>HI[c]);
+  HI[m]={...HI[m],beds:(HI[m].beds||0)+ok.reduce((s,c)=>s+(HI[c].beds||0),0),depts:ok.map(c=>arName(HI[c].name))};
+  for(const c of ok){ MEMBER_OF[c]=m; delete HI[c]; } }
 const LOGOS=['dallah','fakeeh','habib','kfsh','sgh','smc'];
 const BK=['kit_A','kit_B','kit_C','htlo'];
 const IB={}; await Promise.all([...LOGOS.map(k=>'logo_'+k+'.png'),'facade_Transmission.jpg',...BK.flatMap(k=>[k+'_nrm.jpg',k+'_orm.jpg'])].map(async n=>{IB[n]=await fetchP(n,'blob')}));
@@ -291,6 +298,9 @@ function fadeMat(color,alpha,emi){
   m.customProgramCacheKey=()=>'fade'+alpha;
   return m;
 }
+{ // merged departments: their own prisms collapse (the campus is drawn once, by the main hospital)
+  const I=G.hosp.index.array; for(const [code,st,n] of S.hosp_ids) if(MEMBER_OF[code]){ for(let j=st;j<st+n;j++) I[j]=I[st]; hospInfo[code].merged=true; }
+  G.hosp.index.needsUpdate=true; }
 const hospMesh=add(G.hosp,fadeMat(0xdde1f6,0.75),{cast:false}); hospMesh.renderOrder=2;
 
 // instanced towers and hospital buildings
@@ -316,7 +326,7 @@ const bigList=S.htower_inst.map(x=>{const m=new THREE.Matrix4().fromArray(x.m); 
   const p=new THREE.Vector3().setFromMatrixPosition(m), s=new THREE.Vector3().setFromMatrixScale(m);
   if(!hospInfo[code]) hospInfo[code]={pos:p,top:p.y+th*s.y,prism:null}; hospInfo[code].bm=m; return m;});
 const htMesh=instanced(G.htlo,bigList,kitMat);
-const smallCodes=S.hosp_ids.map(x=>x[0]);
+const smallCodes=S.hosp_ids.map(x=>x[0]).filter(c=>!MEMBER_OF[c]);
 const smallList=smallCodes.map(code=>{const h=hospInfo[code], s=h.w*0.8/tw;
   const m=new THREE.Matrix4().compose(h.pos,new THREE.Quaternion(),new THREE.Vector3(s,s,s)); h.bm=m; return m;});
 const hsMesh=instanced(G.htlo,smallList,kitMat);
@@ -450,7 +460,7 @@ function select(code){
   const b0=h.prism?h.top*0.25:h.top; spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
   spire.position.set(h.pos.x,b0,h.pos.z);
   const nS=ALL.filter(a=>a.sector===x.sector).length;
-  $('cn').textContent=x.name;
+  $('cn').textContent=arName(x.name); $('cd').textContent=x.depts?('الأقسام: '+x.depts.join(' · ')):'';
   $('ct').innerHTML=`<tr class="a"><td>المنشأة</td><td>${x.sector}</td><td>${fmt(x.beds)}</td><td>${RANK[code]}</td><td>${x.dist!=null?x.dist.toFixed(1)+' كم':'—'}</td></tr>
     <tr class="o"><td>متوسط الرياض</td><td>${nS} منشأة</td><td>${fmt(AVGB)}</td><td>من ${NT}</td><td>${AVGD.toFixed(1)} كم</td></tr>`;
 }
@@ -482,11 +492,11 @@ function pick(ev){
 }
 let down=null;
 canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]; stopTour();});
-canvas.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4) return; const c=pick(e); if(c&&HI[c]) select(c); });
+canvas.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4) return; const c0=pick(e), c=MEMBER_OF[c0]||c0; if(c&&HI[c]) select(c); });
 let lastMove=0;
 canvas.addEventListener('pointermove',e=>{const now=performance.now(); if(now-lastMove<60) return; lastMove=now;
-  const c=pick(e), r=mapEl.getBoundingClientRect();
-  if(c&&HI[c]){tip.style.display='block';tip.textContent=HI[c].name;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';canvas.style.cursor='pointer'}
+  const c0=pick(e), c=MEMBER_OF[c0]||c0, r=mapEl.getBoundingClientRect();
+  if(c&&HI[c]){tip.style.display='block';tip.textContent=arName(HI[c].name);tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';canvas.style.cursor='pointer'}
   else{tip.style.display='none';canvas.style.cursor='grab'}});
 
 // ---------- nav
