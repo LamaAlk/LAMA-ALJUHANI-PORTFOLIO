@@ -936,7 +936,7 @@ function drawLogos(){
   // the number of health facilities written on every district (black)
   sv+=`<g style="font:600 8px Alexandria,sans-serif;fill:#000;pointer-events:none" text-anchor="middle">${PS.map(o=>{const c=cnt.get(o.d); if(!c) return ''; const [a,b]=P(o.d._c[0],o.d._c[1]); return `<text x="${a.toFixed(1)}" y="${(b+3).toFixed(1)}" fill-opacity=".7">${c.g+c.p}</text>`;}).join('')}</g></svg>`;
   // badges: government on the right, private on the left, each tied to its location by a line
-  const items=sec=>ALL.filter(x=>x.sector===sec&&hospInfo[x.code]).sort((a,b)=>b.beds-a.beds).slice(0,10).map(x=>{const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z); return {x,px,py};}).sort((a,b)=>a.py-b.py);
+  const items=sec=>ALL.filter(x=>x.sector===sec&&hospInfo[x.code]).sort((a,b)=>b.beds-a.beds).slice(0,10).map(x=>{const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z); return {x,px,py};}).sort((a,b)=>HCLS(a.x.beds).localeCompare(HCLS(b.x.beds))||b.x.beds-a.x.beds);   // order: class A→D, then beds
   const mx=Math.max(...ALL.map(x=>x.beds)); let lines=`<svg viewBox="0 0 ${W} ${H}" style="pointer-events:none">`, html='';
   for(const [sec,right,col] of [['حكومي',true,'#2f9e5a'],['خاص',false,'#1f8f9a']]){ const L=items(sec), y0=top+8, step=(H-top-36)/L.length;
     L.forEach((o,i)=>{ const x=o.x, brand0=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], hasLogo=!!(brand0&&logoURL[brand0]), r=hasLogo?12+8*Math.sqrt(x.beds/mx):2.5, by=y0+step*(i+0.5), edge=right?W-side+18:side-18;   // badge sits on the inner edge of its column, text runs outwards
