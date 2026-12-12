@@ -21,9 +21,9 @@
   /* visual page: the 3D map inside a great arc at the top, the four maps strung along its rim */
   #map{transition:clip-path .8s cubic-bezier(.6,0,.3,1)} body.pv #win:not(.intro) #map{clip-path:ellipse(72% 63% at 50% 0%)}
   body.pv #win:not(.intro) #kpi, body.pv #win:not(.intro) #hint{opacity:0;pointer-events:none}
-  #vrow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s} body.pv #win:not(.intro) #vrow{opacity:1}
+  #vrow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:6} body.pv #win:not(.intro) #vrow{opacity:1}
   body.pv #win:not(.intro) #vrow .vc{pointer-events:auto}
-  .vc{position:absolute;width:21vw;height:32vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  .vc{position:absolute;width:21vw;height:32vh;z-index:6;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
   #vc1{left:87%;top:56vh} #vc2{left:62.5%;top:64.5vh} #vc3{left:37.5%;top:64.5vh} #vc4{left:13%;top:56vh}
   .vc h6{margin:0 0 2px;font-size:11px;font-weight:600;color:#2b2f5c}
   .vc .blk{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center} .vc .blk h6{display:none}
@@ -1184,6 +1184,7 @@ function introView(){   // first page: the whole region from about 300 km, held 
 let stT=[]; const later=(ms,f)=>stT.push(setTimeout(f,ms));
 const setCards=k=>{ document.body.classList.toggle('pv',k==='v'); document.body.classList.toggle('ps',k==='s'); setTimeout(()=>{ if(window.drawAll) drawAll(); },40); };
 setCards('v');
+$('win').appendChild($('vrow'));   // outside the clipped map
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); },80); }
 function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
