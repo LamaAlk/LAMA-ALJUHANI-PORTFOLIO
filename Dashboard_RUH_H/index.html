@@ -179,6 +179,13 @@
   #load{background:#03050b} #load .bx{background:rgba(10,14,30,.92);box-shadow:0 0 0 1px #1b2547,0 30px 80px rgba(0,0,0,.5)}
   #load .b{background:#141c36}
   #hint{color:#6f7ca8}
+  /* frosted cards with softly rounded corners */
+  .pn{background:rgba(12,17,36,.42);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+      border:1px solid rgba(150,170,255,.10);border-radius:10px;padding:12px 14px 10px}
+  .col{gap:12px}
+  #card{border-radius:10px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(150,170,255,.12)}
+  #kpi .k{background:rgba(12,17,36,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(150,170,255,.10);border-radius:10px;padding:8px 14px}
+  .fade.r,.fade.l{width:26%;opacity:.7}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -579,7 +586,11 @@ const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; contr
 controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=1; controls.maxDistance=260;
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
 function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
-const VIEWS={home:view(new THREE.Vector3(KAFD.x+0.7,0,KAFD.z+0.7),15,27,0.45),
+// KAFD is a no-zoom zone (its towers are approximate): the camera is never allowed within NOZ km of it
+const NOZ=12, KAFD3=new THREE.Vector3(KAFD.x,0.2,KAFD.z);
+function guardKAFD(){ const d=cam.position.distanceTo(KAFD3); if(d<NOZ){ cam.position.sub(KAFD3).setLength(NOZ).add(KAFD3); if(cam.position.y<1.2) cam.position.y=1.2; } }
+const HOME_T=(()=>{const v=new THREE.Vector3(); let n=0; for(const c in HI){const h=hospInfo[c]; if(h){v.x+=h.pos.x; v.z+=h.pos.z; n++;}} return v.divideScalar(n);})();
+const VIEWS={home:view(HOME_T,24,30,0.45),
   wide:(()=>{const c=S.cams.CAM_A_Wide_FullMap; return {pos:new THREE.Vector3(...c.pos).multiplyScalar(0.62),tgt:new THREE.Vector3(...c.focus)}})(),
   close:(()=>{const c=S.cams.CAM_B_Close_Heart; return {pos:new THREE.Vector3(...c.pos),tgt:new THREE.Vector3(...c.focus)}})()};
 let anim=null;
@@ -818,7 +829,7 @@ $('nStop').onclick=()=>{ paused=!paused; stopTour(); anim=null;
 $('nLight').onclick=()=>applyLight(curLight==='day'?'eve':'day');
 
 // ---------- start: compile + warm-up behind the loader, then reveal
-const HOME_SEL=Object.entries(hospInfo).filter(([c,h])=>h.prism&&HI[c]).sort((a,b)=>Math.hypot(a[1].pos.x-KAFD.x,a[1].pos.z-KAFD.z)-Math.hypot(b[1].pos.x-KAFD.x,b[1].pos.z-KAFD.z))[0][0];
+const HOME_SEL=HI['H002']?'H002':Object.keys(HI)[0];
 resize(); applyLight('day'); fly(VIEWS.home,true); select(HOME_SEL);
 drawAll();   // drawn now so the bars animate when the loader fades
 prog('compile',0,'تجهيز الظلال والإضاءة…');
@@ -873,7 +884,7 @@ renderer.setAnimationLoop(()=>{
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
-  controls.update(); composer.render(); updateLead();
+  controls.update(); guardKAFD(); composer.render(); updateLead();
 });
 </script>
 </body>
