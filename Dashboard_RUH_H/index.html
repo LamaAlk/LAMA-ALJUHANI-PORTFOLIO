@@ -397,13 +397,13 @@ const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;'+(G8?'\nvarying float vRel;':''))
    .replace('#include <opaque_fragment>',
   `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.2);
-   float side=smoothstep(0.55,0.25,abs(normalize(vNWN).y));
+   float wSide=smoothstep(0.55,0.25,abs(normalize(vNWN).y));
    float fq=vNWP.y/0.0045; float fy=abs(fract(fq)-0.5); float aa=clamp(1.0-fwidth(fq)*1.6,0.0,1.0);
-   float fl=smoothstep(0.42,0.5,fy)*side*aa*${o.lines===false?'0.0':'1.0'};
+   float fl=smoothstep(0.42,0.5,fy)*wSide*aa*${o.lines===false?'0.0':'1.0'};
    // lit windows: a random share of facade cells, warm and cool, faded with distance
    vec3 wn=abs(normalize(vNWN)); float al=(wn.x>wn.z?vNWP.z:vNWP.x)/0.006; vec2 cell=floor(vec2(al,fq));
    float rnd=fract(sin(dot(cell+floor(vNWP.xz*7.0),vec2(12.9898,78.233)))*43758.5453);
-   vec2 fc=abs(fract(vec2(al,fq))-0.5); float win=step(fc.x,0.30)*step(fc.y,0.26)*side*aa*${o.lines===false?'0.0':'1.0'};
+   vec2 fc=abs(fract(vec2(al,fq))-0.5); float win=step(fc.x,0.30)*step(fc.y,0.26)*wSide*aa*${o.lines===false?'0.0':'1.0'};
    vec3 wcol=mix(vec3(1.0,0.72,0.42),vec3(0.55,0.78,1.0),step(0.5,fract(rnd*7.31)));
    float lit=step(0.88,rnd)*win;
    float hh=clamp(vNWP.y/0.6,0.0,1.0);
@@ -411,8 +411,8 @@ const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines
    outgoingLight=outgoingLight*0.75
      +glow*(0.03+0.6*wR)*0.42          // cyan rim
      +glow*fl*0.45                       // floor lines
-     +glow*pow(hh,1.6)*0.16*side         // light rising towards the top
-     +glow*(1.0-side)*(0.04+0.12*hh)     // roofs catch the glow
+     +glow*pow(hh,1.6)*0.16*wSide         // light rising towards the top
+     +glow*(1.0-wSide)*(0.04+0.12*hh)     // roofs catch the glow
      +wcol*lit*0.9;                      // lit windows
    ${G8?`float gA=${o.solid?'1.0':'pow(clamp(vRel,0.0,1.0),1.25)'};
    vec3 crown=vec3(0.93,0.96,1.0);
