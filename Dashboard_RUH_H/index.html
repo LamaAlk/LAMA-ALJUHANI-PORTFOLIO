@@ -11,14 +11,13 @@
   :root{--ind:#5145e5;--org:#ff7a45;--cyn:#4fd4e6;--yel:#fbc63a;--navy:#2b2f5c;--mut:#8a8fae;--line:#e4e6f1;--map:#eef0f7}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;font-family:'Alexandria',system-ui,sans-serif;color:var(--navy);
-    background:linear-gradient(135deg,#4fb2f6 0%,#8fc6ff 38%,#c9d3ff 62%,#a58cf5 82%,#7f5cec 100%) fixed}
+    background:#fff}
   .scr{position:relative;height:100vh;scroll-snap-align:start}
-  .win2{position:absolute;inset:2.6vh 2.4vw;background:#fff;border-radius:8px;overflow:hidden;display:flex;
-    box-shadow:0 30px 80px rgba(40,40,120,.28),0 4px 14px rgba(40,40,120,.12)}
-  .win2 .shot{position:relative;flex:0 0 64%;background:var(--map)}
+  .win2{position:absolute;inset:0;background:#fff;overflow:hidden}
+  .win2 .shot{position:absolute;inset:0;background:#fff}
   .win2 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .win2 .sfade{position:absolute;inset:0;background:linear-gradient(to right,#fff 0%,rgba(255,255,255,0) 22%)}
-  .win2 .ttl{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,4vw,70px) 0 clamp(10px,2vw,30px);gap:18px}
+  .win2 .sfade{position:absolute;inset:0;background:radial-gradient(ellipse 78% 125% at 108% 50%,#fff 0%,#fff 52%,rgba(255,255,255,.85) 60%,rgba(255,255,255,0) 76%)}
+  .win2 .ttl{position:absolute;top:0;bottom:0;right:0;width:38%;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(28px,5vw,90px) 0 clamp(10px,2vw,30px);gap:18px}
   .win2 .tg{font-size:clamp(10px,.8vw,13px);color:var(--ind);letter-spacing:.3px}
   .win2 h2{margin:0;font-size:clamp(24px,2.7vw,44px);line-height:1.35;font-weight:700;color:var(--navy)}
   .win2 h2 b{color:var(--ind)}
@@ -26,8 +25,7 @@
   .win2 .kk{display:flex;gap:40px;margin-top:6px}
   .win2 .kk b{display:block;font-size:clamp(20px,1.9vw,30px);color:var(--navy)}
   .win2 .kk small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
-  .win3{position:absolute;inset:2.6vh 2.4vw;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;
-    box-shadow:0 30px 80px rgba(40,40,120,.28),0 4px 14px rgba(40,40,120,.12)}
+  .win3{position:absolute;inset:0;background:#fff;overflow:hidden;display:flex;flex-direction:column}
   .h3t{padding:clamp(18px,3vh,34px) clamp(24px,3vw,50px) 0}
   .h3t .tg{font-size:clamp(10px,.8vw,13px);color:var(--ind)} .h3t h2{margin:6px 0 0;font-size:clamp(18px,1.8vw,28px);font-weight:700}
   .h3t h2 b{color:#3fae76} .h3t h2 b.p{color:#7b6be8}
@@ -49,8 +47,7 @@
   .bub .bd small{font-size:.7em;font-weight:400;color:var(--mut)}
   .bub .ds{font-size:clamp(7.5px,.55vw,9.5px);color:var(--mut)}
   #tip3{position:absolute;pointer-events:none;font-size:11px;background:rgba(43,47,92,.92);color:#fff;padding:6px 10px;border-radius:6px;display:none;line-height:1.6;z-index:3}
-  #win{position:absolute;inset:2.6vh 2.4vw;background:var(--map);border-radius:8px;overflow:hidden;
-    box-shadow:0 30px 80px rgba(40,40,120,.28),0 4px 14px rgba(40,40,120,.12)}
+  #win{position:absolute;inset:0;background:var(--map);overflow:hidden}
   /* header */
   #hdr{position:absolute;top:0;left:0;right:0;height:54px;background:#fff;display:flex;align-items:center;padding:0 26px;gap:30px;z-index:5;
     box-shadow:0 1px 0 var(--line)}
@@ -136,7 +133,7 @@
   #hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap;pointer-events:none}
   /* loader */
   #load{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;
-        background:linear-gradient(135deg,#4fb2f6 0%,#8fc6ff 38%,#c9d3ff 62%,#a58cf5 82%,#7f5cec 100%);color:#fff;transition:opacity .9s ease}
+        background:#f4f3f6;color:#fff;transition:opacity .9s ease}
   #load.out{opacity:0;pointer-events:none}
   #load .bx{background:rgba(255,255,255,.9);color:var(--navy);border-radius:10px;padding:38px 46px 30px;box-shadow:0 30px 80px rgba(40,40,120,.25);text-align:center}
   #load .t{font-weight:700;font-size:clamp(20px,2.2vw,32px)} #load .t b{color:var(--ind)}
@@ -350,8 +347,13 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block fac
 };
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
 add(G.blocks,blockMat);
-add(G.frame,white({color:0xe4dcd9,roughness:0.85}));
-add(G.ground,white({color:0xddd6d6,roughness:0.95,flatShading:false}),{cast:false});
+{ const fm=white({color:0xe4dcd9,roughness:0.85,transparent:true,depthWrite:false});
+  fm.onBeforeCompile=sh=>{ WAX(sh);
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
+      .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
+  fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; }
+add(G.ground,white({color:0xffffff,roughness:0.95,flatShading:false,emissive:0xffffff,emissiveIntensity:0.55}),{cast:false});
 const lmMat=white(); glassPatch(lmMat); add(G.landmarks,lmMat);
 add(G.stems,white());
 
@@ -480,7 +482,7 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:46,az:-140,sun:[0xffeedd,1.25],hemi:[0xfff2ea,0xd8cbc6,0.72],bg:0xe6e0df,fog:0.0085,env:0.28},
+  day:{el:46,az:-140,sun:[0xffeedd,1.25],hemi:[0xfff2ea,0xd8cbc6,0.72],bg:0xf2f0ef,fog:0.0085,env:0.28},
   eve:{el:14,az:-110,sun:[0xffc9a8,1.3],hemi:[0xb9b4d6,0x9e98b8,0.32],bg:0xd3cfdc,fog:0.0105,env:0.14}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
@@ -695,10 +697,11 @@ function snapshot(){
   const sp=cam.position.clone(), st=controls.target.clone(), fd=scene.fog.density, vis=[spire.visible,hlB.visible];
   const bs=G.frame.boundingSphere, c0=new THREE.Vector3(bs.center.x,0,bs.center.z);
   const v=view(c0,bs.radius*2.05,52,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); const L0=curLight; applyLight('eve'); scene.fog.density=0.0018;
-  const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight;
-  renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.updateProjectionMatrix();
+  const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight, bg0=scene.background.clone();
+  scene.background.set(0xffffff); scene.fog.color.set(0xffffff);
+  renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.setViewOffset(bw,bh,bw*0.2,0,bw,bh); cam.updateProjectionMatrix();
   composer.render(0.016); const url=renderer.domElement.toDataURL('image/jpeg',0.92);
-  renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
+  cam.clearViewOffset(); scene.background.copy(bg0); renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
   cam.position.copy(sp); controls.target.copy(st); cam.lookAt(st); applyLight(L0); scene.fog.density=fd; return url;
 }
 $('shot').src=snapshot(); $('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
