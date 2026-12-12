@@ -671,7 +671,7 @@ async function tour(){
   const id=Math.abs(tourId)+1; tourId=id; navOn('nTour');
   const stops=[...LOGOS.map(k=>LOGO_CODE[k]),...S.htower_inst.map(x=>x.name.replace('T_',''))].filter((c,i,a)=>HI[c]&&hospInfo[c]&&a.indexOf(c)===i);
   for(let i=0;tourId===id;i++){const c=stops[i%stops.length]; select(c);
-    fly(view(hospInfo[c].pos,9,27,0.45+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
+    fly(view(hospInfo[c].pos,14,30,0.45+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
 }
 $('nHome').onclick=()=>{stopTour();navOn('nHome');fly(VIEWS.home);select(HOME_SEL);};
 $('nTour').onclick=()=>tourId>0?(stopTour(),navOn('nHome')):tour();
@@ -710,7 +710,7 @@ setTimeout(()=>drawAll(),250);
 // idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
 let paused=false, lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
 for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
-const NEAR=7, FAR=24, PERIOD=26;   // km, km, seconds per in-and-out cycle
+const NEAR=14, FAR=30, PERIOD=26;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
 function idleCam(now,dt){
   const on=!paused&&!anim&&tourId<=0&&now-lastUser>5000; if(!on) lastSwap=Math.max(lastSwap,now-3500);
   if(on&&now-lastSwap>6500){ lastSwap=now; autoPick(); }
