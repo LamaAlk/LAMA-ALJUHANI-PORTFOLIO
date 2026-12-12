@@ -251,7 +251,8 @@
   #pD{flex:none} #pD .blk{display:flex;flex-direction:column;align-items:center} #pD svg{width:150px;height:auto} #pD .lgd{width:100%;font-size:9px;margin-top:2px} #pD .dleg{margin-top:0}
   #p5{flex:1!important;min-height:0} #p5 .dn{flex:1;min-height:0} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:1!important;width:100%!important;height:auto!important;min-height:0} #p5 .dn .ch svg{width:100%;height:100%} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
   #p5 .dl .big{width:100%;text-align:center} #p5 .dl .big b{display:inline!important;margin:0 4px} #p5 .dl .r{border:0!important;gap:4px!important}
-  #p3{flex:0 0 150px!important;min-height:0} #p4{flex:none}
+  #p3{flex:0 0 176px!important;min-height:0}
+  #hSel{width:100%;margin:0 0 6px;font:500 9.5px Alexandria,sans-serif;color:#2b2f5c;background:rgba(255,255,255,.75);border:1px solid rgba(8,68,57,.18);border-radius:8px;padding:4px 6px;cursor:pointer} #p4{flex:none}
   #p7{flex:none!important} #pW{flex:none;overflow:hidden} #p1{flex:1!important;min-height:90px} #pW .wl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
   #pW .ws h6{margin:0 0 2px;font-size:9.5px;font-weight:600;color:#2b2f5c} #pW .ws h6 small{font-weight:400;color:#8a8fae;margin-inline-start:4px}
   #pW .wr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;font-size:9px;cursor:pointer;padding:1px 0} #pW .wr:hover span{color:#084439}
@@ -318,7 +319,7 @@
         <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
     </div>
     <div id="colL" class="col">
-      <div class="pn" id="p3" style="flex:1.15"><h3>أكبر المنشآت سعةً</h3>
+      <div class="pn" id="p3" style="flex:1.15"><select id="hSel" title="اختر مستشفى"></select><h3>أكبر المنشآت سعةً</h3>
         <div class="meta"><span class="u">الوحدة: سرير</span><span class="lg"></span></div><div class="ch"></div></div>
       <div class="pn" id="p4"><h3>الخدمات الصحية حسب التصنيف</h3>
         <div class="meta"><span class="u">الوحدة: منشأة</span><span class="lg"><span><i style="background:#4fbf6e"></i>حكومي</span><span><i style="background:#084439"></i>خاص</span></span></div><div class="cats"></div></div>
@@ -959,10 +960,13 @@ function select(code){
   const b0=bTop(h); spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
   spire.position.set(h.pos.x,b0,h.pos.z); spire.visible=false;
   const nS=ALL.filter(a=>a.sector===x.sector).length;
+  if($('hSel')){ if(![...$('hSel').options].some(o=>o.value===code)) fillHSel(); $('hSel').value=code; }   // the drop-down follows the tour / selection
   $('cn').textContent=arName(x.name); $('cd').textContent=x.depts?('الأقسام: '+x.depts.join(' · ')):'';
   $('ct').innerHTML=`<tr class="a"><td>المنشأة</td><td>${x.sector}</td><td>${fmt(x.beds)}</td><td>${RANK[code]}</td><td>${x.dist!=null?x.dist.toFixed(1)+' كم':'—'}</td></tr>
     <tr class="o"><td>متوسط الرياض</td><td>${nS} منشأة</td><td>${fmt(AVGB)}</td><td>من ${NT}</td><td>${AVGD.toFixed(1)} كم</td></tr>`;
 }
+function fillHSel(){ const el=$('hSel'); if(!el) return; el.innerHTML=[...ALLF].sort((a,b)=>b.beds-a.beds).map(x=>`<option value="${x.code}">${arName(x.name)} — ${fmt(x.beds)} سرير</option>`).join(''); if(sel) el.value=sel; }
+$('hSel').addEventListener('change',e=>{ const c=e.target.value, h=hospInfo[c]; if(!h) return; stopTour(); wideLock=false; wideMode=false; lastUser=performance.now(); select(c); fly(view(h.pos,30,32,0.45),false,1800); });
 const nodeEl=$('node'), ln=$('ln'), lnEnd=$('lnEnd'), cardEl=$('card');
 // population written on the districts (black, with a light halo); overlapping labels are skipped
 const PL=[]; { const box=$('poplab');
@@ -1109,7 +1113,7 @@ function applyFilter(){
   BUF.forEach((b,i)=>bufMesh.setMatrixAt(i,(b.code?((!FZ&&!FB)||inFH(ALLM[b.code])):fin(b))?bufMats[i]:ZERO)); bufMesh.instanceMatrix.needsUpdate=true; bufMesh.computeBoundingSphere();
   buildClusters((FZ||FB)?fin:null); FACF=FAC.filter(fin); $('k1').textContent=fmt(FACF.length); drawP4();
   $('k3').textContent=fmt(ALLF.length); $('k2').textContent=fmt(ALLF.reduce((s,x)=>s+x.beds,0));
-  drawP1(); drawP3(); drawP5(); drawP6(); drawWelfare(); drawMini();
+  drawP1(); drawP3(); drawP5(); drawP6(); drawWelfare(); drawMini(); fillHSel();
   if(sel&&!inFH(ALLM[sel])){ const b=[...ALLF].sort((a,b)=>b.beds-a.beds)[0]; if(b) select(b.code); else { sel=null; hlB.visible=false; } }
   stopTour(); wideLock=false; wideMode=false; lastUser=performance.now();
   if(!FZ&&!FB){ fly(VIEWS.home); return; }
