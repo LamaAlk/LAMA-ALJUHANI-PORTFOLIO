@@ -639,16 +639,17 @@ function fitSun(force){ const t=(typeof controls!=='undefined')?controls.target:
 // ---------- camera
 const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=0.07;
-controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=8; controls.maxDistance=260;   // (zoom slider spans 8–120 km)
+controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=25;   // closest zoom: 25 km controls.maxDistance=260;   // (zoom slider spans 8–120 km)
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
 function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
 // KAFD is a no-zoom zone (its towers are approximate): the camera is never allowed within NOZ km of it
 const NOZ=12, KAFD3=new THREE.Vector3(KAFD.x,0.2,KAFD.z);
 function guardKAFD(){ const d=cam.position.distanceTo(KAFD3); if(d<NOZ){ cam.position.sub(KAFD3).setLength(NOZ).add(KAFD3); if(cam.position.y<1.2) cam.position.y=1.2; } }
 const HOME_T=(()=>{const v=new THREE.Vector3(); let n=0; for(const c in HI){const h=hospInfo[c]; if(h){v.x+=h.pos.x; v.z+=h.pos.z; n++;}} return v.divideScalar(n);})();
-const VIEWS={home:view(HOME_T,24,30,0.45),
+const VIEWS={home:view(HOME_T,26,30,0.45),
   wide:(()=>{const c=S.cams.CAM_A_Wide_FullMap; return {pos:new THREE.Vector3(...c.pos).multiplyScalar(0.62),tgt:new THREE.Vector3(...c.focus)}})(),
   close:(()=>{const c=S.cams.CAM_B_Close_Heart; return {pos:new THREE.Vector3(...c.pos),tgt:new THREE.Vector3(...c.focus)}})()};
+for(const v of Object.values(VIEWS)){ const o=v.pos.clone().sub(v.tgt); if(o.length()<25) v.pos.copy(v.tgt).add(o.setLength(25)); }   // never closer than 25 km
 let anim=null;
 function fly(v,instant,ms=1700){ if(instant){cam.position.copy(v.pos);controls.target.copy(v.tgt);controls.update();return}
   anim={t0:performance.now(),ms,from:{pos:cam.position.clone(),tgt:controls.target.clone()},to:v}; }
@@ -881,7 +882,7 @@ async function tour(){ wideLock=false;
   const id=Math.abs(tourId)+1; tourId=id; navOn('nTour');
   const stops=[...LOGOS.map(k=>LOGO_CODE[k]),...S.htower_inst.map(x=>x.name.replace('T_',''))].filter((c,i,a)=>HI[c]&&hospInfo[c]&&a.indexOf(c)===i);
   for(let i=0;tourId===id;i++){const c=stops[i%stops.length]; select(c);
-    fly(view(hospInfo[c].pos,20,30,0.45+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
+    fly(view(hospInfo[c].pos,25,30,0.45+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
 }
 $('nHome').onclick=()=>{stopTour();wideLock=false;navOn('nHome');fly(VIEWS.home);select(HOME_SEL);};
 $('nTour').onclick=()=>tourId>0?(stopTour(),navOn('nHome')):tour();
@@ -965,7 +966,7 @@ function applyFilter(){
   if(!FZ&&!FB){ fly(VIEWS.home); return; }
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) if(inF(d)) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} }
   const c=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2), ext=Math.max(x1-x0,z1-z0);
-  fly(view(c,THREE.MathUtils.clamp(ext*1.4+6,14,80),52,0.45),false,1800);
+  fly(view(c,THREE.MathUtils.clamp(ext*1.4+6,25,80),52,0.45),false,1800);
 }
 $('p7').addEventListener('click',e=>{ const t=e.target.closest('path[data-k]'); if(!t) return; const v=t.dataset.v;
   if(t.dataset.k==='z'){ if(FZ===v&&!FB) FZ=null; else { FZ=v; } FB=null; }
@@ -999,7 +1000,7 @@ addEventListener('touchend',e=>{ if(!tx0) return; const dx=e.changedTouches[0].c
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&canNav()) goPage(PAGE+(dx>0?1:-1)); },{passive:true});
 $('dots').addEventListener('click',e=>{ const i=e.target.closest('i'); if(i) goPage(+i.dataset.p); if(e.target.id==='dNext') goPage(PAGE+1); if(e.target.id==='dPrev') goPage(PAGE-1); });
 // zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
-const ZMIN=8, ZMAX=120, zr=$('zr'), zv=$('zv'); let zDrag=false;
+const ZMIN=25, ZMAX=140, zr=$('zr'), zv=$('zv'); let zDrag=false;
 const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
 function zoomTo(d,smooth){ lastUser=performance.now(); stopTour(); wideLock=false; d=THREE.MathUtils.clamp(d,ZMIN,ZMAX);
   const dir=cam.position.clone().sub(controls.target).normalize(), pos=controls.target.clone().addScaledVector(dir,d);
@@ -1011,7 +1012,7 @@ function updZoomUI(){ const d=cam.position.distanceTo(controls.target); if(!zDra
 // idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
 let lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
 for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
-const NEAR=20, FAR=34, PERIOD=26;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
+const NEAR=25, FAR=40, PERIOD=26;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
 function idleCam(now,dt){
   const on=!paused&&!wideLock&&!anim&&tourId<=0&&now-lastUser>5000; if(!on) lastSwap=Math.max(lastSwap,now-3500);
   if(on&&now-lastSwap>6500){ lastSwap=now; autoPick(); }
