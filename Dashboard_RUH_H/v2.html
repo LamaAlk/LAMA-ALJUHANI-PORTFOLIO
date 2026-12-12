@@ -1102,8 +1102,8 @@ function setInst(mesh,codes,mats){ codes.forEach((c,i)=>{ const k=MEMBER_OF[c]||
 const ZHUE={'نطاق الشمال':0x4fbf6e,'نطاق الشرق':0x93b04a,'نطاق الوسط':0x9fd8c6,'نطاق الجنوب':0x2f9e7d,'نطاق الغرب':0xa9cf8a};
 const MCOL={}; for(const z of ZONES){ const ms=[...(MUNI[z]||new Map()).keys()]; ms.forEach((b,i)=>{ const t=ms.length>1?i/(ms.length-1):0.5; MCOL[b]='#'+new THREE.Color(ZHUE[z]).offsetHSL(0,0,(t-0.5)*0.22).getHexString(); }); }
 function groupCentre(key,val){ let ax=0,az=0,aw=0; DG.forEach(d=>{ if(d[key]!==val) return; const w=d.a||1; ax+=d._c[0]*w; az+=d._c[1]*w; aw+=w; }); return [ax/aw-MMB.x0,az/aw-MMB.z0]; }
-const HEAT=['#c9ecb8','#e6f3a6','#fee08b','#fdae61','#f46d43','#d73027'];   // light green (no / low density) → red
-const heatCol=t=>{ const f=Math.min(0.9999,Math.max(0,t))*(HEAT.length-1), i=Math.floor(f); return new THREE.Color(HEAT[i]).lerp(new THREE.Color(HEAT[i+1]),f-i); };
+function heatCol(t){ const HEAT=['#c9ecb8','#e6f3a6','#fee08b','#fdae61','#f46d43','#d73027'];   // light green (no / low density) → red
+  const f=Math.min(0.9999,Math.max(0,t))*(HEAT.length-1), i=Math.floor(f); return new THREE.Color(HEAT[i]).lerp(new THREE.Color(HEAT[i+1]),f-i); }
 function drawDensMap(){ const el=$('mmD'); if(!el) return; const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, any=FZ||FB;
   // density as soft radial points summed into one smooth heat surface, clipped to the districts; every empty spot stays light green
   const PX=360, k=PX/W, cw=PX, ch=Math.round(H*k), cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; const g=cv.getContext('2d');
@@ -1112,7 +1112,7 @@ function drawDensMap(){ const el=$('mmD'); if(!el) return; const W=MMB.x1-MMB.x0
     const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgb(${v},${v},${v})`); gr.addColorStop(0.55,`rgb(${Math.round(v*0.62)},${Math.round(v*0.62)},${Math.round(v*0.62)})`); gr.addColorStop(1,'#000');
     g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
   const sm=document.createElement('canvas'); sm.width=cw; sm.height=ch; const s2=sm.getContext('2d'); s2.filter='blur(5px)'; s2.drawImage(cv,0,0);
-  const im=s2.getImageData(0,0,cw,ch), D=im.data; for(let i=0;i<D.length;i+=4){ const c=heatCol(D[i]/255); D[i]=c.r*255; D[i+1]=c.g*255; D[i+2]=c.b*255; D[i+3]=255; } s2.putImageData(im,0,0);
+  const LUT=Array.from({length:256},(_,v)=>heatCol(v/255)), im=s2.getImageData(0,0,cw,ch), D=im.data; for(let i=0;i<D.length;i+=4){ const c=LUT[D[i]]; D[i]=c.r*255; D[i+1]=c.g*255; D[i+2]=c.b*255; D[i+3]=255; } s2.putImageData(im,0,0);
   const out=document.createElement('canvas'); out.width=cw; out.height=ch; const o=out.getContext('2d'); const clip=new Path2D();
   for(const d of DG){ if(any&&!inF(d)) continue; for(const poly of d.p) for(const r of poly){ for(let i=0;i<r.length;i+=2){ const x=(r[i]-MMB.x0)*k, y=(r[i+1]-MMB.z0)*k; i?clip.lineTo(x,y):clip.moveTo(x,y); } clip.closePath(); } }
   o.save(); o.clip(clip,'evenodd'); o.drawImage(sm,0,0); o.restore();
