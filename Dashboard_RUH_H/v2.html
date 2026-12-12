@@ -325,10 +325,18 @@
     background:linear-gradient(160deg,rgba(150,168,192,.55),rgba(226,231,238,.35));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}   /* Lama's SVG card, frosted */
   .vc > *:not(.fr){position:relative;z-index:1}
   body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:var(--mo,.6);mix-blend-mode:var(--mb,normal)}   /* «vivid light» — the browser's closest blend is hard-light */
-  body.pv #vrow .vc .fr{mix-blend-mode:normal;background:rgba(255,255,255,var(--fw,.32))!important;backdrop-filter:blur(var(--fb,20px)) saturate(1.1)!important;-webkit-backdrop-filter:blur(var(--fb,20px)) saturate(1.1)!important}
+  body.pv #vrow .vc .fr{mix-blend-mode:var(--sb,normal);background:rgba(255,255,255,var(--fw,.32))!important;backdrop-filter:blur(var(--fb,20px)) saturate(1.1)!important;-webkit-backdrop-filter:blur(var(--fb,20px)) saturate(1.1)!important}
   /* card controls (page 2): colour opacity, blend, frost whiteness, blur */
-  #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;gap:12px;align-items:center;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
-  body.pv #cctl{display:flex} #cctl label{display:flex;align-items:center;gap:5px;white-space:nowrap} #cctl input[type=range]{width:70px;accent-color:#084439} #cctl select{font:inherit;font-size:10px;border:1px solid #cfdcd8;border-radius:6px;background:#fff;padding:1px 3px} #cctl b{font-weight:600;min-width:26px;display:inline-block;text-align:center}   /* the SVG card: frosted, normal blending */
+  /* layers panel (page 2): the four maps and their four frosted shapes, each with its own opacity, blend and blur */
+  #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;flex-direction:column;gap:6px;width:250px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
+  body.pv #cctl{display:flex} #cctl h5{margin:0 0 2px;font-size:11px;font-weight:700;color:#084439}
+  #cctl .ly{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px} #cctl .lr{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  #cctl .lr:hover{background:rgba(8,68,57,.06)} #cctl .lr.on{background:rgba(8,68,57,.14);font-weight:600}
+  #cctl .lr i{font-style:normal;width:14px;text-align:center;opacity:.85} #cctl .lr.off span{opacity:.4;text-decoration:line-through}
+  #cctl .ct{display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(8,68,57,.12);padding-top:6px}
+  #cctl label{display:flex;align-items:center;gap:6px;white-space:nowrap} #cctl label.dis{opacity:.35;pointer-events:none}
+  #cctl input[type=range]{flex:1;accent-color:#084439} #cctl select{flex:1;font:inherit;font-size:10px;border:1px solid #cfdcd8;border-radius:6px;background:#fff;padding:1px 3px} #cctl b{font-weight:600;min-width:28px;text-align:center}
+  body.pv #vrow .vc.hm .ff svg{visibility:hidden} body.pv #vrow .vc.hs .fr{display:none}
   body.pv #vrow .vc svg{isolation:auto}
   /* flip cards */
   body.pv #vrow .vc{padding:0!important;perspective:1100px}
@@ -401,10 +409,13 @@
     <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cardClip" clipPathUnits="objectBoundingBox"><path transform="scale(0.000818331 0.000570125) translate(-2991 -1856)" d="M3093.77 2812.15 3095.84 2813.95 3101.64 2813.95 3099.84 2812.15ZM3420.42 2618.08 3421.22 2620.5 3428.1 2620.5 3428.54 2620.12ZM3318.02 2608.7 3320.97 2614.6 3338.66 2611.65 3338.66 2608.7 3320.97 2608.7ZM3413.64 2597.75 3416.31 2605.76 3415.32 2599.86ZM3329.82 2591.01 3318.02 2599.86 3341.61 2596.91ZM3291.49 2585.11 3288.54 2588.06 3297.38 2588.06 3303.28 2596.91 3309.18 2596.91 3297.38 2585.11ZM3438.91 2576.27 3438.91 2591.01 3442.19 2594.29ZM3332.77 2537.94 3347.51 2555.63 3382.89 2570.37 3382.89 2573.32 3387.31 2574.8 3382.89 2570.37 3379.94 2567.42 3347.51 2555.63ZM3329.82 2119.26 3320.97 2128.1 3334.24 2119.26ZM3338.93 2114.43 3336.89 2117.49 3338.66 2116.31ZM3975.53 1859.79 4013.86 1859.79 4016.81 1862.74 3990.28 1977.73 4063.99 1971.83 4063.99 1968.88 4081.68 1968.88 4081.68 1965.93 4093.47 1965.93 4105.27 1960.04 4167.19 1957.09 4193.72 1942.35 4208.85 1940.02 4208.88 1940 4208.88 1940.02 4208.88 2118.41 4208.88 2637 4208.88 2637 4208.88 3147.37 4208.88 3147.37 4208.88 3553.54C4208.88 3582.35 4185.52 3605.71 4156.71 3605.71L3045.6 3605.71C3023.99 3605.71 3005.45 3592.57 2997.53 3573.85L2994.74 3560.03 2994.74 2721.67 2999.59 2717.8 2999.59 2708.95 3026.12 2711.9 3037.92 2717.8 3061.51 2717.8 3070.35 2703.05 3093.94 2694.21 3114.58 2717.8 3129.32 2717.8 3141.11 2729.59 3141.11 2738.43 3144.06 2738.44 3141.11 2711.9 3144.06 2711.9 3144.06 2703.05 3149.96 2703.05 3144.06 2691.26 3149.96 2682.41 3188.29 2679.47 3191.24 2670.62 3208.93 2655.88 3214.83 2655.88 3217.77 2661.78 3223.67 2655.88 3232.52 2655.88 3235.47 2647.03 3247.26 2635.24 3256.11 2635.24 3259.05 2629.34 3264.95 2629.34 3270.85 2617.55 3276.74 2617.55 3285.59 2608.7 3300.33 2605.75 3300.33 2602.81 3291.49 2602.81 3273.8 2614.6 3264.95 2614.6 3259.05 2626.39 3241.36 2629.34 3241.36 2638.19 3220.72 2641.14 3226.62 2644.08 3223.67 2652.93 3182.39 2655.88 3182.39 2658.83 3191.24 2658.83 3185.34 2673.57 3158.81 2667.67 3158.81 2652.93 3161.75 2652.93 3161.75 2641.14 3185.34 2623.44 3191.24 2605.75 3197.14 2599.86 3205.98 2599.86 3214.83 2605.75 3226.62 2593.96 3238.42 2599.86 3247.26 2599.86 3253.16 2593.96 3270.85 2593.96 3270.85 2591.01 3282.64 2593.96 3285.59 2588.06 3276.74 2588.06 3276.74 2573.32 3282.64 2561.53 3303.28 2540.89 3312.13 2540.89 3318.02 2534.99 3320.48 2535.48 3318.02 2523.2 3323.92 2520.25 3323.92 2508.45 3318.02 2505.51 3303.28 2476.02 3303.28 2467.18 3297.38 2461.28 3297.38 2452.43 3291.49 2449.48 3291.49 2434.74 3282.64 2420 3276.75 2384.62 3267.9 2372.82 3267.9 2343.34 3264.95 2343.34 3262 2319.75 3250.21 2296.16 3223.67 2266.68 3217.78 2266.68 3200.08 2251.94 3185.34 2248.99 3182.39 2243.09 3170.6 2240.14 3161.75 2231.3 3158.81 2195.92 3155.86 2195.92 3155.86 2134 3158.81 2128.1 3155.86 2128.1 3152.91 2113.36 3126.37 2086.82 3120.48 2086.82 3117.53 2080.93 3099.84 2072.08 3037.92 2072.08 3032.02 2066.18 3032.02 2013.11 3029.07 2013.11 3029.07 1980.68 3032.02 1977.73 3037.92 1980.68 3067.4 1977.73 3076.25 1986.57 3076.25 1992.47 3085.09 1998.37 3090.99 2013.11 3099.84 2019.01 3099.84 2024.9 3105.73 2027.85 3108.68 2042.59 3132.27 2054.39 3141.12 2063.23 3149.96 2057.34 3152.91 2045.54 3179.45 2051.44 3197.14 2036.7 3211.88 2036.7 3220.72 2051.44 3235.47 2054.39 3238.42 2060.29 3276.75 2057.34 3285.59 2066.18 3297.38 2066.18 3306.23 2054.39 3312.13 2054.39 3318.02 2060.29 3320.97 2080.93 3338.66 2083.87 3340.69 2102.12 3341.61 2095.67 3356.35 2098.62 3356.35 2101.56 3415.32 2110.41 3415.32 2113.36 3430.07 2110.41 3433.01 2104.51 3430.07 2063.23 3462.5 2048.49 3471.34 2036.7 3471.35 2027.85 3459.55 2019.01 3459.55 2013.11 3444.81 2001.32 3444.81 1995.42 3427.12 1977.73 3438.91 1968.88 3438.91 1962.99 3447.76 1962.99 3453.65 1977.73 3459.55 1983.63 3468.4 1983.63 3477.24 1974.78 3489.04 1971.83 3491.98 1965.94 3506.73 1962.99 3506.73 1968.88 3518.52 1980.68 3515.57 1995.42 3518.52 1995.42 3518.52 2004.27 3521.47 2004.27 3521.47 2013.11 3530.31 2030.8 3530.31 2042.6 3524.42 2051.44 3539.16 2066.18 3545.06 2086.82 3550.95 2092.72 3550.95 2110.41 3553.9 2110.41 3553.9 2119.26 3562.75 2136.95 3565.7 2157.59 3586.33 2184.12 3592.23 2184.12 3612.87 2207.71 3618.77 2207.71 3636.46 2225.4 3645.3 2248.99 3654.15 2248.99 3663 2240.14 3663 2213.61 3668.89 2210.66 3671.84 2195.92 3680.69 2181.17 3680.69 2169.38 3674.79 2166.43 3674.79 2157.59 3680.69 2154.64 3689.53 2154.64 3701.33 2166.43 3704.27 2181.17 3721.96 2198.86 3721.97 2204.76 3730.81 2210.66 3733.76 2219.5 3763.24 2207.71 3804.52 2172.33 3828.11 2169.38 3848.75 2154.64 3872.34 2166.43 3881.18 2157.59 3881.18 2066.18 3887.08 2060.29 3887.08 2051.44 3892.98 2045.54 3892.98 2036.7 3910.67 2001.32 3919.51 1936.45 3937.2 1918.76 3937.2 1912.86 3949 1904.02 3949 1898.12 3960.79 1889.27 3960.79 1883.38 3969.64 1877.48Z"/></clipPath></defs></svg>
     <div id="cctl" dir="rtl">
-      <label>شفافية الألوان <input type="range" id="cMo" min="0" max="100" value="60"><b id="cMoV"></b></label>
-      <label>نوع التراكب <select id="cMb"><option value="normal">طبيعي</option><option value="multiply">ضرب</option><option value="screen">شاشة</option><option value="overlay">تراكب</option><option value="soft-light">ضوء ناعم</option><option value="hard-light">ضوء ساطع</option><option value="color-burn">حرق اللون</option><option value="color-dodge">تفتيح اللون</option><option value="darken">تغميق</option><option value="lighten">تفتيح</option><option value="luminosity">إضاءة</option></select></label>
-      <label>بياض الضباب <input type="range" id="cFw" min="0" max="100" value="32"><b id="cFwV"></b></label>
-      <label>مدى الضبابية <input type="range" id="cFb" min="0" max="40" value="20"><b id="cFbV"></b></label>
+      <h5>الطبقات</h5>
+      <div class="ly" id="lyL"></div>
+      <div class="ct">
+        <label>الشفافية <input type="range" id="cOp" min="0" max="100"><b id="cOpV"></b></label>
+        <label>نوع التراكب <select id="cMb"><option value="normal">طبيعي</option><option value="multiply">ضرب</option><option value="screen">شاشة</option><option value="overlay">تراكب</option><option value="soft-light">ضوء ناعم</option><option value="hard-light">ضوء ساطع</option><option value="color-burn">حرق اللون</option><option value="color-dodge">تفتيح اللون</option><option value="darken">تغميق</option><option value="lighten">تفتيح</option><option value="luminosity">إضاءة</option></select></label>
+        <label id="cFbL">مدى الضبابية <input type="range" id="cFb" min="0" max="40"><b id="cFbV"></b></label>
+      </div>
     </div>
     <div id="vrow"><div class="vc" id="vc1"><h6>البلديات</h6></div><div class="vc" id="vc2"><h6>النطاقات</h6></div><div class="vc" id="vc3"></div><div class="vc" id="vc4"></div></div>
     <div id="satc">صور فضائية: Esri World Imagery</div>
@@ -1286,18 +1297,32 @@ function buildFrost(){ let html='';
     let d='', x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const dd of DG) for(const poly of dd.p){ const r=poly[0]; let q=''; for(let j=0;j<r.length;j+=2){ const [a,b]=P(r[j],r[j+1]); x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); q+=(j?'L':'M')+a.toFixed(1)+' '+b.toFixed(1); } d+=q+'Z'; }
     // Lama's drawn card: the region outline joined to a disc on its east side; fitted once to the region outline so it sits exactly under the map
-    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, tall=v.id==='vc4', sc=tall?mw/1271:mw*0.000748, sx=tall?x0:x0+mw*(0.0010), sy=tall?y0:y0+mw*(0.0000), wid=Math.max(w,sx+(tall?1273:1869)*sc), hgt=Math.max(h,sy+(tall?1736:1275)*sc);
+    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, tall=true, sc=tall?mw/1271:mw*0.000748, sx=tall?x0:x0+mw*(0.0010), sy=tall?y0:y0+mw*(0.0000), wid=Math.max(w,sx+(tall?1273:1869)*sc), hgt=Math.max(h,sy+(tall?1736:1275)*sc);
     for(const g of [f,v.querySelector('.bk .frb')]) if(g){ g.style.left=left+'px'; g.style.top=top+'px'; g.style.width=wid+'px'; g.style.height=hgt+'px'; g.style.clipPath=`url(#fc${i})`; }
     html+=`<clipPath id="fc${i}"><path transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${sc.toFixed(5)}) ${tall?'translate(-243.5 112.5)':'translate(983 -3898)'}" d="${tall?CARD7_D:CARD_D}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>`; });
   FDEF.innerHTML=`<defs>${html}</defs>`; }
 new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
-{ const R=document.documentElement.style, K='ruhCardCtl'; let st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
-  const apply=()=>{ const mo=+$('cMo').value, fw=+$('cFw').value, fb=+$('cFb').value, mb=$('cMb').value;
-    R.setProperty('--mo',mo/100); R.setProperty('--fw',fw/100); R.setProperty('--fb',fb+'px'); R.setProperty('--mb',mb);
-    $('cMoV').textContent=mo+'%'; $('cFwV').textContent=fw+'%'; $('cFbV').textContent=fb;
-    try{ localStorage.setItem(K,JSON.stringify({mo,fw,fb,mb})); }catch(e){} };
-  if(st.mo!=null){ $('cMo').value=st.mo; $('cFw').value=st.fw; $('cFb').value=st.fb; $('cMb').value=st.mb; }
-  for(const id of ['cMo','cFw','cFb','cMb']) $(id).addEventListener('input',apply); apply(); }
+{ const K='ruhLayers', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
+  const DEF={m:{op:60,mb:'normal',on:1},s:{op:32,mb:'normal',fb:20,on:1}};
+  let st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
+  const L=[]; for(const [id,nm] of CARDS){ L.push({id,k:'m',nm:'خريطة '+nm}); L.push({id,k:'s',nm:'شكل '+nm}); }
+  for(const l of L){ l.v=Object.assign({},DEF[l.k],st[l.id+l.k]||{}); }
+  let sel=L[0];
+  const paint=l=>{ const c=$(l.id); if(!c) return; const v=l.v;
+    if(l.k==='m'){ c.style.setProperty('--mo',v.op/100); c.style.setProperty('--mb',v.mb); c.classList.toggle('hm',!v.on); }
+    else { c.style.setProperty('--fw',v.op/100); c.style.setProperty('--sb',v.mb); c.style.setProperty('--fb',v.fb+'px'); c.classList.toggle('hs',!v.on); } };
+  const save=()=>{ const o={}; for(const l of L) o[l.id+l.k]=l.v; try{ localStorage.setItem(K,JSON.stringify(o)); }catch(e){} };
+  const box=$('lyL');
+  const rows=()=>{ box.innerHTML=''; for(const l of L){ const r=document.createElement('div'); r.className='lr'+(l===sel?' on':'')+(l.v.on?'':' off');
+      r.innerHTML=`<i title="إظهار / إخفاء">${l.v.on?'👁':'–'}</i><span>${l.nm}</span>`;
+      r.querySelector('i').onclick=e=>{ e.stopPropagation(); l.v.on=l.v.on?0:1; paint(l); save(); rows(); };
+      r.onclick=()=>{ sel=l; rows(); ctl(); }; box.appendChild(r); } };
+  const ctl=()=>{ const v=sel.v; $('cOp').value=v.op; $('cOpV').textContent=v.op+'%'; $('cMb').value=v.mb;
+    $('cFbL').classList.toggle('dis',sel.k!=='s'); $('cFb').value=v.fb??0; $('cFbV').textContent=sel.k==='s'?v.fb:'—'; };
+  $('cOp').addEventListener('input',()=>{ sel.v.op=+$('cOp').value; $('cOpV').textContent=sel.v.op+'%'; paint(sel); save(); });
+  $('cMb').addEventListener('input',()=>{ sel.v.mb=$('cMb').value; paint(sel); save(); });
+  $('cFb').addEventListener('input',()=>{ if(sel.k!=='s') return; sel.v.fb=+$('cFb').value; $('cFbV').textContent=sel.v.fb; paint(sel); save(); });
+  L.forEach(paint); rows(); ctl(); }
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
   // each title sits right under its map
   for(const [v,svg] of [['vc1','mmB'],['vc2','mmZ']]){ const h=$(v).querySelector(':scope > h6'); $(svg).after(h); }
