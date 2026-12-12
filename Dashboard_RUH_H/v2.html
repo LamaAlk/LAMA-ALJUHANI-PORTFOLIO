@@ -295,6 +295,7 @@
   .lb4 .slot{width:42px;flex:none;display:flex;align-items:center} .lb4.r .slot{justify-content:flex-start} .lb4.l .slot{justify-content:flex-end}   /* fixed slot → every text line starts at the same x */
   .lb4.r .tx{text-align:left!important;align-items:flex-start!important} .lb4.l .tx{text-align:right!important;align-items:flex-end!important}
   #p5 .lg5{width:100%;display:flex;flex-direction:column;gap:3px;font-size:9px;color:#2b2f3c;align-items:flex-start}
+  #satc{position:absolute;left:8px;bottom:6px;font-size:9px;color:#fff;text-shadow:0 0 3px #000;opacity:0;transition:opacity .4s;z-index:4} body.sat #satc{opacity:.85}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -355,6 +356,7 @@
     </div>
     <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <div id="vrow"><div class="vc" id="vc1"><h6>البلديات</h6></div><div class="vc" id="vc2"><h6>النطاقات</h6></div><div class="vc" id="vc3"></div><div class="vc" id="vc4"></div></div>
+    <div id="satc">صور فضائية: Esri World Imagery</div>
     <div id="kpi">
       <div class="k"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="#084439"/><path d="M14 1.5a8.5 8.5 0 0 1 8.5 8.5H14z" fill="#084439" opacity=".45"/></svg></div>
         <div><b id="k1">—</b><small>إجمالي الخدمات الصحية</small></div></div>
@@ -1183,6 +1185,27 @@ function introView(){   // first page: the whole region from about 300 km, held 
   return view(new THREE.Vector3((bb.min.x+bb.max.x)/2,-6,(bb.min.z+bb.max.z)/2),200,86,0.35); }
 let stT=[]; const later=(ms,f)=>stT.push(setTimeout(f,ms));
 const setCards=k=>{ document.body.classList.toggle('pv',k==='v'); document.body.classList.toggle('ps',k==='s'); setTimeout(()=>{ if(window.drawAll) drawAll(); },40); };
+// statistics page: satellite imagery (Esri World Imagery) draped on the ground, all 3D buildings hidden
+const LL=(x,z)=>[0.009884833513*x-0.0001319242552*z-3.012618832e-08*x*x+3.001454747e-08*z*z-7.111544764e-07*x*z+46.82627631,
+                 -0.0001204814926*x-0.009026793995*z-3.249441978e-07*x*x-5.812249616e-09*z*z+4.671897675e-08*x*z+24.74905573];   // scene km → lon/lat (fit to the facility table, < 1 m)
+const merc=(lon,lat,Z)=>{ const n=2**Z, r=lat*Math.PI/180; return [(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n]; };
+let satMesh=null, satBusy=false, satOn=false;
+async function ensureSat(){ if(satMesh||satBusy) return; satBusy=true;
+  G.frame.computeBoundingBox(); const bb=G.frame.boundingBox, Z=12;
+  const C=[[bb.min.x,bb.min.z],[bb.max.x,bb.min.z],[bb.min.x,bb.max.z],[bb.max.x,bb.max.z]].map(([x,z])=>merc(...LL(x,z),Z));
+  const tx0=Math.floor(Math.min(...C.map(p=>p[0]))), tx1=Math.floor(Math.max(...C.map(p=>p[0]))), ty0=Math.floor(Math.min(...C.map(p=>p[1]))), ty1=Math.floor(Math.max(...C.map(p=>p[1])));
+  const cv=document.createElement('canvas'); cv.width=(tx1-tx0+1)*256; cv.height=(ty1-ty0+1)*256; const cx=cv.getContext('2d'); cx.fillStyle='#d9d4c8'; cx.fillRect(0,0,cv.width,cv.height);
+  const T=[]; for(let x=tx0;x<=tx1;x++) for(let y=ty0;y<=ty1;y++) T.push([x,y]);
+  await Promise.all(T.map(([x,y])=>new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ cx.drawImage(im,(x-tx0)*256,(y-ty0)*256); res(); }; im.onerror=res;
+    im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${Z}/${y}/${x}`; })));
+  const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
+  const W=bb.max.x-bb.min.x, H=bb.max.z-bb.min.z, g=new THREE.PlaneGeometry(W,H,96,96).rotateX(-Math.PI/2).translate((bb.min.x+bb.max.x)/2,0.006,(bb.min.z+bb.max.z)/2);
+  const P=g.attributes.position, UV=g.attributes.uv; for(let i=0;i<P.count;i++){ const [mx,my]=merc(...LL(P.getX(i),P.getZ(i)),Z); UV.setXY(i,(mx-tx0)/(tx1-tx0+1),1-(my-ty0)/(ty1-ty0+1)); }
+  satMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,toneMapped:false,fog:false})); satMesh.renderOrder=-1; satMesh.visible=satOn; scene.add(satMesh); satBusy=false; }
+function setSat(on){ satOn=on; if(on) ensureSat(); if(satMesh) satMesh.visible=on;
+  scene.traverse(o=>{ const bld=(o.isInstancedMesh&&o!==bufMesh)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||logoMeshes.includes(o)||DIS.includes(o);
+    if(bld) o.visible=!on; });
+  hlB.visible=!on&&!!sel; document.body.classList.toggle('sat',on); }
 setCards('v');
 { const f=document.createElement('div'); f.id='frost'; $('win').appendChild(f); } $('win').appendChild($('vrow'));   // outside the clipped map
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
@@ -1197,6 +1220,7 @@ function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev
     later(1500,()=>{ wideLock=false; wideMode=false; lastUser=performance.now(); fly(VIEWS.home,false,3200); }); }
   if((n===1||n===2)&&prev>=1){ W.classList.remove('intro','introT'); document.body.classList.add('swap');   // cards cross-fade: visual <-> statistics
     later(450,()=>{ setCards(n===1?'v':'s'); document.body.classList.remove('swap'); }); }
+  setSat(n===2);
   if(n===3) drawLogos(); }
 function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
   const w=mapEl.clientWidth,h=mapEl.clientHeight; if(viewOff>1e-4) cam.setViewOffset(w,h,w*viewOff,0,w,h); else if(cam.view&&cam.view.enabled) cam.clearViewOffset(); }
