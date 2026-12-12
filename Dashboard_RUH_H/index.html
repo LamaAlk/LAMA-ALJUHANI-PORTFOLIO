@@ -10,9 +10,26 @@
 <style>
   :root{--ind:#5145e5;--org:#ff7a45;--cyn:#4fd4e6;--yel:#fbc63a;--navy:#2b2f5c;--mut:#8a8fae;--line:#e4e6f1;--map:#eef0f7}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;font-family:'Alexandria',system-ui,sans-serif;color:var(--navy);
+  html,body{margin:0;height:100%;overflow:hidden;font-family:'Alexandria',system-ui,sans-serif;color:var(--navy);
     background:#fff}
-  .scr{position:relative;height:100vh;scroll-snap-align:start}
+  .scr{position:fixed;inset:0;height:100vh;transition:transform 1.1s cubic-bezier(.7,0,.25,1)}
+  #sc3{transform:translateX(-100%);z-index:3} body.p2 #sc3{transform:none} body.p2 #sc1{transform:translateX(35%)}
+  #intro{position:absolute;top:0;bottom:0;right:0;width:36%;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 clamp(28px,5vw,90px) 0 clamp(10px,2vw,30px);z-index:7;
+    transition:opacity .7s,transform .9s cubic-bezier(.7,0,.25,1)}
+  #intro::before{content:'';position:absolute;inset:0 -40% 0 0;z-index:-1;background:radial-gradient(ellipse 80% 120% at 100% 50%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.88) 45%,rgba(255,255,255,0) 75%)}
+  #intro .tg{font-size:clamp(10px,.8vw,13px);color:var(--ind)} #intro h2{margin:0;font-size:clamp(24px,2.7vw,44px);line-height:1.35;font-weight:700;color:var(--navy)} #intro h2 b{color:var(--ind)}
+  #intro p{margin:0;font-size:clamp(11px,.9vw,14px);line-height:1.9;color:var(--mut);max-width:30em}
+  #intro .kk{display:flex;gap:34px} #intro .kk b{display:block;font-size:clamp(20px,1.9vw,30px);color:var(--navy);font-variant-numeric:tabular-nums} #intro .kk small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
+  #intro .go{font-size:11px;color:var(--ind);animation:nudge 1.6s ease-in-out infinite} @keyframes nudge{50%{transform:translateX(-8px)}}
+  #win:not(.intro) #intro{opacity:0;transform:translateX(40px);pointer-events:none}
+  #colL,#colR,#kpi,#zc,#card,#lead,#hint,#hdr,.fade,#poplab{transition:opacity .7s .25s,transform .9s cubic-bezier(.2,.8,.2,1) .2s}
+  #win.intro #colR{opacity:0;transform:translateX(60px);pointer-events:none} #win.intro #colL{opacity:0;transform:translateX(-60px);pointer-events:none}
+  #win.intro #kpi{opacity:0;transform:translate(-50%,40px)} #win.intro #hdr{opacity:0;transform:translateY(-30px);pointer-events:none}
+  #win.intro #zc,#win.intro #card,#win.intro #lead,#win.intro #hint,#win.intro .fade,#win.intro #poplab{opacity:0;pointer-events:none}
+  #win.intro #c{cursor:default}
+  #dots{position:fixed;bottom:9px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8)}
+  #dots i{width:7px;height:7px;border-radius:50%;background:#c9c6dc;cursor:pointer;transition:all .3s} #dots i.on{width:20px;border-radius:4px;background:#5145e5}
+  #dots button{border:0;background:none;font:600 16px/1 Alexandria,sans-serif;color:#2b2f5c;cursor:pointer;padding:0 2px}
   .win2{position:absolute;inset:0;background:#fff;overflow:hidden}
   .win2 .shot{position:absolute;inset:0;background:#fff}
   .win2 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -219,16 +236,12 @@
 </script>
 </head>
 <body>
-<section class="scr" id="sc2"><div class="win2">
-  <div class="shot"><img id="shot" alt="مجسم منطقة الرياض"><div class="sfade"></div></div>
-  <div class="ttl">
-    <div class="tg">لوحة متابعة ثلاثية الأبعاد</div>
+<section class="scr" id="sc1"><div id="win" class="intro">
+  <div id="intro"><div class="tg">لوحة متابعة ثلاثية الأبعاد</div>
     <h2><b>منطقة الرياض</b><br>منصة الرفاهية المكانية<br>للخدمات الصحية</h2>
-    <p>قراءة مكانية لتوزّع المستشفيات وسعتها السريرية وقربها من المركز المالي، على مجسم ثلاثي الأبعاد لأحياء الرياض.</p>
-    <div class="kk"><div><b id="t1">—</b><small>منشأة صحية</small></div><div><b id="t2">—</b><small>سرير</small></div></div>
-  </div>
-</div></section>
-<section class="scr" id="sc1"><div id="win">
+    <p>قراءة مكانية لتوزّع المستشفيات وسعتها السريرية وكثافة السكان حول كل منها، على مجسم ثلاثي الأبعاد لأحياء الرياض.</p>
+    <div class="kk"><div><b id="t1">—</b><small>منشأة صحية</small></div><div><b id="t2">—</b><small>سرير</small></div><div><b id="t0">—</b><small>كم بُعد الكاميرا</small></div></div>
+    <div class="go">مرّر جانبيًا للدخول إلى اللوحة ←</div></div>
   <div id="hdr">
     <h1><b>منطقة الرياض</b> منصة الرفاهية المكانية للخدمات الصحية</h1>
     <nav id="nav">
@@ -281,6 +294,7 @@
     <div id="hint">اسحب للتدوير · العجلة للتقريب · انقر على أي مستشفى لعرض بياناته</div>
   </div>
 </div></section>
+<div id="dots"><button id="dPrev" aria-label="السابق">›</button><i data-p="0"></i><i data-p="1"></i><i data-p="2"></i><button id="dNext" aria-label="التالي">‹</button></div>
 <section class="scr" id="sc3"><div class="win3">
   <div class="h3t"><div class="tg">المستشفيات الكبرى في منطقة الرياض</div><h2>أكبر المستشفيات سعةً · <b>حكومي</b> و <b class="p">خاص</b></h2></div>
   <div class="clus"></div>
@@ -878,6 +892,8 @@ $('nLight').onclick=()=>applyLight(curLight==='day'?'eve':'day');
 // ---------- start: compile + warm-up behind the loader, then reveal
 const HOME_SEL=HI['H002']?'H002':Object.keys(HI)[0];
 resize(); applyLight('day'); fly(VIEWS.home,true); select(HOME_SEL);
+{ const iv=introView(); fly(iv,true); controls.enabled=false; $('t0').textContent=Math.round(iv.pos.distanceTo(iv.tgt)); window.__introD=iv.pos.distanceTo(iv.tgt); window.__introH=iv.pos.y; }
+document.querySelector('#dots i[data-p="0"]').classList.add('on');
 drawAll();   // drawn now so the bars animate when the loader fades
 prog('compile',0,'تجهيز الظلال والإضاءة…');
 await new Promise(r=>requestAnimationFrame(r));
@@ -896,7 +912,7 @@ function snapshot(){
   cam.clearViewOffset(); scene.background.copy(bg0); renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
   cam.position.copy(sp); controls.target.copy(st); cam.lookAt(st); applyLight(L0); scene.fog.density=fd; return url;
 }
-$('shot').src=snapshot(); $('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
+$('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
 prog('warm',1,'جاهز');
 const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
 // replay the chart animations at reveal
@@ -949,6 +965,31 @@ $('p7').addEventListener('click',e=>{ const t=e.target.closest('path[data-k]'); 
   applyFilter(); });
 $('mmR').onclick=()=>{ FZ=FB=null; applyFilter(); };
 drawMini();
+// ---------- horizontal deck: 0 = far fixed view + title, 1 = camera closes in and the cards arrive, 2 = white data page
+let PAGE=0, viewOff=0.17, viewOffT=0.17, introV=null, navT=0; wideLock=true;
+function introView(){ const bs=G.frame.boundingSphere, c=new THREE.Vector3(bs.center.x,0,bs.center.z), r=bs.radius*0.8;
+  const vf=THREE.MathUtils.degToRad(cam.fov), hf=2*Math.atan(Math.tan(vf/2)*cam.aspect)*0.6, f=Math.min(vf,hf);
+  return view(c,r/Math.tan(f/2)*1.05,52,0.35); }
+function goPage(n){ n=Math.max(0,Math.min(2,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now();
+  document.body.classList.toggle('p2',n===2); $('win').classList.toggle('intro',n===0);
+  document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
+  controls.enabled=n===1; viewOffT=n===0?0.17:0;
+  if(n===0){ stopTour(); anim=null; wideLock=true; introV=introView(); fly(introV,false,1800); }
+  if(n===1&&prev===0){ wideLock=false; lastUser=performance.now(); fly(VIEWS.home,false,2200); }
+  if(n===2) drawLogos(); }
+function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.06; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
+  const w=mapEl.clientWidth,h=mapEl.clientHeight; if(viewOff>1e-4) cam.setViewOffset(w,h,w*viewOff,0,w,h); else if(cam.view&&cam.view.enabled) cam.clearViewOffset(); }
+const canNav=()=>performance.now()-navT>1100;
+addEventListener('wheel',e=>{ const side=Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&Math.abs(e.deltaX)>12;
+  const onMap=PAGE===1&&e.target===canvas, onPanel=PAGE===1&&e.target.closest&&e.target.closest('.pn');
+  if(!side&&(onMap||onPanel||PAGE===1&&!e.target.closest('#dots'))) return;   // on the dashboard the vertical wheel stays the map zoom
+  if(!canNav()||Math.abs(side?e.deltaX:e.deltaY)<12) return;
+  const d=side?(e.deltaX<0?1:-1):(e.deltaY>0?1:-1); goPage(PAGE+d); },{passive:true});
+addEventListener('keydown',e=>{ if(!canNav()) return; if(e.key==='ArrowLeft'||e.key==='PageDown') goPage(PAGE+1); if(e.key==='ArrowRight'||e.key==='PageUp') goPage(PAGE-1); });
+let tx0=null; addEventListener('touchstart',e=>{tx0=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
+addEventListener('touchend',e=>{ if(!tx0) return; const dx=e.changedTouches[0].clientX-tx0[0], dy=e.changedTouches[0].clientY-tx0[1]; tx0=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&canNav()) goPage(PAGE+(dx>0?1:-1)); },{passive:true});
+$('dots').addEventListener('click',e=>{ const i=e.target.closest('i'); if(i) goPage(+i.dataset.p); if(e.target.id==='dNext') goPage(PAGE+1); if(e.target.id==='dPrev') goPage(PAGE-1); });
 // zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
 const ZMIN=8, ZMAX=120, zr=$('zr'), zv=$('zv'); let zDrag=false;
 const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
@@ -985,7 +1026,7 @@ function autoPick(){
   recent.push(pick); if(recent.length>8) recent.shift(); select(pick);
 }
 renderer.setAnimationLoop(()=>{
-  const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
+  const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
   controls.update(); guardKAFD(); fitSun(); composer.render(); updateLead(); updatePop(now); updZoomUI();
