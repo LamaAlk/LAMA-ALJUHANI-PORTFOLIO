@@ -545,7 +545,17 @@ const cLow=new THREE.Color(0x0c1224), cHigh=new THREE.Color(0x5e1c36), cNo=new T
     for(const poly of d.p) for(const r of poly) for(let i=0;i<r.length-2;i+=2) lines.push(r[i],0.006,r[i+1],r[i+2],0.006,r[i+3]);
   }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
-  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x3f63c9,transparent:true,opacity:0.55})));
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.7,depthWrite:false})));
+  // thin white veil along every district border: bright at the ground, fading to nothing upwards
+  const L=lg.attributes.position.array, nS=L.length/6, pos=new Float32Array(nS*12), vv=new Float32Array(nS*4), idx=new Uint32Array(nS*6), HT=0.06;
+  for(let s=0;s<nS;s++){ const a=s*6, o=s*12;
+    pos.set([L[a],0.004,L[a+2], L[a+3],0.004,L[a+5], L[a+3],0.004+HT,L[a+5], L[a],0.004+HT,L[a+2]],o);
+    vv.set([0,0,1,1],s*4); const b=s*4; idx.set([b,b+1,b+2,b,b+2,b+3],s*6); }
+  const vg=new THREE.BufferGeometry(); vg.setAttribute('position',new THREE.BufferAttribute(pos,3)); vg.setAttribute('vv',new THREE.BufferAttribute(vv,1)); vg.setIndex(new THREE.BufferAttribute(idx,1));
+  const veil=new THREE.Mesh(vg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+    vertexShader:'attribute float vv; varying float v; void main(){ v=vv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:'varying float v; void main(){ float a=pow(1.0-v,2.2)*0.5; gl_FragColor=vec4(vec3(1.0),a); }'}));
+  veil.renderOrder=4; scene.add(veil);
 }
 
 // ---------- light
