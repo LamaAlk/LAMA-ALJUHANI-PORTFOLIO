@@ -331,7 +331,7 @@
   #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;flex-direction:column;gap:6px;width:230px;box-sizing:border-box;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
   body.pv #cctl{display:flex} #cctl h5{margin:0 0 2px;font-size:11px;font-weight:700;color:#084439}
   #cctl .ly{display:flex;flex-direction:column;gap:1px} #cctl .lr{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:6px;cursor:pointer;white-space:nowrap}
-  #cctl .lr:hover{background:rgba(8,68,57,.06)} #cctl .lr.on{background:rgba(8,68,57,.14);font-weight:600}
+  #cctl .lsep{margin:4px 5px 1px;padding-top:4px;border-top:1px dashed rgba(8,68,57,.2);font-size:9px;opacity:.6} #cctl .lr:hover{background:rgba(8,68,57,.06)} #cctl .lr.on{background:rgba(8,68,57,.14);font-weight:600}
   #cctl .lr i{font-style:normal;width:14px;text-align:center;opacity:.85} #cctl .lr.off span{opacity:.4;text-decoration:line-through}
   #cctl .ct{display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(8,68,57,.12);padding-top:6px}
   #cctl label{display:flex;align-items:center;gap:6px;white-space:nowrap} #cctl label.dis{opacity:.35;pointer-events:none}
@@ -1305,7 +1305,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
 { const K='ruhLayers', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
   const DEF={m:{op:60,mb:'normal',on:1},s:{op:32,mb:'normal',fb:20,on:1}};
   let st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
-  const L=[]; for(const [id,nm] of CARDS){ L.push({id,k:'m',nm:'خريطة '+nm}); L.push({id,k:'s',nm:'شكل '+nm}); }
+  const L=[]; for(const [id,nm] of CARDS) L.push({id,k:'m',nm:'خريطة '+nm}); for(const [id,nm] of CARDS) L.push({id,k:'s',nm:'شكل '+nm});   /* like a layer stack: the maps on top, every shape at the back */
   for(const l of L){ l.v=Object.assign({},DEF[l.k],st[l.id+l.k]||{}); }
   let sel=L[0];
   const paint=l=>{ const c=$(l.id); if(!c) return; const v=l.v;
@@ -1316,7 +1316,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   const rows=()=>{ box.innerHTML=''; for(const l of L){ const r=document.createElement('div'); r.className='lr'+(l===sel?' on':'')+(l.v.on?'':' off');
       r.innerHTML=`<i title="إظهار / إخفاء">${l.v.on?'👁':'–'}</i><span>${l.nm}</span>`;
       r.querySelector('i').onclick=e=>{ e.stopPropagation(); l.v.on=l.v.on?0:1; paint(l); save(); rows(); };
-      r.onclick=()=>{ sel=l; rows(); ctl(); }; box.appendChild(r); } };
+      r.onclick=()=>{ sel=l; rows(); ctl(); }; if(l===L[4]){ const hr=document.createElement('div'); hr.className='lsep'; hr.textContent='الخلف'; box.appendChild(hr); } box.appendChild(r); } };
   const ctl=()=>{ const v=sel.v; $('cOp').value=v.op; $('cOpV').textContent=v.op+'%'; $('cMb').value=v.mb;
     $('cFbL').classList.toggle('dis',sel.k!=='s'); $('cFb').value=v.fb??0; $('cFbV').textContent=sel.k==='s'?v.fb:'—'; };
   $('cOp').addEventListener('input',()=>{ sel.v.op=+$('cOp').value; $('cOpV').textContent=sel.v.op+'%'; paint(sel); save(); });
