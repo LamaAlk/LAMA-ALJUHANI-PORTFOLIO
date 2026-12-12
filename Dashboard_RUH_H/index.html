@@ -195,6 +195,9 @@
   #card th{padding:0 2px 3px!important;font-weight:400!important}
   #card td{padding:2px 2px!important;font-weight:400!important}
   #card td:first-child{font-weight:400!important}
+  #poplab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .pl{position:absolute;left:0;top:0;font-size:9.5px;font-weight:500;color:#000;white-space:nowrap;opacity:0;transition:opacity .3s;
+      text-shadow:0 0 2px #fff,0 0 4px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.6)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -233,7 +236,8 @@
   <div id="map">
     <canvas id="c"></canvas>
     <div class="fade r"></div><div class="fade l"></div><div class="fade b"></div>
-    <svg id="lead"><line id="ln" stroke="#5145e5" stroke-width="1.2"/><circle id="lnEnd" r="2.5" fill="#5145e5"/></svg>
+    <svg id="lead"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="#ffffff"/></marker></defs><line id="ln" stroke="#ffffff" stroke-width="1" stroke-opacity=".85" marker-end="url(#ah)"/><circle id="lnEnd" r="2.2" fill="#ffffff"/></svg>
+    <div id="poplab"></div>
     <div id="node"></div>
     <div id="colR" class="col">
       <div class="pn" id="p1"><h3>المنشآت الصحية حسب السعة السريرية</h3>
@@ -775,23 +779,36 @@ function select(code){
   if(h.prism){const g=new THREE.BufferGeometry(); for(const k of ['position','normal','hrel']) g.setAttribute(k,G.hosp.attributes[k]);
     g.setIndex(Array.from(G.hosp.index.array.slice(h.prism[0],h.prism[0]+h.prism[1]))); hlP=new THREE.Mesh(g,hlPM); hlP.renderOrder=3; hlP.visible=false; scene.add(hlP);}
   const b0=bTop(h); spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
-  spire.position.set(h.pos.x,b0,h.pos.z);
+  spire.position.set(h.pos.x,b0,h.pos.z); spire.visible=false;
   const nS=ALL.filter(a=>a.sector===x.sector).length;
   $('cn').textContent=arName(x.name); $('cd').textContent=x.depts?('الأقسام: '+x.depts.join(' · ')):'';
   $('ct').innerHTML=`<tr class="a"><td>المنشأة</td><td>${x.sector}</td><td>${fmt(x.beds)}</td><td>${RANK[code]}</td><td>${x.dist!=null?x.dist.toFixed(1)+' كم':'—'}</td></tr>
     <tr class="o"><td>متوسط الرياض</td><td>${nS} منشأة</td><td>${fmt(AVGB)}</td><td>من ${NT}</td><td>${AVGD.toFixed(1)} كم</td></tr>`;
 }
 const nodeEl=$('node'), ln=$('ln'), lnEnd=$('lnEnd'), cardEl=$('card');
+// population written on the districts (black, with a light halo); overlapping labels are skipped
+const PL=[]; { const box=$('poplab');
+  for(const d of DG){ if(!d.pop) continue; let best=null; for(const poly of d.p){ const r=poly[0]; if(!best||r.length>best.length) best=r; }
+    let cx=0,cz=0,n=best.length/2; for(let i=0;i<best.length;i+=2){cx+=best[i];cz+=best[i+1];}
+    const el=document.createElement('div'); el.className='pl'; el.textContent=fmt(d.pop)+' نسمة'; box.appendChild(el);
+    PL.push({el,p:new THREE.Vector3(cx/n,0.01,cz/n),pop:d.pop}); }
+  PL.sort((a,b)=>b.pop-a.pop); }
+const plv=new THREE.Vector3(); let plT=0;
+function updatePop(now){ if(now-plT<120) return; plT=now; const W=mapEl.clientWidth,H=mapEl.clientHeight, taken=[];
+  const far=cam.position.distanceTo(controls.target)>60;
+  for(const l of PL){ plv.copy(l.p).project(cam); const x=(plv.x+1)/2*W, y=(1-plv.y)/2*H;
+    let ok=!far&&plv.z<1&&x>W*0.24&&x<W*0.76&&y>40&&y<H-80; const w=l.el.offsetWidth||60;
+    if(ok) for(const t of taken) if(Math.abs(t[0]-x)<(w+t[2])/2+6&&Math.abs(t[1]-y)<16){ok=false;break;}
+    if(ok){ taken.push([x,y,w]); l.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`; l.el.style.opacity=1; } else l.el.style.opacity=0; } }
 function updateLead(){
   if(!sel){nodeEl.style.display='none';ln.style.display='none';lnEnd.style.display='none';return}
-  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,bTop(h)+SPH*0.72,h.pos.z).project(cam);
+  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,bTop(h),h.pos.z).project(cam);
   const W=mapEl.clientWidth,H=mapEl.clientHeight, x=(p.x+1)/2*W, y=(1-p.y)/2*H, vis=p.z<1&&x>0&&x<W&&y>0&&y<H;
-  nodeEl.style.display=ln.style.display=lnEnd.style.display=vis?'':'none'; if(!vis) return;
-  nodeEl.style.left=x+'px'; nodeEl.style.top=y+'px';
+  nodeEl.style.display='none'; ln.style.display=lnEnd.style.display=vis?'':'none'; if(!vis) return;
   const r=cardEl.getBoundingClientRect(), mr=mapEl.getBoundingClientRect();
   const L=r.left-mr.left,T=r.top-mr.top,R=L+r.width,B=T+r.height;
   const ax=Math.min(Math.max(x,L),R), ay=Math.min(Math.max(y,T),B);
-  ln.setAttribute('x1',x);ln.setAttribute('y1',y);ln.setAttribute('x2',ax);ln.setAttribute('y2',ay);
+  ln.setAttribute('x1',ax);ln.setAttribute('y1',ay);ln.setAttribute('x2',x);ln.setAttribute('y2',y-2);   // arrow points at the building's head
   lnEnd.setAttribute('cx',ax);lnEnd.setAttribute('cy',ay);
 }
 
@@ -898,7 +915,7 @@ renderer.setAnimationLoop(()=>{
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
-  controls.update(); guardKAFD(); composer.render(); updateLead();
+  controls.update(); guardKAFD(); composer.render(); updateLead(); updatePop(now);
 });
 </script>
 </body>
