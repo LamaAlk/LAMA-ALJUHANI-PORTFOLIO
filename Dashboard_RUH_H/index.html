@@ -689,7 +689,7 @@ function fitSun(force){ const t=(typeof controls!=='undefined')?controls.target:
 const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=0.07;
 controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=25;   // closest zoom: 25 km
-controls.maxDistance=420;
+controls.maxDistance=700;
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
 function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
 // KAFD is a no-zoom zone (its towers are approximate): the camera is never allowed within NOZ km of it
@@ -1050,7 +1050,7 @@ let PAGE=0, viewOff=0.17, viewOffT=0.17, introV=null, navT=0; wideLock=true;
 function introView(){   // smallest distance at which the whole region (frame) fits the left part of the screen
   const bb=new THREE.Box3(); for(const k of ['frame','blocks','landmarks']) if(G[k]){ G[k].computeBoundingBox(); bb.union(G[k].boundingBox); } window.__bb=bb;
   const c=new THREE.Vector3((bb.min.x+bb.max.x)/2,0,(bb.min.z+bb.max.z)/2);
-  const C=[[bb.min.x,bb.min.z],[bb.max.x,bb.min.z],[bb.min.x,bb.max.z],[bb.max.x,bb.max.z]].map(([x,z])=>new THREE.Vector3(x,0,z));
+  const C=[]; for(const x of [bb.min.x,bb.max.x]) for(const y of [bb.min.y,bb.max.y]) for(const z of [bb.min.z,bb.max.z]) C.push(new THREE.Vector3(x,y,z));   // the model is a 22 km plinth: its base counts too
   const t=cam.clone(), w=mapEl.clientWidth, h=mapEl.clientHeight; t.aspect=w/h; t.setViewOffset(w,h,w*0.17,0,w,h); t.updateProjectionMatrix();
   for(let d=120;d<900;d+=6){ const v=view(c,d,62,0.35); t.position.copy(v.pos); t.lookAt(v.tgt); t.updateMatrixWorld();
     if(C.every(p=>{const q=p.clone().project(t); return q.x>-0.95&&q.x<0.62&&q.y>-0.9&&q.y<0.88;})) return v; }
