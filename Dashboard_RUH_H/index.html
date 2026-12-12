@@ -1053,7 +1053,7 @@ function introView(){   // smallest distance at which the whole region (frame) f
   const C=[]; for(const x of [bb.min.x,bb.max.x]) for(const y of [bb.min.y,bb.max.y]) for(const z of [bb.min.z,bb.max.z]) C.push(new THREE.Vector3(x,y,z));   // the model is a 22 km plinth: its base counts too
   const t=cam.clone(), w=mapEl.clientWidth, h=mapEl.clientHeight; t.aspect=w/h; t.setViewOffset(w,h,w*0.17,0,w,h); t.updateProjectionMatrix();
   for(let d=120;d<900;d+=6){ const v=view(c,d,62,0.35); t.position.copy(v.pos); t.lookAt(v.tgt); t.updateMatrixWorld();
-    if(C.every(p=>{const q=p.clone().project(t); return q.x>-0.95&&q.x<0.62&&q.y>-0.9&&q.y<0.88;})) return v; }
+    if(C.every(p=>{const q=p.clone().project(t); return q.x>-0.9&&q.x<0.55&&q.y>-0.72&&q.y<0.78;})) return v; }
   return view(c,700,62,0.35); }
 function goPage(n){ n=Math.max(0,Math.min(2,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now();
   document.body.classList.toggle('p2',n===2); $('win').classList.toggle('intro',n===0);
