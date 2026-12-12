@@ -25,7 +25,19 @@
   .win2 .kk{display:flex;gap:40px;margin-top:6px}
   .win2 .kk b{display:block;font-size:clamp(20px,1.9vw,30px);color:var(--navy)}
   .win2 .kk small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
-  .win3{position:absolute;inset:0;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+  .win3{position:absolute;inset:0;background:#03050b;overflow:hidden;display:flex;flex-direction:column;color:#e8ecff}
+  .win3 .h3t{position:absolute;top:0;right:0;left:0;z-index:2;pointer-events:none}
+  .win3 .h3t h2{color:#eef1ff} .win3 .h3t h2 b{color:#5fe3a0;text-shadow:0 0 18px rgba(95,227,160,.6)} .win3 .h3t h2 b.p{color:#a48bff;text-shadow:0 0 18px rgba(164,139,255,.6)}
+  .win3 .h3t .tg{color:#8fa6ff}
+  .clus{position:absolute!important;inset:0;padding:0!important}
+  #c3{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #lab3{position:absolute;inset:0;pointer-events:none}
+  .hl3{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;pointer-events:auto;cursor:default;
+    text-shadow:0 0 10px rgba(0,0,0,.9)}
+  .hl3 b{display:block;font-size:clamp(9px,.72vw,12px);font-weight:500;color:#eef1ff}
+  .hl3 span{display:block;font-size:clamp(8px,.6vw,10px);color:#9fb0e8;font-variant-numeric:tabular-nums}
+  .glab{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:clamp(13px,1.1vw,17px);padding:4px 16px;border:1px solid;border-radius:20px;
+    background:rgba(5,8,20,.7);text-shadow:0 0 12px currentColor;white-space:nowrap}
   .h3t{padding:clamp(18px,3vh,34px) clamp(24px,3vw,50px) 0}
   .h3t .tg{font-size:clamp(10px,.8vw,13px);color:var(--ind)} .h3t h2{margin:6px 0 0;font-size:clamp(18px,1.8vw,28px);font-weight:700}
   .h3t h2 b{color:#3fae76} .h3t h2 b.p{color:#7b6be8}
@@ -216,7 +228,7 @@
 </div></section>
 <section class="scr" id="sc3"><div class="win3">
   <div class="h3t"><div class="tg">المستشفيات الكبرى في منطقة الرياض</div><h2>أكبر المستشفيات سعةً · <b>حكومي</b> و <b class="p">خاص</b></h2></div>
-  <div class="clus"><div class="cl" id="clG"><div class="ring g"></div><div class="lab g">حكومي</div></div><div class="cl" id="clP"><div class="ring p"></div><div class="lab p">خاص</div></div></div>
+  <div class="clus"><canvas id="c3"></canvas><div id="lab3"></div></div>
   <div id="tip3"></div>
 </div></section>
 
@@ -583,31 +595,82 @@ function pack(rs){ const P=[]; for(const r of rs){ if(!P.length){P.push({x:0,y:0
     for(const a of P) for(let k=0;k<48;k++){const t=k/48*2*Math.PI, x=a.x+(a.r+r+3)*Math.cos(t), y=a.y+(a.r+r+3)*Math.sin(t);
       if(P.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+r+2.5)) continue; const d=Math.hypot(x,y)+r; if(!best||d<best.d) best={x,y,d};}
     P.push({x:best.x,y:best.y,r}); } return P; }
+// night screen: the biggest hospitals as glowing 3D logos on holographic platforms (own renderer, renders only while visible)
+let N3=null;
+function hospLabel(x,brand,dist){ let nm=arName(x.name).replace(/^(مستشفى|مدينة|مجمع)\s+/,'');
+  if(!/[؀-ۿ]/.test(nm)) nm=(BRAND_AR[brand]||nm)+(dist!=='—'?' – '+dist:'');
+  let w=nm.split(' '); w=w.slice(0,nm.includes('–')?6:4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); return {full:nm,short:w.join(' ')}; }
+function letterTex(ch,col){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
+  const gr=g.createRadialGradient(128,128,10,128,128,128); gr.addColorStop(0,col); gr.addColorStop(1,'#0b1024'); g.fillStyle=gr; g.fillRect(0,0,256,256);
+  g.fillStyle='#fff'; g.font='700 150px Alexandria, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor=col; g.shadowBlur=30; g.fillText(ch,128,140);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function drawLogos(){
-  for(const [id,sec,cls,col] of [['clG','حكومي','g','#7fd3a8'],['clP','خاص','p','#b3a6f7']]){
-    const box=$(id); box.querySelectorAll('.bub').forEach(b=>b.remove());
-    const W=box.clientWidth,H=box.clientHeight; if(W<50||H<50) continue;
-    const L=ALL.filter(x=>x.sector===sec).sort((a,b)=>b.beds-a.beds).slice(0,10), mx=L[0].beds;
-    let P=pack(L.map(x=>18+42*Math.sqrt(x.beds/mx)));
-    const R=Math.max(...P.map(c=>Math.hypot(c.x,c.y)+c.r))+12, s=Math.min(W,H)*0.47/R; P=P.map(c=>({x:c.x*s,y:c.y*s,r:c.r*s}));
-    const cx=W/2, cy=H/2+8, ring=box.querySelector('.ring'), Rs=R*s;
-    Object.assign(ring.style,{left:(cx-Rs)+'px',top:(cy-Rs)+'px',width:2*Rs+'px',height:2*Rs+'px'});
-    Object.assign(box.querySelector('.lab').style,{left:cx+'px',top:(cy-Rs)+'px'});
-    L.forEach((x,i)=>{const c=P[i], b=document.createElement('div'); b.className='bub '+cls;
-      Object.assign(b.style,{left:(cx+c.x)+'px',top:(cy+c.y)+'px',width:2*c.r+'px',height:2*c.r+'px',transitionDelay:(i*70)+'ms'});
-      const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), big=c.r>46;
-      let nm=arName(x.name).replace(/^(مستشفى|مدينة|مجمع)\s+/,'');
-      if(!/[\u0600-\u06FF]/.test(nm)) nm=(BRAND_AR[brand]||nm)+(dist!=='—'?' – '+dist:'');
-      let w=nm.split(' '); w=w.slice(0,nm.includes('–')?6:4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); const nmS=w.join(' ');
-      const key=nm.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,''); const ini=key[0]||'م';
-      b.innerHTML=(brand&&logoURL[brand]?`<img src="${logoURL[brand]}" alt="">`:`<div class="mono" style="width:${(c.r*0.62).toFixed(0)}px;height:${(c.r*0.62).toFixed(0)}px;background:${col};font-size:${(c.r*0.3).toFixed(0)}px">${ini}</div>`)
-        +(big?`<div class="nm">${nmS}</div><div class="bd">${fmt(x.beds)} <small>سرير</small></div><div class="ds">${dist}</div>`:`<div class="bd" style="font-size:${Math.max(9,c.r*0.28).toFixed(0)}px">${fmt(x.beds)}</div>`);
-      b.addEventListener('mouseenter',()=>{const t=$('tip3'); t.innerHTML=`<b>${arName(x.name)}</b><br>${sec} · ${fmt(x.beds)} سرير<br>الحي: ${dist}`+(x.depts?`<br>الأقسام: ${x.depts.join(' · ')}`:''); t.style.display='block';});
-      b.addEventListener('mousemove',e=>{const t=$('tip3'), r=document.querySelector('.win3').getBoundingClientRect(); t.style.left=(e.clientX-r.left+14)+'px'; t.style.top=(e.clientY-r.top+14)+'px';});
-      b.addEventListener('mouseleave',()=>$('tip3').style.display='none');
-      box.appendChild(b); requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('in')));
+  if(N3) return; const box=document.querySelector('.clus'), c3=$('c3'); if(box.clientWidth<50) return;
+  const r3=new THREE.WebGLRenderer({canvas:c3,antialias:false,powerPreference:'high-performance'}); r3.setPixelRatio(Math.min(devicePixelRatio,1.5)); r3.toneMapping=THREE.NoToneMapping;
+  const s3=new THREE.Scene(); s3.background=new THREE.Color(0x03050b); s3.fog=new THREE.Fog(0x03050b,26,60);
+  s3.environment=new THREE.PMREMGenerator(r3).fromScene(new RoomEnvironment(),0.04).texture; s3.environmentIntensity=0.25;
+  s3.add(new THREE.HemisphereLight(0x5f7dff,0x03040a,0.5)); const kl=new THREE.DirectionalLight(0xa8c0ff,1.1); kl.position.set(4,10,9); s3.add(kl);
+  const grid=new THREE.GridHelper(90,90,0x2a56b8,0x0f2150); grid.material.transparent=true; grid.material.opacity=0.6; s3.add(grid);
+  const cam3=new THREE.PerspectiveCamera(30,1,0.1,200);
+  const comp3=new EffectComposer(r3,{frameBufferType:THREE.HalfFloatType}); comp3.addPass(new RenderPass(s3,cam3));
+  comp3.addPass(new EffectPass(cam3,new BloomEffect({intensity:1.8,luminanceThreshold:0.32,luminanceSmoothing:0.25,mipmapBlur:true,radius:0.8}),new ToneMappingEffect({mode:ToneMappingMode.AGX})));
+  comp3.addPass(new EffectPass(cam3,new SMAAEffect({preset:SMAAPreset.HIGH})));
+  const items=[], spin=[], labels=$('lab3'); labels.innerHTML='';
+  const groups=[['حكومي',0x5fe3a0,'#5fe3a0',1],['خاص',0xa48bff,'#a48bff',-1]]; let span=0;
+  const built=groups.map(([sec,hex,css,side])=>{ const L=ALL.filter(x=>x.sector===sec).sort((a,b)=>b.beds-a.beds).slice(0,10), mx=L[0].beds;
+    const rr=L.map(x=>0.55+1.25*Math.sqrt(x.beds/mx)); const P=pack(rr.map(r=>r*40)).map(c=>({x:c.x/40,z:c.y/40,r:c.r/40}));
+    const R=Math.max(...P.map(c=>Math.hypot(c.x,c.z)+c.r))+0.5; return {sec,hex,css,side,L,mx,P,R}; });
+  const gap=1.6, Rg=built[0].R, Rp=built[1].R;
+  for(const g of built){ const cx=g.side>0?(Rp+gap/2+Rg)/2+ (Rg-Rp)/2 : -((Rp+gap/2+Rg)/2 + (Rp-Rg)/2);
+    g.cx=g.side>0? gap/2+g.R : -(gap/2+g.R); }
+  for(const g of built){
+    const col=new THREE.Color(g.hex), hot=col.clone().multiplyScalar(2.6);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(g.R,0.03,8,180),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.4),toneMapped:true}));
+    ring.rotation.x=Math.PI/2; ring.position.set(g.cx,0.01,0); s3.add(ring);
+    const floor=new THREE.Mesh(new THREE.CircleGeometry(g.R,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.06,depthWrite:false}));
+    floor.rotation.x=-Math.PI/2; floor.position.set(g.cx,0.005,0); s3.add(floor);
+    const gl=document.createElement('div'); gl.className='glab'; gl.style.color=g.css; gl.style.borderColor=g.css; gl.textContent=g.sec; labels.appendChild(gl);
+    items.push({el:gl,p:new THREE.Vector3(g.cx,0,-g.R),off:-14});
+    g.L.forEach((x,i)=>{ const c=g.P[i], px=g.cx+c.x, pz=c.z, r=c.r, hgt=0.5+2.4*x.beds/g.mx;
+      const disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,0.14,72),new THREE.MeshStandardMaterial({color:0x0b1222,metalness:0.6,roughness:0.35,emissive:col,emissiveIntensity:0.12}));
+      disc.position.set(px,0.07,pz); s3.add(disc);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,0.022,6,96),new THREE.MeshBasicMaterial({color:hot})); rim.rotation.x=Math.PI/2; rim.position.set(px,0.15,pz); s3.add(rim);
+      const beam=new THREE.Mesh(new THREE.CylinderGeometry(r*0.96,r*0.96,hgt,72,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.10,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+      beam.position.set(px,0.15+hgt/2,pz); s3.add(beam);
+      const top=new THREE.Mesh(new THREE.TorusGeometry(r*0.96,0.012,6,96),new THREE.MeshBasicMaterial({color:col.clone().multiplyScalar(1.6),transparent:true,opacity:0.7}));
+      top.rotation.x=Math.PI/2; top.position.set(px,0.15+hgt,pz); s3.add(top);
+      const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), nm=hospLabel(x,brand,dist);
+      let logo;
+      const lg=brand&&brand!=='smc'&&G['logo_'+brand];
+      if(lg){ const geo=lg.clone(); geo.computeBoundingBox(); const b=geo.boundingBox, sz=b.getSize(new THREE.Vector3()), ct=b.getCenter(new THREE.Vector3());
+        geo.translate(-ct.x,-ct.y,-ct.z); const s=(r*1.35)/Math.max(sz.x,sz.y); geo.scale(s,s,s);
+        const src=logoMeshes.find(m=>m.userData.logo===brand).material;
+        const m=new THREE.MeshStandardMaterial({map:src.map||null,color:src.map?0xffffff:src.color,emissive:src.map?0xffffff:src.color,emissiveMap:src.map||null,emissiveIntensity:1.25,
+          metalness:0.2,roughness:0.3,transparent:!!src.map,alphaTest:src.map?0.4:0,side:THREE.DoubleSide});
+        logo=new THREE.Mesh(geo,m);
+      } else { const ch=(nm.full.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,'')[0])||'م';
+        const t=letterTex(ch,g.css), side=new THREE.MeshStandardMaterial({color:0x0b1222,emissive:col,emissiveIntensity:0.9,metalness:0.5,roughness:0.3});
+        const face=new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(1.5,1.5,1.5)});
+        logo=new THREE.Mesh(new THREE.CylinderGeometry(r*0.6,r*0.6,0.09,64),[side,face,face]); logo.geometry.rotateX(Math.PI/2); }
+      logo.position.set(px,0.35+r*0.75,pz); s3.add(logo); spin.push({m:logo,ph:i*0.7});
+      const el=document.createElement('div'); el.className='hl3'; el.innerHTML=`<b>${nm.short}</b><span>${fmt(x.beds)} سرير · ${dist}</span>`;
+      el.title=nm.full+(x.depts?' — الأقسام: '+x.depts.join(' · '):''); labels.appendChild(el); items.push({el,p:new THREE.Vector3(px,0,pz+r),off:10});
     });
   }
+  span=gap+2*Rg+2*Rp;
+  let vis=false; new IntersectionObserver(es=>{vis=es[0].isIntersecting;},{threshold:0.05}).observe($('sc3'));
+  function fit(){ const W=box.clientWidth,H=box.clientHeight; r3.setSize(W,H,false); comp3.setSize(W,H); cam3.aspect=W/H; cam3.updateProjectionMatrix(); }
+  new ResizeObserver(fit).observe(box); fit();
+  const pv=new THREE.Vector3(), t0=performance.now();
+  (function loop(){ requestAnimationFrame(loop); if(!vis) return; const t=(performance.now()-t0)/1000;
+    const hf=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(cam3.fov/2))*cam3.aspect), d=(span/2)/Math.tan(hf/2)*1.12+2, el=THREE.MathUtils.degToRad(40);
+    cam3.position.set(Math.sin(t*0.12)*span*0.05, d*Math.sin(el), d*Math.cos(el)); cam3.lookAt(0,0.6,0.6);
+    for(const s of spin) s.m.rotation.y=Math.sin(t*0.6+s.ph)*0.55;
+    comp3.render();
+    const W=box.clientWidth,H=box.clientHeight;
+    for(const it of items){ pv.copy(it.p).project(cam3); it.el.style.left=((pv.x+1)/2*W)+'px'; it.el.style.top=((1-pv.y)/2*H+it.off)+'px'; }
+  })();
+  N3={r3,s3};
 }
 document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',e=>{const v=e.target.dataset.v; if(!v) return;
   TABS[t.dataset.t]=v; t.querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.v===v)); (t.dataset.t==='p1'?drawP1:drawP2)();}));
