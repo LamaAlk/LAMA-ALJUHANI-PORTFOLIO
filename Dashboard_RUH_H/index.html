@@ -1025,6 +1025,8 @@ function stopTour(){ if(tourId>0){tourId=-tourId; navOn('');} }
 async function tour(){ wideLock=false; wideMode=false;
   const id=Math.abs(tourId)+1; tourId=id; navOn('nTour');
   const stops=[...LOGOS.map(k=>LOGO_CODE[k]),...S.htower_inst.map(x=>x.name.replace('T_',''))].filter((c,i,a)=>HI[c]&&hospInfo[c]&&a.indexOf(c)===i);
+  const area=c=>{const h=hospInfo[c]; if(!h||!h.bm) return 0; const k=new THREE.Vector3().setFromMatrixScale(h.bm); return k.x*k.z*tw*tw;};   // building footprint
+  stops.sort((a,b)=>area(b)-area(a));   // tour order: largest footprint first
   const st=stops.filter(c=>inFH(ALLM[c])), L=st.length?st:stops, wait=ms=>new Promise(r=>setTimeout(r,ms));
   for(let i=0;tourId===id;i++){const c=L[i%L.length], h=hospInfo[c];   // each hop: pull back to 60 km, then close in to 30 km on the next hospital
     const mid=controls.target.clone().lerp(h.pos,0.5); mid.y=0;
