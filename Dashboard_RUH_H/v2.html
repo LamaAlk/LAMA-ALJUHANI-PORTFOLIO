@@ -105,7 +105,7 @@
   .fade.b{top:auto;left:0;right:0;width:auto;height:22%;background:linear-gradient(to top,rgba(246,247,252,.85),rgba(246,247,252,0))}
   /* panels */
   .col{position:absolute;top:22px;bottom:20px;width:22.5%;display:flex;flex-direction:column;gap:14px}
-  .dleg{margin-top:6px} .dleg i{display:block;height:7px;border-radius:4px;background:linear-gradient(to left,#1a9850,#91cf60,#d9ef8b,#fee08b,#fc8d59,#d73027)}
+  .dleg{margin-top:6px} .dleg i{display:block;height:7px;border-radius:4px;background:linear-gradient(to left,#c9ecb8,#e6f3a6,#fee08b,#fdae61,#f46d43,#d73027)}
   .dmap{flex:1;min-height:0;display:flex;gap:8px;margin-top:4px} #mmD{flex:1.05;min-width:0;height:100%} #mmD path{transition:opacity .25s} #mmD path:hover{opacity:.7}
   .dmap .dl2{flex:1;display:flex;flex-direction:column;gap:6px;margin-top:0} .dmap .dr{margin-bottom:3px}
   .dleg div{display:flex;justify-content:space-between;font-size:clamp(9px,.62vw,10px);color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
@@ -867,8 +867,8 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx
   let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet">`;
   for(let k=-R;k<=R;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#c9ccd4" stroke-width=".25"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#c9ccd4" stroke-width=".25"/>`; }
   // quadrant tint by population density
-  const mxd=Math.max(...Q.map(q=>q.d))||1, qr=[[0,-50],[-50,-50],[-50,0],[0,0]];
-  Q.forEach((q,k)=>{ g+=`<rect x="${qr[k][0]}" y="${qr[k][1]}" width="50" height="50" fill="#084439" opacity="${(0.04+0.16*q.d/mxd).toFixed(3)}"/>`; });
+  const mxd=Math.max(...Q.map(q=>q.pop))||1, qr=[[0,-50],[-50,-50],[-50,0],[0,0]];
+  Q.forEach((q,k)=>{ g+=`<rect x="${qr[k][0]}" y="${qr[k][1]}" width="50" height="50" fill="#084439" opacity="${(0.04+0.18*q.pop/mxd).toFixed(3)}"/>`; });
   g+=`<g fill="#eef0f2" stroke="#8d92a0" stroke-width=".25">${DG.map(d=>`<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill-rule="evenodd" opacity="${inF(d)?0.85:0.35}"/>`).join('')}</g>`;
   g+=FACF.map(f=>`<circle cx="${X(f.x).toFixed(2)}" cy="${Y(f.z).toFixed(2)}" r=".7" fill="${f.s?C.prv:C.gov}" opacity=".8"/>`).join('');
   // axes through the tower
@@ -877,15 +877,15 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx
   g+=`<g style="font:600 ${F}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-48" dx="4">ش</text><text x="0" y="51" dx="4">ج</text><text x="48" y="-1.6">ق</text><text x="-48" y="-1.6">غ</text></g>`;
   g+=`<g style="font:500 ${F}px Alexandria,sans-serif;fill:#3b4050" text-anchor="middle">${Q.map((q,k)=>`<text x="${qr[k][0]+25}" y="${qr[k][1]+(k<2?(+F+2):48)}">${fmt(q.n)} · ${(100*q.n/(FACF.length||1)).toFixed(0)}%</text>`).join('')}</g>`;
   // the direction indicator: density-weighted resultant from the tower (each district pulls with its population density)
-  let vx=0,vz=0,ws=0; for(const d of DG){ if(!inF(d)||!d.dens) continue; const dx=d._c[0]-KT.x, dz=d._c[1]-KT.z, L=Math.hypot(dx,dz)||1; vx+=d.dens*dx/L; vz+=d.dens*dz/L; ws+=d.dens; }
+  let vx=0,vz=0,ws=0; for(const d of DG){ if(!inF(d)||!d.pop) continue; const dx=d._c[0]-KT.x, dz=d._c[1]-KT.z, L=Math.hypot(dx,dz)||1; vx+=d.pop*dx/L; vz+=d.pop*dz/L; ws+=d.pop; }   // pulled by where people live
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+30*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
     g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="#e0464f" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -3.2L6 0L0 3.2z" fill="#e0464f" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`;
-    g+=`<text x="${(ex+ux*6).toFixed(2)}" y="${(ez+uz*6+2).toFixed(2)}" text-anchor="middle" style="font:700 ${F}px Alexandria,sans-serif;fill:#e0464f">اتجاه الكثافة</text>`; }
+    g+=`<text x="${(ex+ux*6).toFixed(2)}" y="${(ez+uz*6+2).toFixed(2)}" text-anchor="middle" style="font:700 ${F}px Alexandria,sans-serif;fill:#e0464f">اتجاه الازدحام</text>`; }
   g+=`<circle r="2.2" fill="#084439" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 ${F}px Alexandria,sans-serif;fill:#084439">برج المملكة</text></svg>`;
   el.querySelector('.ch').innerHTML=g;
-  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.d-a.d), top=ord[0], tot=FACF.length||1;
-  el.querySelector('.dl').innerHTML=`<div class="big"><span>الكثافة تتجه نحو</span><b>${QN[top.k]}</b><span>${fmt(top.d)} نسمة/كم²</span></div>`+
-    `<div style="color:#8a8fae;font-size:8.5px;width:100%;text-align:center"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.gov}"></i> حكومي <i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.prv}"></i> خاص · شبكة 5 كم · لون الربع = الكثافة السكانية</div>`;
+  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.pop-a.pop), top=ord[0], tot=FACF.length||1, ptot=Q.reduce((s,q)=>s+q.pop,0)||1;
+  el.querySelector('.dl').innerHTML=`<div class="big"><span>الازدحام يتجه نحو</span><b>${QN[top.k]}</b><span>${(top.pop/1e6).toFixed(2)} مليون نسمة · ${(100*top.pop/ptot).toFixed(0)}% من السكان</span></div>`+
+    `<div style="color:#8a8fae;font-size:8.5px;width:100%;text-align:center"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.gov}"></i> حكومي <i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.prv}"></i> خاص · شبكة 5 كم · لون الربع = عدد السكان</div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
 function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d,cl:0,n:0,cats:new Set(),beds:0}; st.set(d,o);} return o;};
@@ -1102,9 +1102,23 @@ function setInst(mesh,codes,mats){ codes.forEach((c,i)=>{ const k=MEMBER_OF[c]||
 const ZHUE={'نطاق الشمال':0x4fbf6e,'نطاق الشرق':0x93b04a,'نطاق الوسط':0x9fd8c6,'نطاق الجنوب':0x2f9e7d,'نطاق الغرب':0xa9cf8a};
 const MCOL={}; for(const z of ZONES){ const ms=[...(MUNI[z]||new Map()).keys()]; ms.forEach((b,i)=>{ const t=ms.length>1?i/(ms.length-1):0.5; MCOL[b]='#'+new THREE.Color(ZHUE[z]).offsetHSL(0,0,(t-0.5)*0.22).getHexString(); }); }
 function groupCentre(key,val){ let ax=0,az=0,aw=0; DG.forEach(d=>{ if(d[key]!==val) return; const w=d.a||1; ax+=d._c[0]*w; az+=d._c[1]*w; aw+=w; }); return [ax/aw-MMB.x0,az/aw-MMB.z0]; }
+const HEAT=['#c9ecb8','#e6f3a6','#fee08b','#fdae61','#f46d43','#d73027'];   // light green (no / low density) → red
+const heatCol=t=>{ const f=Math.min(0.9999,Math.max(0,t))*(HEAT.length-1), i=Math.floor(f); return new THREE.Color(HEAT[i]).lerp(new THREE.Color(HEAT[i+1]),f-i); };
 function drawDensMap(){ const el=$('mmD'); if(!el) return; const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, any=FZ||FB;
+  // density as soft radial points summed into one smooth heat surface, clipped to the districts; every empty spot stays light green
+  const PX=360, k=PX/W, cw=PX, ch=Math.round(H*k), cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; const g=cv.getContext('2d');
+  g.fillStyle='#000'; g.fillRect(0,0,cw,ch); g.globalCompositeOperation='lighten';
+  for(const d of DG){ if(!d.dens||(any&&!inF(d))) continue; const t=rankT(d.dens), v=Math.round(255*t), x=(d._c[0]-MMB.x0)*k, y=(d._c[1]-MMB.z0)*k, r=Math.max(10,Math.sqrt((d.a||2)/Math.PI)*k*2.2);
+    const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,`rgb(${v},${v},${v})`); gr.addColorStop(0.55,`rgb(${Math.round(v*0.62)},${Math.round(v*0.62)},${Math.round(v*0.62)})`); gr.addColorStop(1,'#000');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+  const sm=document.createElement('canvas'); sm.width=cw; sm.height=ch; const s2=sm.getContext('2d'); s2.filter='blur(5px)'; s2.drawImage(cv,0,0);
+  const im=s2.getImageData(0,0,cw,ch), D=im.data; for(let i=0;i<D.length;i+=4){ const c=heatCol(D[i]/255); D[i]=c.r*255; D[i+1]=c.g*255; D[i+2]=c.b*255; D[i+3]=255; } s2.putImageData(im,0,0);
+  const out=document.createElement('canvas'); out.width=cw; out.height=ch; const o=out.getContext('2d'); const clip=new Path2D();
+  for(const d of DG){ if(any&&!inF(d)) continue; for(const poly of d.p) for(const r of poly){ for(let i=0;i<r.length;i+=2){ const x=(r[i]-MMB.x0)*k, y=(r[i+1]-MMB.z0)*k; i?clip.lineTo(x,y):clip.moveTo(x,y); } clip.closePath(); } }
+  o.save(); o.clip(clip,'evenodd'); o.drawImage(sm,0,0); o.restore();
   el.setAttribute('viewBox',`-2 -2 ${W+4} ${H+4}`);
-  el.innerHTML=DG.map((d,i)=>`<path d="${MMP[i]}" fill="${d.dens?densCol(rankT(d.dens)):'#e7e6ec'}" stroke="#fff" stroke-width="${(W/500).toFixed(2)}" fill-rule="evenodd" opacity="${any&&!inF(d)?0.25:1}"><title>${d.n}${d.dens?' · '+fmt(d.dens)+' نسمة/كم²':' · لا توجد بيانات سكان'}</title></path>`).join(''); }
+  el.innerHTML=`<image href="${out.toDataURL('image/png')}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`+
+    DG.map((d,i)=>`<path d="${MMP[i]}" fill="transparent" stroke="${any&&!inF(d)?'none':'#8d92a0'}" stroke-width="${(W/900).toFixed(3)}" stroke-opacity=".35" fill-rule="evenodd"><title>${d.n}${d.dens?' · '+fmt(d.dens)+' نسمة/كم²':' · لا توجد بيانات سكان'}</title></path>`).join(''); }
 function drawMini(){
   const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, fs=(W/20).toFixed(2), sw=(W/90).toFixed(2);
   for(const [id,key] of [['mmB','b'],['mmZ','z']]){ const el=$(id); el.setAttribute('viewBox',`-2 -2 ${W+4} ${H+4}`); el.style.setProperty('--fs',fs+'px'); el.style.setProperty('--sw',sw+'px');
