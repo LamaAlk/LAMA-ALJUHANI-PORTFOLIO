@@ -67,7 +67,7 @@
   .k b{display:block;font-size:clamp(20px,1.9vw,30px);font-weight:700;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
   .k small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
   /* popup card */
-  #card{position:absolute;left:31%;top:50%;width:clamp(300px,23vw,370px);padding:16px 18px 14px;border-radius:4px;
+  #card{position:absolute;left:31%;top:60%;width:clamp(300px,23vw,370px);padding:16px 18px 14px;border-radius:4px;
     background:rgba(255,255,255,.78);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(60,60,140,.12);transition:opacity .35s}
   #card h4{margin:0 0 12px;font-size:clamp(11px,.9vw,14px);font-weight:700;display:flex;align-items:center;gap:7px;line-height:1.4}
   #card table{width:100%;border-collapse:collapse;font-size:clamp(9px,.7vw,11px)}
@@ -331,12 +331,22 @@ for(const k of LOGOS){
   const m=new THREE.MeshPhysicalMaterial(Object.assign({roughness:0.12,metalness:0,clearcoat:1,clearcoatRoughness:0.03,transmission:0.3,thickness:0.2,ior:1.45,side:THREE.DoubleSide},
      solid?{color:new THREE.Color(solid),emissive:new THREE.Color(solid),emissiveIntensity:0.08}:{map:t,alphaTest:0.4}));
   const me=add(G['logo_'+k],m); me.userData.logo=k; logoMeshes.push(me);
+  // dashboard scale: logos at 40 % around their base so the towers lead the composition
+  G['logo_'+k].computeBoundingBox(); const lb=G['logo_'+k].boundingBox, lc=new THREE.Vector3((lb.min.x+lb.max.x)/2,lb.min.y,(lb.min.z+lb.max.z)/2);
+  me.scale.setScalar(0.4); me.position.copy(lc).multiplyScalar(0.6);
 }
 
 // highlight: the selected hospital in indigo (building + its prism) with a node marker
 const hlMat=new THREE.MeshStandardMaterial({color:0x5145e5,roughness:0.35,metalness:0.1,emissive:0x2a1fb8,emissiveIntensity:0.35,flatShading:true});
 hlMat.normalMap=BM.htlo.normalMap; const hlB=new THREE.Mesh(G.htlo,hlMat); hlB.matrixAutoUpdate=false; hlB.castShadow=true; scene.add(hlB);
-const hlPM=fadeMat(0x5b50ef,0.95,0x3326d9); let hlP=null;
+const hlPM=fadeMat(0x5b50ef,1.0,0x3326d9); let hlP=null;
+// indigo spire + ball over the selected hospital (the accent tower of the design)
+const spire=new THREE.Group(); scene.add(spire);
+const spMat=new THREE.MeshStandardMaterial({color:0x5145e5,roughness:0.3,metalness:0.2,emissive:0x2a1fb8,emissiveIntensity:0.45});
+const spRod=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.02,1,12),spMat); spRod.castShadow=true; spire.add(spRod);
+const spBall=new THREE.Mesh(new THREE.SphereGeometry(0.075,24,16),spMat); spBall.castShadow=true; spire.add(spBall);
+const spBall2=new THREE.Mesh(new THREE.SphereGeometry(0.05,24,16),spMat); spire.add(spBall2);
+const SPH=1.25;
 
 // ---------- light
 const hemi=new THREE.HemisphereLight(0xf3f4ff,0xd5d8ea,1.15); scene.add(hemi);
@@ -360,7 +370,7 @@ const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; contr
 controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=1; controls.maxDistance=260;
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
 function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
-const VIEWS={home:view(new THREE.Vector3(-15.5,0,2.8),36,38,0.32),
+const VIEWS={home:view(new THREE.Vector3(KAFD.x+0.7,0,KAFD.z+0.7),15,27,0.45),
   wide:(()=>{const c=S.cams.CAM_A_Wide_FullMap; return {pos:new THREE.Vector3(...c.pos).multiplyScalar(0.62),tgt:new THREE.Vector3(...c.focus)}})(),
   close:(()=>{const c=S.cams.CAM_B_Close_Heart; return {pos:new THREE.Vector3(...c.pos),tgt:new THREE.Vector3(...c.focus)}})()};
 let anim=null;
@@ -437,6 +447,8 @@ function select(code){
   if(hlP){scene.remove(hlP); hlP.geometry.dispose(); hlP=null;}
   if(h.prism){const g=new THREE.BufferGeometry(); for(const k of ['position','normal','hrel']) g.setAttribute(k,G.hosp.attributes[k]);
     g.setIndex(Array.from(G.hosp.index.array.slice(h.prism[0],h.prism[0]+h.prism[1]))); hlP=new THREE.Mesh(g,hlPM); hlP.renderOrder=3; scene.add(hlP);}
+  const b0=h.prism?h.top*0.25:h.top; spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
+  spire.position.set(h.pos.x,b0,h.pos.z);
   const nS=ALL.filter(a=>a.sector===x.sector).length;
   $('cn').textContent=x.name;
   $('ct').innerHTML=`<tr class="a"><td>المنشأة</td><td>${x.sector}</td><td>${fmt(x.beds)}</td><td>${RANK[code]}</td><td>${x.dist!=null?x.dist.toFixed(1)+' كم':'—'}</td></tr>
@@ -445,7 +457,7 @@ function select(code){
 const nodeEl=$('node'), ln=$('ln'), lnEnd=$('lnEnd'), cardEl=$('card');
 function updateLead(){
   if(!sel){nodeEl.style.display='none';ln.style.display='none';lnEnd.style.display='none';return}
-  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,h.prism?h.top*0.62:h.top,h.pos.z).project(cam);
+  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,(h.prism?h.top*0.25:h.top)+SPH*0.72,h.pos.z).project(cam);
   const W=mapEl.clientWidth,H=mapEl.clientHeight, x=(p.x+1)/2*W, y=(1-p.y)/2*H, vis=p.z<1&&x>0&&x<W&&y>0&&y<H;
   nodeEl.style.display=ln.style.display=lnEnd.style.display=vis?'':'none'; if(!vis) return;
   nodeEl.style.left=x+'px'; nodeEl.style.top=y+'px';
@@ -485,16 +497,17 @@ async function tour(){
   const id=Math.abs(tourId)+1; tourId=id; navOn('nTour');
   const stops=[...LOGOS.map(k=>LOGO_CODE[k]),...S.htower_inst.map(x=>x.name.replace('T_',''))].filter((c,i,a)=>HI[c]&&hospInfo[c]&&a.indexOf(c)===i);
   for(let i=0;tourId===id;i++){const c=stops[i%stops.length]; select(c);
-    fly(view(hospInfo[c].pos,13,34,0.32+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
+    fly(view(hospInfo[c].pos,9,27,0.45+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
 }
-$('nHome').onclick=()=>{stopTour();navOn('nHome');fly(VIEWS.home);select('H002');};
+$('nHome').onclick=()=>{stopTour();navOn('nHome');fly(VIEWS.home);select(HOME_SEL);};
 $('nTour').onclick=()=>tourId>0?(stopTour(),navOn('nHome')):tour();
 $('nWide').onclick=()=>{stopTour();navOn('nWide');fly(VIEWS.wide);};
 $('nClose').onclick=()=>{stopTour();navOn('nClose');fly(VIEWS.close);};
 $('nLight').onclick=()=>applyLight(curLight==='day'?'eve':'day');
 
 // ---------- start: compile + warm-up behind the loader, then reveal
-resize(); applyLight('day'); fly(VIEWS.home,true); select('H002');
+const HOME_SEL=Object.entries(hospInfo).filter(([c,h])=>h.prism&&HI[c]).sort((a,b)=>Math.hypot(a[1].pos.x-KAFD.x,a[1].pos.z-KAFD.z)-Math.hypot(b[1].pos.x-KAFD.x,b[1].pos.z-KAFD.z))[0][0];
+resize(); applyLight('day'); fly(VIEWS.home,true); select(HOME_SEL);
 drawP3(); drawP1(); drawP2(); drawP4(); drawP5();   // drawn now so the bars animate when the loader fades
 prog('compile',0,'تجهيز الظلال والإضاءة…');
 await new Promise(r=>requestAnimationFrame(r));
@@ -506,7 +519,6 @@ const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
 // replay the chart animations at reveal
 setTimeout(()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5();},250);
 
-window.__dbg={THREE,cam,controls,fly,view,VIEWS,hospInfo,select,scene,BM,hlMat,logoMeshes};
 renderer.setAnimationLoop(()=>{
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
