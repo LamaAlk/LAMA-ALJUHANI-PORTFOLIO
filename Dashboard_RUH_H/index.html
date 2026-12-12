@@ -247,6 +247,7 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 // ---------- loader (byte-accurate)
 const lb=$('lb'), lt=$('lt'), lp=$('lp');
+const BUILD='20261212c';
 const SIZES={"districts_geo.json": 81780, "facade_Transmission.jpg": 109238, "geo.json": 1784670, "hosp_info.json": 11162, "htlo_nrm.jpg": 237218, "htlo_orm.jpg": 75010, "kit_A_nrm.jpg": 87253, "kit_A_orm.jpg": 44074, "kit_B_nrm.jpg": 87095, "kit_B_orm.jpg": 66318, "kit_C_nrm.jpg": 72828, "kit_C_orm.jpg": 48328, "logo_dallah.png": 104514, "logo_fakeeh.png": 27403, "logo_habib.png": 16186, "logo_kfsh.png": 172355, "logo_sgh.png": 48226, "logo_smc.png": 5953, "scene.json": 19823, "services.json": 4741};
 const TOTAL=Object.values(SIZES).reduce((a,b)=>a+b,0); let gotBytes=0;
 const STAGE={lib:[0,4],dl:[4,76],build:[76,86],compile:[86,96],warm:[96,100]};
@@ -255,7 +256,7 @@ function prog(stage,f,label){const [a,b]=STAGE[stage];const v=a+(b-a)*Math.min(1
 const mb=n=>(n/1048576).toFixed(1);
 function dlTick(){prog('dl',gotBytes/TOTAL,'تحميل البيانات  '+mb(gotBytes)+' / '+mb(TOTAL)+' MB');}
 async function fetchP(name,type){
-  const r=await fetch(D+name); if(!r.ok) throw new Error(name+' '+r.status);
+  const r=await fetch(D+name+'?b='+BUILD); if(!r.ok) throw new Error(name+' '+r.status);
   if(!r.body){const b=await r.arrayBuffer(); gotBytes+=b.byteLength; dlTick(); return type==='json'?JSON.parse(new TextDecoder().decode(b)):new Blob([b]);}
   const rd=r.body.getReader(); const parts=[];
   for(;;){const {done,value}=await rd.read(); if(done) break; parts.push(value); gotBytes+=value.length; dlTick();}
@@ -547,7 +548,7 @@ function drawP3(){const top=[...ALL].sort((a,b)=>b.beds-a.beds).slice(0,5);
 function drawP4(){ const mx=Math.max(...SV.cat.map(x=>x[1]));
   $('p4').querySelector('.cats').innerHTML=SV.cat.map(([n,t],i)=>{const g=(SV.catsec[n]||{})['حكومي']||0, p=(SV.catsec[n]||{})['خاص']||0;
     return `<div class="cr"><span>${n}</span><div class="bb" style="width:${(100*t/mx).toFixed(1)}%" title="حكومي ${g} · خاص ${p}"><u style="width:${100*g/t}%;background:${C.gov};animation-delay:${i*60}ms"></u><u style="width:${100*p/t}%;background:${C.prv};animation-delay:${i*60}ms"></u></div><b>${fmt(t)}</b></div>`;}).join('');}
-function drawP6(){ const D=SV.dens.map(([n,dens])=>({n,dens})).sort((a,b)=>b.dens-a.dens), mx=D[0].dens;
+function drawP6(){ const D=(SV.dens?SV.dens.map(([n,dens])=>({n,dens})):DG.filter(d=>d.dens)).sort((a,b)=>b.dens-a.dens), mx=D[0].dens;
   $('dmin').textContent=fmt(D[D.length-1].dens); $('dmax').textContent=fmt(mx);
   const row=(d,i)=>{const c='#'+cLow.clone().lerp(cHigh,rankT(d.dens)).getHexString();
     return `<div class="dr"><span>${d.n}<b>${fmt(d.dens)}</b></span><i><u style="width:${(100*d.dens/mx).toFixed(1)}%;background:${c};animation-delay:${i*60}ms"></u></i></div>`;};
@@ -560,6 +561,7 @@ function inRing(x,z,r){let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)
 function districtOf(code){const h=hospInfo[code]; if(!h) return '—';
   for(const d of DG) for(const poly of d.p) if(inRing(h.pos.x,h.pos.z,poly[0])&&!poly.slice(1).some(q=>inRing(h.pos.x,h.pos.z,q))) return d.n||'—'; return '—';}
 const BRAND_LOGO=[['habib',['الحبيب','Al-Habib','Habib']],['dallah',['دله','دلة','Dallah']],['fakeeh',['فقيه']],['sgh',['الألماني']],['kfsh',['فيصل التخصصي']],['smc',['المركز التخصصي الطبي']]];
+const BRAND_AR={habib:'د. سليمان الحبيب',dallah:'دله',fakeeh:'فقيه',sgh:'السعودي الألماني',kfsh:'الملك فيصل التخصصي',smc:'المركز التخصصي الطبي'};
 const logoURL={}; for(const k of LOGOS) if(k!=='smc'&&IB['logo_'+k+'.png']) logoURL[k]=URL.createObjectURL(IB['logo_'+k+'.png']);
 function pack(rs){ const P=[]; for(const r of rs){ if(!P.length){P.push({x:0,y:0,r});continue;} let best=null;
     for(const a of P) for(let k=0;k<48;k++){const t=k/48*2*Math.PI, x=a.x+(a.r+r+3)*Math.cos(t), y=a.y+(a.r+r+3)*Math.sin(t);
@@ -577,10 +579,13 @@ function drawLogos(){
     Object.assign(box.querySelector('.lab').style,{left:cx+'px',top:(cy-Rs)+'px'});
     L.forEach((x,i)=>{const c=P[i], b=document.createElement('div'); b.className='bub '+cls;
       Object.assign(b.style,{left:(cx+c.x)+'px',top:(cy+c.y)+'px',width:2*c.r+'px',height:2*c.r+'px',transitionDelay:(i*70)+'ms'});
-      const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], nm=arName(x.name).replace(/^(مستشفى|مدينة|مجمع)\s+/,''), dist=districtOf(x.code), big=c.r>46;
-      const ini=nm.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim()[0]||'م';
+      const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), big=c.r>46;
+      let nm=arName(x.name).replace(/^(مستشفى|مدينة|مجمع)\s+/,'');
+      if(!/[\u0600-\u06FF]/.test(nm)) nm=(BRAND_AR[brand]||nm)+(dist!=='—'?' – '+dist:'');
+      let w=nm.split(' ').slice(0,4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); const nmS=w.join(' ');
+      const key=nm.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,''); const ini=key[0]||'م';
       b.innerHTML=(brand&&logoURL[brand]?`<img src="${logoURL[brand]}" alt="">`:`<div class="mono" style="width:${(c.r*0.62).toFixed(0)}px;height:${(c.r*0.62).toFixed(0)}px;background:${col};font-size:${(c.r*0.3).toFixed(0)}px">${ini}</div>`)
-        +(big?`<div class="nm">${nm.split(' ').slice(0,4).join(' ')}</div><div class="bd">${fmt(x.beds)} <small>سرير</small></div><div class="ds">${dist}</div>`:`<div class="bd" style="font-size:${Math.max(9,c.r*0.28).toFixed(0)}px">${fmt(x.beds)}</div>`);
+        +(big?`<div class="nm">${nmS}</div><div class="bd">${fmt(x.beds)} <small>سرير</small></div><div class="ds">${dist}</div>`:`<div class="bd" style="font-size:${Math.max(9,c.r*0.28).toFixed(0)}px">${fmt(x.beds)}</div>`);
       b.addEventListener('mouseenter',()=>{const t=$('tip3'); t.innerHTML=`<b>${arName(x.name)}</b><br>${sec} · ${fmt(x.beds)} سرير<br>الحي: ${dist}`+(x.depts?`<br>الأقسام: ${x.depts.join(' · ')}`:''); t.style.display='block';});
       b.addEventListener('mousemove',e=>{const t=$('tip3'), r=document.querySelector('.win3').getBoundingClientRect(); t.style.left=(e.clientX-r.left+14)+'px'; t.style.top=(e.clientY-r.top+14)+'px';});
       b.addEventListener('mouseleave',()=>$('tip3').style.display='none');
