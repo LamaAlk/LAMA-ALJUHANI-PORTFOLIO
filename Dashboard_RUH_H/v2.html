@@ -898,7 +898,7 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   for(const f of FACF){ Q[qOf(f.x,f.z)].n++; }
   for(const d of DG){ if(!inF(d)||!d.pop) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a||0; }
   const ZC={'نطاق الشمال':'#4fbf6e','نطاق الشرق':'#93b04a','نطاق الوسط':'#9fd8c6','نطاق الجنوب':'#2f9e7d','نطاق الغرب':'#a9cf8a'};
-  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=1.3*88/(2*R), X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;   // map 30 % larger, out to the arrows
+  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=150*108/(px*(MMB.x1-MMB.x0)), X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;   // the map is drawn 150 px wide
   const MR='#5a2323', GN='#1f5a2e';
   let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="q5c"><rect x="-50" y="-50" width="100" height="100"/></clipPath></defs><g clip-path="url(#q5c)">`;
   for(let k=-Math.ceil(50/(step*S))*step;k*S<=50;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#b9bcc4" stroke-width=".22"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#b9bcc4" stroke-width=".22"/>`; }
