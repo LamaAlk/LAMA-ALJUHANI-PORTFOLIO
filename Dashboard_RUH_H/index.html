@@ -388,7 +388,7 @@ function fadeMat(color,alpha,emi){
 const hospPM=fadeMat(0xffffff,0.8); hospPM.vertexColors=true;
 { const base=hospPM.onBeforeCompile; hospPM.onBeforeCompile=sh=>{ base(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
   `#include <emissivemap_fragment>
-   totalEmissiveRadiance+=vColor*0.55;`); }; hospPM.customProgramCacheKey=()=>'fadeGlow'; }
+   totalEmissiveRadiance+=vColor*0.9;`); }; hospPM.customProgramCacheKey=()=>'fadeGlow'; }
 const hospMesh=add(G.hosp,hospPM,{cast:false}); hospMesh.renderOrder=2;
 
 // instanced towers and hospital buildings
@@ -407,7 +407,7 @@ async function bakedWhite(k,glow){
     if(glow) sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
      `#include <emissivemap_fragment>
       #ifdef USE_INSTANCING_COLOR
-      totalEmissiveRadiance+=vColor*0.95;
+      totalEmissiveRadiance+=vColor*2.4;
       #endif`); };
   m.customProgramCacheKey=()=>'bakedWhite'+(glow?'G':''); return m;
 }
@@ -480,7 +480,7 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:46,az:-140,sun:[0xfff1e6,1.05],hemi:[0xf2ecf0,0xcfc8d2,0.5],bg:0xe3dfe3,fog:0.0085,env:0.22},
+  day:{el:46,az:-140,sun:[0xffeedd,1.25],hemi:[0xfff2ea,0xd8cbc6,0.72],bg:0xe6e0df,fog:0.0085,env:0.28},
   eve:{el:14,az:-110,sun:[0xffc9a8,1.3],hemi:[0xb9b4d6,0x9e98b8,0.32],bg:0xd3cfdc,fog:0.0105,env:0.14}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
@@ -509,7 +509,7 @@ composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
 Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.2,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x3d4282)});
 composer.addPass(n8ao);
-composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.15,luminanceThreshold:0.78,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
+composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.15,luminanceThreshold:0.62,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
 function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
 new ResizeObserver(()=>{clearTimeout(window.__lt);window.__lt=setTimeout(()=>{if(window.drawAll) drawLogos();},200);}).observe(document.querySelector('.win3'));
