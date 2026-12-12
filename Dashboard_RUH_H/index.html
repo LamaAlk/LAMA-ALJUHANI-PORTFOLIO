@@ -363,7 +363,7 @@ function glassPatch(mat){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float glassf; varying float vGlass;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvGlass=glassf;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlass;')
-      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.22,0.36,0.85),vGlass);')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.08,0.14,0.32),vGlass);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.15,vGlass);');
   };
 }
@@ -383,13 +383,13 @@ const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines
    vec2 fc=abs(fract(vec2(al,fq))-0.5); float win=step(fc.x,0.30)*step(fc.y,0.26)*side*aa*${o.lines===false?'0.0':'1.0'};
    vec3 wcol=mix(vec3(1.0,0.72,0.42),vec3(0.55,0.78,1.0),step(0.5,fract(rnd*7.31)));
    float lit=step(0.88,rnd)*win;
-   float hh=clamp(vNWP.y/0.28,0.0,1.0);
+   float hh=clamp(vNWP.y/0.6,0.0,1.0);
    vec3 glow=vec3(0.26,0.55,1.0);
    outgoingLight=outgoingLight*0.75
-     +glow*(0.04+0.65*wR)*0.5          // cyan rim
+     +glow*(0.03+0.6*wR)*0.42          // cyan rim
      +glow*fl*0.45                       // floor lines
-     +glow*pow(hh,1.4)*0.30*side         // light rising towards the top
-     +glow*(1.0-side)*(0.07+0.25*hh)     // roofs catch the glow
+     +glow*pow(hh,1.6)*0.16*side         // light rising towards the top
+     +glow*(1.0-side)*(0.04+0.12*hh)     // roofs catch the glow
      +wcol*lit*0.9;                      // lit windows
    #include <opaque_fragment>`); };
 const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x0d1428,roughness:0.3,metalness:0.5,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
@@ -466,7 +466,7 @@ async function bakedWhite(k,glow){
   m.onBeforeCompile=sh=>{ WAX(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
     `#include <metalnessmap_fragment>
      float gm=clamp(texture2D(metalnessMap,vMetalnessMapUv).b/0.55,0.0,1.0);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.22,0.36,0.85),gm);`);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.08,0.14,0.32),gm);`);
     if(glow) sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
      `#include <emissivemap_fragment>
       #ifdef USE_INSTANCING_COLOR
@@ -520,7 +520,7 @@ const SPH=1.25;
 // ---------- districts: shapefile pieces coloured from grey to light red by population density
 const DIS=[]; const dens=DG.filter(d=>d.dens).map(d=>d.dens).sort((a,b)=>a-b);
 const rankT=v=>{let lo=0,hi=dens.length;while(lo<hi){const m=(lo+hi)>>1; if(dens[m]<v) lo=m+1; else hi=m;} return lo/(dens.length-1);};
-const cLow=new THREE.Color(0x111a33), cHigh=new THREE.Color(0x8a2a48), cNo=new THREE.Color(0x080c18);
+const cLow=new THREE.Color(0x0c1224), cHigh=new THREE.Color(0x5e1c36), cNo=new THREE.Color(0x070a14);
 {
   const lines=[];
   for(const d of DG){
@@ -528,7 +528,7 @@ const cLow=new THREE.Color(0x111a33), cHigh=new THREE.Color(0x8a2a48), cNo=new T
       const s=new THREE.Shape(toV(poly[0])); for(const hole of poly.slice(1)) s.holes.push(new THREE.Path(toV(hole))); return s;});
     const g=new THREE.ShapeGeometry(shapes); g.rotateX(-Math.PI/2);
     const c=d.dens?cLow.clone().lerp(cHigh,rankT(d.dens)):cNo;
-    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:d.dens?0.28:0.05,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:d.dens?0.14:0.03,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     const me=new THREE.Mesh(g,m); me.position.y=0.004; me.receiveShadow=true; me.userData.d=d; scene.add(me); DIS.push(me);
     for(const poly of d.p) for(const r of poly) for(let i=0;i<r.length-2;i+=2) lines.push(r[i],0.006,r[i+1],r[i+2],0.006,r[i+3]);
   }
