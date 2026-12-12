@@ -222,9 +222,6 @@
       <div class="pn" id="p1"><h3>المنشآت الصحية حسب السعة السريرية</h3>
         <div class="tabs" data-t="p1"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
         <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
-      <div class="pn" id="p2"><h3>القرب من المركز المالي</h3>
-        <div class="tabs" data-t="p2"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
-        <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
       <div class="pn" id="p6" style="flex:1.25"><h3>مؤشر الكثافة السكانية للأحياء</h3>
         <div class="dleg"><i></i><div><span id="dmin"></span><span>نسمة / كم²</span><span id="dmax"></span></div></div>
         <div class="dl2"><div><h5>الأعلى كثافة</h5><div id="dtop"></div></div><div><h5>الأقل كثافة</h5><div id="dlow"></div></div></div></div>
@@ -639,7 +636,7 @@ const TABS={p1:'n',p2:'n'};
 function drawP1(){const m=TABS.p1, val=x=>m==='n'?1:x.beds;
   const ser=[['حكومي',C.gov],['خاص',C.prv]].map(([n,c])=>({name:n,color:c,values:SZ.map((_,i)=>ALL.filter(x=>x.sector===n&&sz(x.beds)===i).reduce((s,x)=>s+val(x),0))}));
   $('p1').querySelector('.u').textContent='الوحدة: '+(m==='n'?'منشأة':'سرير'); bars($('p1'),{cats:SZ,series:ser});}
-function drawP2(){const m=TABS.p2, val=x=>m==='n'?1:x.beds;
+function drawP2(){ if(!$('p2')) return;const m=TABS.p2, val=x=>m==='n'?1:x.beds;
   const ser=SZ.map((n,i)=>({name:n,color:SZC[i],values:DB.map((_,j)=>withD.filter(x=>sz(x.beds)===i&&db(x.dist)===j).reduce((s,x)=>s+val(x),0))}));
   $('p2').querySelector('.u').textContent='الوحدة: '+(m==='n'?'منشأة':'سرير'); bars($('p2'),{cats:DB,series:ser});}
 function drawP3(){const top=[...ALL].sort((a,b)=>b.beds-a.beds).slice(0,5);
