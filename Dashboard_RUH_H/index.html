@@ -17,7 +17,7 @@
     box-shadow:0 30px 80px rgba(40,40,120,.28),0 4px 14px rgba(40,40,120,.12)}
   .win2 .shot{position:relative;flex:0 0 64%;background:var(--map)}
   .win2 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-  .win2 .sfade{position:absolute;inset:0;background:linear-gradient(to left,#fff 0%,rgba(255,255,255,0) 22%)}
+  .win2 .sfade{position:absolute;inset:0;background:linear-gradient(to right,#fff 0%,rgba(255,255,255,0) 22%)}
   .win2 .ttl{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,4vw,70px) 0 clamp(10px,2vw,30px);gap:18px}
   .win2 .tg{font-size:clamp(10px,.8vw,13px);color:var(--ind);letter-spacing:.3px}
   .win2 h2{margin:0;font-size:clamp(24px,2.7vw,44px);line-height:1.35;font-weight:700;color:var(--navy)}
@@ -550,8 +550,11 @@ for(let i=0;i<3;i++){ controls.update(); composer.render(0.016); prog('warm',(i+
 // still far view for the second screen: the whole map at an angle, rendered once
 function snapshot(){
   const sp=cam.position.clone(), st=controls.target.clone(), fd=scene.fog.density, vis=[spire.visible,hlB.visible];
-  const v=view(new THREE.Vector3(-9,0,3.5),112,31,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); scene.fog.density=0.0028;
+  const v=view(new THREE.Vector3(-9,0,4),82,50,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); scene.fog.density=0.0028;
+  const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight;
+  renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.updateProjectionMatrix();
   composer.render(0.016); const url=renderer.domElement.toDataURL('image/jpeg',0.92);
+  renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
   cam.position.copy(sp); controls.target.copy(st); cam.lookAt(st); scene.fog.density=fd; return url;
 }
 $('shot').src=snapshot(); $('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
