@@ -291,6 +291,7 @@
   .win3 .h3t h2 b{color:#2f9e5a!important;text-shadow:none!important} .win3 .h3t h2 b.p{color:#1f8f9a!important} .win3 .h3t .tg{color:#084439!important}
   .lb4 .slot{width:42px;flex:none;display:flex;align-items:center} .lb4.r .slot{justify-content:flex-start} .lb4.l .slot{justify-content:flex-end}   /* fixed slot → every text line starts at the same x */
   .lb4.r .tx{text-align:left!important;align-items:flex-start!important} .lb4.l .tx{text-align:right!important;align-items:flex-end!important}
+  #p5 .lg5{width:100%;display:flex;flex-direction:column;gap:3px;font-size:9px;color:#2b2f3c;align-items:flex-start}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -872,34 +873,30 @@ const dirOf=(x,z)=>{const a=Math.atan2(x-CTR.x,-(z-CTR.z)); return ((Math.round(
 // directional density on graph paper: origin = Kingdom Tower, the four quadrants compared (facilities as dots, the whole Riyadh outline underneath)
 const KT=(()=>{ const d=DG.find(d=>d.n==='حديقة الملك سلمان'); return d?{x:d._c[0],z:d._c[1]}:{x:-15.31,z:4.37}; })();   // origin: King Salman Park, the heart of Riyadh
 const QN=['الشمال الشرقي','الشمال الغربي','الجنوب الغربي','الجنوب الشرقي'], qOf=(x,z)=>x>=KT.x?(z<=KT.z?0:3):(z<=KT.z?1:2);
-function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx=el.querySelector('.ch'), px=Math.max(60,Math.min(bx.clientWidth,bx.clientHeight)||150), F=(9*108/px).toFixed(2);   // 9 px type at any size
-  for(const f of FACF){ const q=Q[qOf(f.x,f.z)]; q.n++; f.s?q.p++:q.g++; }
-  for(const d of DG){ if(!inF(d)||!d.pop||!d.a) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a; }
-  Q.forEach(q=>q.d=q.a?q.pop/q.a:0);
-  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=100/(2*R);   // square window centred on the tower, 5 km grid
-  const X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;
+function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.querySelector('.ch'), px=Math.max(60,Math.min(bx.clientWidth,bx.clientHeight)||150), F=(9*108/px).toFixed(2);
+  for(const f of FACF){ Q[qOf(f.x,f.z)].n++; }
+  for(const d of DG){ if(!inF(d)||!d.pop) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a||0; }
+  const ZC={'نطاق الشمال':'#4fbf6e','نطاق الشرق':'#93b04a','نطاق الوسط':'#9fd8c6','نطاق الجنوب':'#2f9e7d','نطاق الغرب':'#a9cf8a'};
+  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=88/(2*R), X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;
+  const MR='#5a2323', GN='#1f5a2e';
   let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet">`;
-  for(let k=-R;k<=R;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#c9ccd4" stroke-width=".25"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#c9ccd4" stroke-width=".25"/>`; }
-  // quadrant tint by population density
-  const mxd=Math.max(...Q.map(q=>q.pop))||1, qr=[[0,-50],[-50,-50],[-50,0],[0,0]];
-  Q.forEach((q,k)=>{ g+=`<rect x="${qr[k][0]}" y="${qr[k][1]}" width="50" height="50" fill="#084439" opacity="${(0.04+0.18*q.pop/mxd).toFixed(3)}"/>`; });
-  g+=`<g fill="#eef0f2" stroke="#8d92a0" stroke-width=".25">${DG.map(d=>`<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill-rule="evenodd" opacity="${inF(d)?0.85:0.35}"/>`).join('')}</g>`;
-  g+=FACF.map(f=>`<circle cx="${X(f.x).toFixed(2)}" cy="${Y(f.z).toFixed(2)}" r=".7" fill="${f.s?C.prv:C.gov}" opacity=".8"/>`).join('');
-  // axes through the tower
-  g+=`<line x1="-52" y1="0" x2="52" y2="0" stroke="#1d2130" stroke-width=".7"/><line x1="0" y1="-52" x2="0" y2="52" stroke="#1d2130" stroke-width=".7"/>`;
-  g+=`<path d="M52 0l-2.5-1.5v3zM-52 0l2.5-1.5v3zM0 -52l-1.5 2.5h3zM0 52l-1.5-2.5h3z" fill="#1d2130"/>`;
-  g+=`<g style="font:600 ${F}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-48" dx="4">ش</text><text x="0" y="51" dx="4">ج</text><text x="48" y="-1.6">ق</text><text x="-48" y="-1.6">غ</text></g>`;
-  g+=`<g style="font:500 ${F}px Alexandria,sans-serif;fill:#3b4050" text-anchor="middle">${Q.map((q,k)=>`<text x="${qr[k][0]+25}" y="${qr[k][1]+(k<2?(+F+2):48)}">${fmt(q.n)} · ${(100*q.n/(FACF.length||1)).toFixed(0)}%</text>`).join('')}</g>`;
-  // the direction indicator: density-weighted resultant from the tower (each district pulls with its population density)
-  let vx=0,vz=0,ws=0; for(const d of DG){ if(!inF(d)||!d.pop) continue; const dx=d._c[0]-KT.x, dz=d._c[1]-KT.z, L=Math.hypot(dx,dz)||1; vx+=d.pop*dx/L; vz+=d.pop*dz/L; ws+=d.pop; }   // pulled by where people live
-  if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+30*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
-    g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="#e0464f" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -3.2L6 0L0 3.2z" fill="#e0464f" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`;
-    g+=`<text x="${(ex+ux*6).toFixed(2)}" y="${(ez+uz*6+2).toFixed(2)}" text-anchor="middle" style="font:700 ${F}px Alexandria,sans-serif;fill:#e0464f">اتجاه الازدحام</text>`; }
-  g+=`<circle r="2.2" fill="#084439" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 ${F}px Alexandria,sans-serif;fill:#084439">حديقة الملك سلمان</text></svg>`;
-  el.querySelector('.ch').innerHTML=g;
-  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.pop-a.pop), top=ord[0], tot=FACF.length||1, ptot=Q.reduce((s,q)=>s+q.pop,0)||1;
-  el.querySelector('.dl').innerHTML=`<div class="big"><span>الازدحام يتجه نحو</span><b>${QN[top.k]}</b><span>${(top.pop/1e6).toFixed(2)} مليون نسمة · ${(100*top.pop/ptot).toFixed(0)}% من السكان</span></div>`+
-    `<div style="color:#8a8fae;font-size:8.5px;width:100%;text-align:center"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.gov}"></i> حكومي <i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.prv}"></i> خاص · شبكة 5 كم · لون الربع = عدد السكان</div>`;
+  for(let k=-R;k<=R;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-44" x2="${v}" y2="44" stroke="#b9bcc4" stroke-width=".22"/><line x1="-44" y1="${v}" x2="44" y2="${v}" stroke="#b9bcc4" stroke-width=".22"/>`; }
+  // the region coloured by its five ranges (no inner district lines)
+  g+=DG.map(d=>{const c=ZC[d.z]||'#cfd3d8'; return `<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill="${c}" stroke="${c}" stroke-width=".35" fill-rule="evenodd" opacity="${inF(d)?1:0.3}"><title>${d.n} · ${d.z}</title></path>`;}).join('');
+  // axes: east–west in maroon (population density), north–south in green, arrowheads at both ends
+  g+=`<line x1="-51" y1="0" x2="51" y2="0" stroke="${MR}" stroke-width=".8"/><path d="M53 0l-4-2v4zM-53 0l4-2v4z" fill="${MR}"/>`;
+  g+=`<line x1="0" y1="-49" x2="0" y2="49" stroke="${GN}" stroke-width=".8"/><path d="M0 -51l-2 4h4zM0 51l-2-4h4z" fill="${GN}"/>`;
+  g+=`<g style="font:600 ${(F*1.3).toFixed(2)}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-52.5" dy="0">ش</text><text x="0" y="56">ج</text><text x="50.5" y="${(+F*1.3+3).toFixed(2)}">ق</text><text x="-50.5" y="${(+F*1.3+3).toFixed(2)}">غ</text></g>`;
+  // population-density direction: resultant pull of where people live, drawn from the centre
+  let vx=0,vz=0,ws=0; for(const d of DG){ if(!inF(d)||!d.pop) continue; const dx=d._c[0]-KT.x, dz=d._c[1]-KT.z, L=Math.hypot(dx,dz)||1; vx+=d.pop*dx/L; vz+=d.pop*dz/L; ws+=d.pop; }
+  if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+26*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
+    g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`; }
+  g+=`<circle r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
+  bx.innerHTML=g;
+  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.pop-a.pop), top=ord[0], ptot=Q.reduce((s,q)=>s+q.pop,0)||1;
+  const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};vertical-align:-2px;margin-inline-start:6px"></i>`;
+  el.querySelector('.dl').innerHTML=`<div class="big"><span>الازدحام يتجه نحو</span><b>${QN[top.k]}</b><span>${(100*top.pop/ptot).toFixed(0)}% من السكان</span></div>
+    <div class="lg5"><div>${sw(MR)}اتجاه الكثافة السكانية</div><div>${sw('#00b050')}الوسط حديقة الملك سلمان</div><div>${sw('#e3e5e8')}شبكة 5 كم</div></div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
 function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d,cl:0,n:0,cats:new Set(),beds:0}; st.set(d,o);} return o;};
