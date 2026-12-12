@@ -249,7 +249,7 @@
   .leg4{position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:min(54%,760px);row-gap:4px;gap:4px 14px;white-space:nowrap;font-size:10px;color:#2b2f3c} .leg4 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
   .col4{position:absolute;top:13vh;font-size:12px;font-weight:700} .col4.r{right:clamp(24px,3vw,50px);color:#2f9e5a} .col4.l{left:clamp(24px,3vw,50px);color:#1f8f9a}
   #pD{flex:none} #pD .blk{display:flex;flex-direction:column;align-items:center} #pD svg{width:150px;height:auto} #pD .lgd{width:100%;font-size:9px;margin-top:2px} #pD .dleg{margin-top:0}
-  #p5{flex:none} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:none!important;width:150px;height:140px!important} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
+  #p5{flex:none} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:none!important;width:150px;height:150px!important} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
   #p5 .dl .big{width:100%;text-align:center} #p5 .dl .big b{display:inline!important;margin:0 4px} #p5 .dl .r{border:0!important;gap:4px!important}
   #p3{flex:1!important;min-height:0} #p4{flex:none}
   #p7{flex:none!important} #pW{flex:none;overflow:hidden} #p1{flex:1!important;min-height:90px} #pW .wl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
@@ -312,7 +312,7 @@
         <div class="meta"><span class="u">الوحدة: منشأة</span><span class="lg"><span><i style="background:#4fbf6e"></i>حكومي</span><span><i style="background:#7b55f0"></i>خاص</span></span></div><div class="cats"></div></div>
       <div class="pn" id="pD"><h3>الكثافة السكانية للأحياء</h3><div class="blk"><svg id="mmD"></svg>
           <div class="lgd"><div class="dleg"><i></i><div><span id="dmin"></span><span>نسمة / كم²</span><span id="dmax"></span></div></div><div id="dext"></div></div></div></div>
-      <div class="pn" id="p5"><h3>مؤشر الكثافة الاتجاهية</h3><div class="meta"><span class="u">من وسط الرياض (البطحاء) · نسمة / كم²</span></div><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
+      <div class="pn" id="p5"><h3>مؤشر الكثافة الاتجاهية</h3><div class="meta"><span class="u">مركز الرسم: برج المملكة · أربعة أرباع</span></div><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
     </div>
     <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <div id="kpi">
@@ -832,24 +832,33 @@ function drawP6(){ drawDensMap(); const okN=new Set(DG.filter(inF).map(d=>d.n));
   $('dext').innerHTML=`الأعلى: <b>${D[0].n}</b> ${fmt(D[0].dens)} · الأقل: <b>${D[D.length-1].n}</b> ${fmt(D[D.length-1].dens)}`;}
 const DIRN=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'], DIRS=['ش','ش.ق','ق','ج.ق','ج','ج.غ','غ','ش.غ'];
 const dirOf=(x,z)=>{const a=Math.atan2(x-CTR.x,-(z-CTR.z)); return ((Math.round(a/(Math.PI/4))%8)+8)%8;};
-function drawP5(){ const S8=DIRN.map(()=>({pop:0,a:0,h:0}));
-  for(const d of DG){ if(!inF(d)||!d.pop||!d.a) continue; const k=dirOf(d._c[0],d._c[1]); S8[k].pop+=d.pop; S8[k].a+=d.a; }
-  for(const x of ALLF){ const h=hospInfo[x.code]; if(h) S8[dirOf(h.pos.x,h.pos.z)].h++; }
-  S8.forEach(o=>o.d=o.a?o.pop/o.a:0); const mx=Math.max(...S8.map(o=>o.d)); const el=$('p5');
-  if(!mx){ el.querySelector('.ch').innerHTML=''; el.querySelector('.dl').innerHTML='<div style="color:#8a8fae">لا توجد بيانات سكان</div>'; return; }
-  const ramp=t=>'#'+new THREE.Color(0xe7defd).lerp(new THREE.Color(0x4b25c9),t).getHexString();
-  let sv=`<svg viewBox="-60 -60 120 120"><circle r="46" fill="none" stroke="${C.line}"/><circle r="30" fill="none" stroke="${C.line}" stroke-dasharray="2 2"/><circle r="14" fill="none" stroke="${C.line}" stroke-dasharray="2 2"/>`;
-  const P=(r,t)=>`${(r*Math.sin(t)).toFixed(2)} ${(-r*Math.cos(t)).toFixed(2)}`;
-  S8.forEach((o,k)=>{ const c=k*Math.PI/4, h=Math.PI/8*0.86, t=o.d/mx, r=6+40*Math.sqrt(t);
-    if(o.d>0) sv+=`<path class="seg" style="animation-delay:${k*60}ms" fill="${ramp(t)}" stroke="#fff" stroke-width=".6" d="M${P(4,c-h)} L${P(r,c-h)} A${r} ${r} 0 0 1 ${P(r,c+h)} L${P(4,c+h)} Z"><title>${DIRN[k]}: ${fmt(o.d)} نسمة/كم² · ${o.h} مستشفى</title></path>`;
-    for(let q=0;q<Math.min(o.h,12);q++){ const rr=48+ (q%2)*3.2, aa=c-h*0.8+(h*1.6)*(Math.floor(q/2)/5); sv+=`<circle cx="${(rr*Math.sin(aa)).toFixed(2)}" cy="${(-rr*Math.cos(aa)).toFixed(2)}" r="1.15" fill="${C.org}"/>`; }
-    sv+=`<text x="${(56*Math.sin(c)).toFixed(1)}" y="${(-56*Math.cos(c)+2.5).toFixed(1)}" text-anchor="middle" style="font-size:6.5px;fill:${C.mut}">${DIRS[k]}</text>`; });
-  sv+=`<circle r="3" fill="#7b55f0"/></svg>`;
-  el.querySelector('.ch').innerHTML=sv;
-  const ord=S8.map((o,k)=>({...o,k})).filter(o=>o.d>0).sort((a,b)=>b.d-a.d), top=ord[0];
-  el.querySelector('.dl').innerHTML=`<div class="big"><span>الكثافة تتجه نحو</span><b>${DIRN[top.k]}</b><span>${fmt(top.d)} نسمة/كم² · ${top.h} مستشفى</span></div>`+
-    ord.slice(1,4).map(o=>`<div class="r"><span>${DIRN[o.k]}</span><b>${fmt(o.d)}</b></div>`).join('')+
-    `<div style="color:#8a8fae;font-size:8.5px"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.org}"></i> نقطة = مستشفى</div>`;
+// directional density on graph paper: origin = Kingdom Tower, the four quadrants compared (facilities as dots, the whole Riyadh outline underneath)
+const KT={x:-15.31,z:4.37};
+const QN=['الشمال الشرقي','الشمال الغربي','الجنوب الغربي','الجنوب الشرقي'], qOf=(x,z)=>x>=KT.x?(z<=KT.z?0:3):(z<=KT.z?1:2);
+function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0}));
+  for(const f of FACF){ const q=Q[qOf(f.x,f.z)]; q.n++; f.s?q.p++:q.g++; }
+  for(const d of DG){ if(!inF(d)||!d.pop||!d.a) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a; }
+  Q.forEach(q=>q.d=q.a?q.pop/q.a:0);
+  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=100/(2*R);   // square window centred on the tower, 5 km grid
+  const X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;
+  let g=`<svg viewBox="-54 -54 108 108"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/>`;
+  for(let k=-R;k<=R;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#c9ccd4" stroke-width=".25"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#c9ccd4" stroke-width=".25"/>`; }
+  // quadrant tint by population density
+  const mxd=Math.max(...Q.map(q=>q.d))||1, qr=[[0,-50],[-50,-50],[-50,0],[0,0]];
+  Q.forEach((q,k)=>{ g+=`<rect x="${qr[k][0]}" y="${qr[k][1]}" width="50" height="50" fill="#7b55f0" opacity="${(0.04+0.16*q.d/mxd).toFixed(3)}"/>`; });
+  g+=`<g fill="#eef0f2" stroke="#8d92a0" stroke-width=".25">${DG.map(d=>`<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill-rule="evenodd" opacity="${inF(d)?0.85:0.35}"/>`).join('')}</g>`;
+  g+=FACF.map(f=>`<circle cx="${X(f.x).toFixed(2)}" cy="${Y(f.z).toFixed(2)}" r=".7" fill="${f.s?C.prv:C.gov}" opacity=".8"/>`).join('');
+  // axes through the tower
+  g+=`<line x1="-52" y1="0" x2="52" y2="0" stroke="#1d2130" stroke-width=".7"/><line x1="0" y1="-52" x2="0" y2="52" stroke="#1d2130" stroke-width=".7"/>`;
+  g+=`<path d="M52 0l-2.5-1.5v3zM-52 0l2.5-1.5v3zM0 -52l-1.5 2.5h3zM0 52l-1.5-2.5h3z" fill="#1d2130"/>`;
+  g+=`<g style="font:600 4.6px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-48" dx="4">ش</text><text x="0" y="51" dx="4">ج</text><text x="48" y="-1.6">ق</text><text x="-48" y="-1.6">غ</text></g>`;
+  g+=`<g style="font:600 4px Alexandria,sans-serif;fill:#3b4050" text-anchor="middle">${Q.map((q,k)=>`<text x="${qr[k][0]+25}" y="${qr[k][1]+(k<2?7:47)}">${fmt(q.n)}</text>`).join('')}</g>`;
+  g+=`<circle r="2.2" fill="#7b55f0" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 3.6px Alexandria,sans-serif;fill:#7b55f0">برج المملكة</text></svg>`;
+  el.querySelector('.ch').innerHTML=g;
+  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.d-a.d), top=ord[0], tot=FACF.length||1;
+  el.querySelector('.dl').innerHTML=`<div class="big"><span>الكثافة تتجه نحو</span><b>${QN[top.k]}</b><span>${fmt(top.d)} نسمة/كم²</span></div>`+
+    Q.map((q,k)=>`<div class="r"><span>${QN[k]}</span><b>${fmt(q.n)} منشأة · ${(100*q.n/tot).toFixed(0)}%</b></div>`).join('')+
+    `<div style="color:#8a8fae;font-size:8.5px;width:100%;text-align:center"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.gov}"></i> حكومي <i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.prv}"></i> خاص · شبكة 5 كم · لون الربع = الكثافة السكانية</div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
 function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d,cl:0,n:0,cats:new Set(),beds:0}; st.set(d,o);} return o;};
