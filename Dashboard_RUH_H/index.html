@@ -582,7 +582,7 @@ function drawLogos(){
       const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), big=c.r>46;
       let nm=arName(x.name).replace(/^(مستشفى|مدينة|مجمع)\s+/,'');
       if(!/[\u0600-\u06FF]/.test(nm)) nm=(BRAND_AR[brand]||nm)+(dist!=='—'?' – '+dist:'');
-      let w=nm.split(' ').slice(0,4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); const nmS=w.join(' ');
+      let w=nm.split(' '); w=w.slice(0,nm.includes('–')?6:4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); const nmS=w.join(' ');
       const key=nm.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,''); const ini=key[0]||'م';
       b.innerHTML=(brand&&logoURL[brand]?`<img src="${logoURL[brand]}" alt="">`:`<div class="mono" style="width:${(c.r*0.62).toFixed(0)}px;height:${(c.r*0.62).toFixed(0)}px;background:${col};font-size:${(c.r*0.3).toFixed(0)}px">${ini}</div>`)
         +(big?`<div class="nm">${nmS}</div><div class="bd">${fmt(x.beds)} <small>سرير</small></div><div class="ds">${dist}</div>`:`<div class="bd" style="font-size:${Math.max(9,c.r*0.28).toFixed(0)}px">${fmt(x.beds)}</div>`);
