@@ -239,7 +239,7 @@ addEventListener('unhandledrejection',e=>{const x=document.getElementById('lerr'
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEffect,ToneMappingMode} from 'postprocessing';
+import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEffect,ToneMappingMode,BloomEffect} from 'postprocessing';
 import {N8AOPostPass} from 'n8ao';
 
 const D='data/', $=id=>document.getElementById(id);
@@ -321,7 +321,7 @@ const tex=n=>new Promise((r,j)=>tl.load(URL.createObjectURL(IB[n]),r,undefined,j
 
 // ---------- materials: white model city with lavender glass
 function glassPatch(mat){
-  mat.onBeforeCompile=sh=>{
+  mat.onBeforeCompile=sh=>{ WAX(sh);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float glassf; varying float vGlass;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvGlass=glassf;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlass;')
@@ -329,10 +329,15 @@ function glassPatch(mat){
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.15,vGlass);');
   };
 }
-const white=(o={})=>new THREE.MeshStandardMaterial(Object.assign({color:0xf7f8fd,roughness:0.62,metalness:0,flatShading:true},o));
+// wax / frosted-acrylic look: warm cream base + soft light bleeding at grazing angles (cheap subsurface)
+const WAX=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',
+  `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.0);
+   outgoingLight+=diffuseColor.rgb*(0.07+0.32*wR)*vec3(1.0,0.92,0.86);
+   #include <opaque_fragment>`); };
+const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf1e6e1,roughness:0.5,metalness:0,flatShading:true},o)); m.onBeforeCompile=WAX; return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
 const blockMat=white();
-blockMat.onBeforeCompile=sh=>{   // faint window rhythm on the block facades (triplanar, 170 m tile)
+blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block facades (triplanar, 170 m tile)
   sh.uniforms.tWin={value:tW}; sh.uniforms.tile={value:0.17};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal);');
@@ -341,12 +346,12 @@ blockMat.onBeforeCompile=sh=>{   // faint window rhythm on the block facades (tr
      vec3 n=abs(normalize(vWN)); float side=smoothstep(0.45,0.25,n.y);
      vec2 uv = n.x>n.z ? vWP.zy/tile : vWP.xy/tile;
      float w=smoothstep(0.35,0.65,texture2D(tWin,uv).r)*side;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.82,0.92),w*0.65);`);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.80,0.79),w*0.55);`);
 };
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
 add(G.blocks,blockMat);
-add(G.frame,white({color:0xe9ebf5,roughness:0.85}));
-add(G.ground,white({color:0xe6e8f3,roughness:0.95,flatShading:false}),{cast:false});
+add(G.frame,white({color:0xe4dcd9,roughness:0.85}));
+add(G.ground,white({color:0xddd6d6,roughness:0.95,flatShading:false}),{cast:false});
 const lmMat=white(); glassPatch(lmMat); add(G.landmarks,lmMat);
 add(G.stems,white());
 
@@ -381,6 +386,9 @@ function fadeMat(color,alpha,emi){
   for(const [code,st,n] of S.hosp_ids){ const c=(HI[code]&&HI[code].sector==='حكومي')?cg:cp; for(let j=st;j<st+n;j++){const v=I[j]; col.set(c,v*3);} }
   G.hosp.setAttribute('color',new THREE.BufferAttribute(col,3,true)); }
 const hospPM=fadeMat(0xffffff,0.8); hospPM.vertexColors=true;
+{ const base=hospPM.onBeforeCompile; hospPM.onBeforeCompile=sh=>{ base(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
+  `#include <emissivemap_fragment>
+   totalEmissiveRadiance+=vColor*0.55;`); }; hospPM.customProgramCacheKey=()=>'fadeGlow'; }
 const hospMesh=add(G.hosp,hospPM,{cast:false}); hospMesh.renderOrder=2;
 
 // instanced towers and hospital buildings
@@ -389,29 +397,34 @@ function instanced(g,mats,mat){
   im.castShadow=true; im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im); return im;
 }
 // towers + hospital buildings: low-poly shells baked in Blender; white model look, baked window relief, lavender glass from the mask
-async function bakedWhite(k){
+async function bakedWhite(k,glow){
   const [n,o]=await Promise.all([tex(k+'_nrm.jpg'),tex(k+'_orm.jpg')]); for(const t of [n,o]) t.anisotropy=8;
   const m=white({normalMap:n,roughnessMap:o,metalnessMap:o,roughness:1,metalness:0.6});
-  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
+  m.onBeforeCompile=sh=>{ WAX(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
     `#include <metalnessmap_fragment>
      float gm=clamp(texture2D(metalnessMap,vMetalnessMapUv).b/0.55,0.0,1.0);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.74,0.77,0.90),gm);`); };
-  m.customProgramCacheKey=()=>'bakedWhite'; return m;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.82,0.78,0.84),gm);`);
+    if(glow) sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
+     `#include <emissivemap_fragment>
+      #ifdef USE_INSTANCING_COLOR
+      totalEmissiveRadiance+=vColor*0.95;
+      #endif`); };
+  m.customProgramCacheKey=()=>'bakedWhite'+(glow?'G':''); return m;
 }
 const BM={}; for(const k of BK) BM[k]=await bakedWhite(k);
-const kitMat=BM.htlo;
+const kitMat=BM.htlo; const hospGlow=await bakedWhite('htlo',true);  // hospitals glow from inside in their sector colour
 for(const k of ['A','B','C']){const l=S.kafd_inst.filter(x=>x.kit===k).map(x=>new THREE.Matrix4().fromArray(x.m)); if(l.length) instanced(G['kit_'+k],l,BM['kit_'+k]);}
 G.htlo.computeBoundingBox(); const tb=G.htlo.boundingBox, tw=Math.max(tb.max.x-tb.min.x,tb.max.z-tb.min.z), th=tb.max.y-tb.min.y;
 const bigList=S.htower_inst.map(x=>{const m=new THREE.Matrix4().fromArray(x.m); const code=x.name.replace('T_','');
   const p=new THREE.Vector3().setFromMatrixPosition(m), s=new THREE.Vector3().setFromMatrixScale(m);
   if(!hospInfo[code]) hospInfo[code]={pos:p,top:p.y+th*s.y,prism:null}; hospInfo[code].bm=m; return m;});
-const htMesh=instanced(G.htlo,bigList,kitMat);
-const secCol=code=>new THREE.Color((HI[MEMBER_OF[code]||code]||{}).sector==='حكومي'?0x9fe0bd:0xc6bcfa);
+const htMesh=instanced(G.htlo,bigList,hospGlow);
+const secCol=code=>new THREE.Color((HI[MEMBER_OF[code]||code]||{}).sector==='حكومي'?0x5fd99a:0xa08cff);
 S.htower_inst.forEach((x,i)=>htMesh.setColorAt(i,secCol(x.name.replace('T_',''))));
 const smallCodes=S.hosp_ids.map(x=>x[0]).filter(c=>!MEMBER_OF[c]);
 const smallList=smallCodes.map(code=>{const h=hospInfo[code], s=h.w*0.8/tw;
   const m=new THREE.Matrix4().compose(h.pos,new THREE.Quaternion(),new THREE.Vector3(s,s,s)); h.bm=m; return m;});
-const hsMesh=instanced(G.htlo,smallList,kitMat);
+const hsMesh=instanced(G.htlo,smallList,hospGlow);
 smallCodes.forEach((c,i)=>hsMesh.setColorAt(i,secCol(c)));
 
 // logos: original colours + glass
@@ -467,8 +480,8 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:52,az:-140,sun:[0xffffff,2.1],hemi:[0xf3f4ff,0xd5d8ea,1.15],bg:0xeef0f7,fog:0.0085,env:0.45},
-  eve:{el:14,az:-110,sun:[0xffc9a8,2.6],hemi:[0xc9c6ff,0xb8b2d8,0.7],bg:0xe4e2f3,fog:0.0105,env:0.3}};
+  day:{el:46,az:-140,sun:[0xfff1e6,1.05],hemi:[0xf2ecf0,0xcfc8d2,0.5],bg:0xe3dfe3,fog:0.0085,env:0.22},
+  eve:{el:14,az:-110,sun:[0xffc9a8,1.3],hemi:[0xb9b4d6,0x9e98b8,0.32],bg:0xd3cfdc,fog:0.0105,env:0.14}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
   const ctr=new THREE.Vector3(-10,0,3); sun.position.copy(ctr).addScaledVector(d,260); sun.target.position.copy(ctr); sun.target.updateMatrixWorld();
@@ -496,7 +509,7 @@ composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
 Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.2,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x3d4282)});
 composer.addPass(n8ao);
-composer.addPass(new EffectPass(cam,new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
+composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.15,luminanceThreshold:0.78,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
 function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
 new ResizeObserver(()=>{clearTimeout(window.__lt);window.__lt=setTimeout(()=>{if(window.drawAll) drawLogos();},200);}).observe(document.querySelector('.win3'));
