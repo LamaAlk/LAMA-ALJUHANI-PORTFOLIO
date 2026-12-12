@@ -414,18 +414,18 @@ const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines
      +glow*pow(hh,1.6)*0.16*side         // light rising towards the top
      +glow*(1.0-side)*(0.04+0.12*hh)     // roofs catch the glow
      +wcol*lit*0.9;                      // lit windows
-   ${G8?`float gA=pow(clamp(vRel,0.0,1.0),1.25);
+   ${G8?`float gA=${o.solid?'1.0':'pow(clamp(vRel,0.0,1.0),1.25)'};
    vec3 crown=vec3(0.93,0.96,1.0);
    #ifdef USE_INSTANCING_COLOR
    crown=vColor*1.35;
    #endif
    outgoingLight=mix(outgoingLight*0.35,crown,gA*0.88)+glow*wR*0.18;
-   diffuseColor.a*=mix(0.0,1.0,gA);`:''}
+   diffuseColor.a*=${o.solid?o.solid.toFixed(2):'gA'};`:''}
    #include <opaque_fragment>`); };
 const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x0d1428,roughness:0.3,metalness:0.5,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
 const blockMat=white();
-blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block facades (triplanar, 170 m tile)
+blockMat.onBeforeCompile=sh=>{ WAX(sh,{solid:0.5});   // residential blocks: solid boxes at 50 % opacity  // faint window rhythm on the block facades (triplanar, 170 m tile)
   sh.uniforms.tWin={value:tW}; sh.uniforms.tile={value:0.17};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal);');
