@@ -319,6 +319,10 @@
   .vc .dleg i{width:110px!important;margin:0 auto} .vc .dleg div{width:130px;margin:3px auto 0}   /* shorter colour bar */
   .vc h6,.vc .pn h3{display:block!important;margin:3px 0 2px!important;text-align:center;font-size:11px!important} .vc .blk > h6:first-child{display:none!important}
   #mmS{display:none!important} body.pv #vrow .vc #p5 .dn{gap:0!important;transform:translateY(-6px)}
+  /* arc maps: frosted card behind each map, colours 40 % transparent, screen (light) blending */
+  body.pv #vrow .vc{background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:8px 6px;box-sizing:border-box;border:1px solid rgba(255,255,255,.35)}
+  body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:.6;mix-blend-mode:screen}
+  body.pv #vrow .vc svg{isolation:auto}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
