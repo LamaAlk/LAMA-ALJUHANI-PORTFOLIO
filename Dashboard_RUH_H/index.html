@@ -269,6 +269,7 @@
       box-shadow:0 6px 18px rgba(40,50,70,.16);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
   #hdr .tip b{color:#084439} #hdr :is(a,h1):hover .tip{opacity:1;transform:translateY(-50%)}
   #colR{right:58px!important}
+  .lb4 .dot{width:5px;height:5px;border-radius:50%;flex:none;display:block}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -927,19 +928,19 @@ function drawLogos(){
   sv+=`<path d="${all}" fill="none" stroke="#8d92a0" stroke-width="1.6" stroke-linejoin="round"/>`;   // thin outer edge
   sv+=`<g stroke="#ffffff" stroke-width=".45" stroke-linejoin="round">${PS.map(o=>{const c=cnt.get(o.d); return `<path d="${o.path}" fill="${dcol(o.d)}" fill-rule="evenodd"><title>${o.d.n}${c?` · حكومي ${c.g} · خاص ${c.p}`:' · لا توجد منشآت'}</title></path>`;}).join('')}</g>`;
   // the number of health facilities written on every district (black)
-  sv+=`<g style="font:600 8px Alexandria,sans-serif;fill:#000;pointer-events:none" text-anchor="middle">${PS.map(o=>{const c=cnt.get(o.d); if(!c) return ''; const [a,b]=P(o.d._c[0],o.d._c[1]); return `<text x="${a.toFixed(1)}" y="${(b+3).toFixed(1)}" paint-order="stroke" stroke="rgba(255,255,255,.65)" stroke-width="2">${c.g+c.p}</text>`;}).join('')}</g></svg>`;
+  sv+=`<g style="font:600 8px Alexandria,sans-serif;fill:#000;pointer-events:none" text-anchor="middle">${PS.map(o=>{const c=cnt.get(o.d); if(!c) return ''; const [a,b]=P(o.d._c[0],o.d._c[1]); return `<text x="${a.toFixed(1)}" y="${(b+3).toFixed(1)}" fill-opacity=".7">${c.g+c.p}</text>`;}).join('')}</g></svg>`;
   // badges: government on the right, private on the left, each tied to its location by a line
   const items=sec=>ALL.filter(x=>x.sector===sec&&hospInfo[x.code]).sort((a,b)=>b.beds-a.beds).slice(0,10).map(x=>{const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z); return {x,px,py};}).sort((a,b)=>a.py-b.py);
   const mx=Math.max(...ALL.map(x=>x.beds)); let lines=`<svg viewBox="0 0 ${W} ${H}" style="pointer-events:none">`, html='';
   for(const [sec,right,col] of [['حكومي',true,'#2f9e5a'],['خاص',false,'#1f8f9a']]){ const L=items(sec), y0=top+8, step=(H-top-36)/L.length;
-    L.forEach((o,i)=>{ const x=o.x, r=12+8*Math.sqrt(x.beds/mx), by=y0+step*(i+0.5), edge=right?W-side+18:side-18;   // badge sits on the inner edge of its column, text runs outwards
+    L.forEach((o,i)=>{ const x=o.x, brand0=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], hasLogo=!!(brand0&&logoURL[brand0]), r=hasLogo?12+8*Math.sqrt(x.beds/mx):2.5, by=y0+step*(i+0.5), edge=right?W-side+18:side-18;   // badge sits on the inner edge of its column, text runs outwards
       const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), nm=hospLabel(x,brand,dist);
       const ch=(nm.full.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,'')[0])||'م';
       const inner=brand&&logoURL[brand]?`<img src="${logoURL[brand]}" alt="">`:`<b style="color:${col};font-size:${(r*0.9).toFixed(0)}px">${ch}</b>`;
       const ex=edge;
       lines+=`<path d="M${ex} ${by} C ${(ex+o.px)/2} ${by}, ${(ex+o.px)/2} ${o.py}, ${o.px} ${o.py}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width=".9"/><circle cx="${o.px}" cy="${o.py}" r="2.6" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
       html+=`<div class="lb4 ${right?'r':'l'}" style="${right?'left':'right'}:${(right?edge:W-edge).toFixed(0)}px;top:${by.toFixed(0)}px" title="${nm.full}${x.depts?' — الأقسام: '+x.depts.join(' · '):''}">
-        <div class="bd" style="width:${2*r}px;height:${2*r}px;border-color:${col}">${inner}</div>
+        ${hasLogo?`<div class="bd" style="width:${2*r}px;height:${2*r}px;border-color:${col}">${inner}</div>`:`<i class="dot" style="background:${col}"></i>`}
         <div class="tx"><b>${nm.short}</b><span class="pill">${fmt(x.beds)} سرير <i>|</i> فئة ${HCLS(x.beds)} <i>|</i> ${dist}</span></div></div>`; }); }
   lines+='</svg>';
   const leg=`<div class="leg4"><span><i style="background:#3fae5f"></i>الغالب حكومي</span><span><i style="background:#1f9aa6"></i>الغالب خاص</span><span><i style="background:#f3f4f5;border:1px solid #d6d8dd"></i>لا منشآت</span><span><b style="color:#000">12</b> الرقم الأسود = عدد المنشآت الصحية في الحي</span><span style="color:#7a7f8c">قوة اللون = عدد المنشآت في الحي</span><span style="color:#7a7f8c">فئة المستشفى: A ≥500 سرير · B 250–499 · C 100–249 · D أقل من 100</span></div>
