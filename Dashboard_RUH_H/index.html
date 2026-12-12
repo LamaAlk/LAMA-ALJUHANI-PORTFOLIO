@@ -897,7 +897,7 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   bx.innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.n-a.n), top=ord[0], ntot=FACF.length||1;
   const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);vertical-align:-2px;margin-inline-start:6px"></i>`;
-  el.querySelector('.dl').innerHTML=`<div class="big"><span>كثافة الخدمات الصحية تتجه نحو</span><b>${QN[top.k]}</b><span>${fmt(top.n)} منشأة · ${(100*top.n/ntot).toFixed(0)}%</span></div>
+  el.querySelector('.dl').innerHTML=`
     <div class="lg5"><div>${sw(MR)}اتجاه الكثافة</div><div>${sw('#d7262e')}مزدحمة</div><div>${sw('#ffffff')}فريدة</div><div>${sw('#00b050')}حديقة الملك سلمان</div><div>${sw('#e3e5e8')}شبكة 5 كم</div></div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
