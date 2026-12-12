@@ -862,21 +862,28 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet">`;
   for(let k=-R;k<=R;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-44" x2="${v}" y2="44" stroke="#b9bcc4" stroke-width=".22"/><line x1="-44" y1="${v}" x2="44" y2="${v}" stroke="#b9bcc4" stroke-width=".22"/>`; }
   // the region coloured by its five ranges (no inner district lines)
-  g+=DG.map(d=>{const c=ZC[d.z]||'#cfd3d8'; return `<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill="${c}" stroke="${c}" stroke-width=".35" fill-rule="evenodd" opacity="${inF(d)?1:0.3}"><title>${d.n} · ${d.z}</title></path>`;}).join('');
+  g+=DG.map(d=>{const c=ZC[d.z]||'#cfd3d8'; return `<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill="${c}" stroke="${c}" stroke-width=".35" fill-rule="evenodd" opacity="${inF(d)?0.45:0.15}"><title>${d.n} · ${d.z}</title></path>`;}).join('');
   // axes: east–west in maroon (population density), north–south in green, arrowheads at both ends
   g+=`<line x1="-51" y1="0" x2="51" y2="0" stroke="${MR}" stroke-width=".8"/><path d="M53 0l-4-2v4zM-53 0l4-2v4z" fill="${MR}"/>`;
   g+=`<line x1="0" y1="-49" x2="0" y2="49" stroke="${GN}" stroke-width=".8"/><path d="M0 -51l-2 4h4zM0 51l-2-4h4z" fill="${GN}"/>`;
   g+=`<g style="font:600 ${(F*1.3).toFixed(2)}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-52.5" dy="0">ش</text><text x="0" y="56">ج</text><text x="50.5" y="${(+F*1.3+3).toFixed(2)}">ق</text><text x="-50.5" y="${(+F*1.3+3).toFixed(2)}">غ</text></g>`;
-  // population-density direction: resultant pull of where people live, drawn from the centre
-  let vx=0,vz=0,ws=0; for(const d of DG){ if(!inF(d)||!d.pop) continue; const dx=d._c[0]-KT.x, dz=d._c[1]-KT.z, L=Math.hypot(dx,dz)||1; vx+=d.pop*dx/L; vz+=d.pop*dz/L; ws+=d.pop; }
+  // every health facility: a 0.8 km buffer and a dot — red where services crowd together, white/grey where a service stands alone
+  if(!FAC[0].nb){ const cell=new Map(), K=0.8, key=(i,j)=>i+','+j; FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/K),Math.floor(f.z/K)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
+    FAC.forEach(f=>{ let n=0; const cx=Math.floor(f.x/K), cz=Math.floor(f.z/K); for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const j of cell.get(key(cx+a,cz+b))||[]) if(Math.hypot(FAC[j].x-f.x,FAC[j].z-f.z)<=K) n++; f.nb=n-1; }); }
+  const crowd=n=>n<=0?'#ffffff':'#'+new THREE.Color(0xc4c7cd).lerp(new THREE.Color(0xd7262e),Math.min(1,n/8)).getHexString();
+  const br=(0.8*S).toFixed(2);
+  g+=FACF.map(f=>`<circle cx="${X(f.x).toFixed(2)}" cy="${Y(f.z).toFixed(2)}" r="${br}" fill="${crowd(f.nb)}" fill-opacity=".16"/>`).join('');
+  g+=[...FACF].sort((a,b)=>a.nb-b.nb).map(f=>`<circle cx="${X(f.x).toFixed(2)}" cy="${Y(f.z).toFixed(2)}" r=".75" fill="${crowd(f.nb)}" stroke="#6b6f7a" stroke-width="${f.nb<=0?'.18':'0'}"/>`).join('');
+  // direction of health-service density: resultant pull of the facilities, drawn from the centre
+  let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+26*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
     g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`; }
   g+=`<circle r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
   bx.innerHTML=g;
-  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.pop-a.pop), top=ord[0], ptot=Q.reduce((s,q)=>s+q.pop,0)||1;
-  const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};vertical-align:-2px;margin-inline-start:6px"></i>`;
-  el.querySelector('.dl').innerHTML=`<div class="big"><span>الازدحام يتجه نحو</span><b>${QN[top.k]}</b><span>${(100*top.pop/ptot).toFixed(0)}% من السكان</span></div>
-    <div class="lg5"><div>${sw(MR)}اتجاه الكثافة السكانية</div><div>${sw('#00b050')}الوسط حديقة الملك سلمان</div><div>${sw('#e3e5e8')}شبكة 5 كم</div></div>`;
+  const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.n-a.n), top=ord[0], ntot=FACF.length||1;
+  const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);vertical-align:-2px;margin-inline-start:6px"></i>`;
+  el.querySelector('.dl').innerHTML=`<div class="big"><span>كثافة الخدمات الصحية تتجه نحو</span><b>${QN[top.k]}</b><span>${fmt(top.n)} منشأة · ${(100*top.n/ntot).toFixed(0)}%</span></div>
+    <div class="lg5"><div>${sw(MR)}اتجاه كثافة الخدمات الصحية</div><div>${sw('#d7262e')}خدمات مزدحمة (منشآت كثيرة خلال 800 م)</div><div>${sw('#ffffff')}خدمة فريدة (لا منشأة أخرى خلال 800 م)</div><div>${sw('#00b050')}الوسط حديقة الملك سلمان</div><div>${sw('#e3e5e8')}شبكة 5 كم</div></div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
 function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d,cl:0,n:0,cats:new Set(),beds:0}; st.set(d,o);} return o;};
