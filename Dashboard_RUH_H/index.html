@@ -221,8 +221,9 @@
   .leg3 .gb{width:200px;height:9px;border-radius:5px} .leg3 .gl{display:flex;justify-content:space-between;color:#6b6f92}
   .leg3 .sx{display:flex;gap:12px} .leg3 .sx i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid;margin-inline-end:4px;vertical-align:-2px}
   #p7{overflow:hidden} #p7 .blk{display:flex;flex-direction:column;align-items:center;margin-bottom:4px}
-  #p7 .blk svg{width:200px;height:auto;flex:none} #p7 .lgd{width:200px;font-size:9px;color:#2b2f5c;display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin-top:2px}
+  #p7 .blk svg{width:150px;height:auto;flex:none} #p7 .lgd{width:100%;font-size:9px;color:#2b2f5c;display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:center;margin-top:2px}
   #p7 .lgd span.k{display:inline-flex;align-items:center;gap:3px;white-space:nowrap} #p7 .lgd span.k i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  #lgB{gap:1px 5px!important} #p7 .lgd span.mb{font-size:7px!important} #p7 .lgd span.mb i{width:6px;height:6px}
   #p7 .lgd .zr{width:100%;display:flex;align-items:center;gap:4px;justify-content:center} #p7 .lgd .zr b{font-weight:500;min-width:34px;text-align:left}
   #p7 .lgd .zr i{width:9px;height:9px;border-radius:2px;display:inline-block;cursor:help}
   #p7 .lgd .dleg{width:100%;margin-top:0} #dext{width:100%;text-align:center;color:#6b6f92}
@@ -1037,7 +1038,7 @@ function drawMini(){
       return big?`<text x="${cx.toFixed(2)}" y="${cz.toFixed(2)}" text-anchor="middle" style="font-size:${key==='z'?fs*1.15:fs*0.8}px">${g.replace(/^(بلدية|نطاق) /,'')}</text>`:''; }).join('');
     el.innerHTML=h; }
   $('lgZ').innerHTML=ZONES.map(z=>`<span class="k"><i style="background:#${new THREE.Color(ZHUE[z]).getHexString()}"></i>${z.replace('نطاق ','')}</span>`).join('');
-  $('lgB').innerHTML=ZONES.map(z=>`<div class="zr"><b>${z.replace('نطاق ','')}</b>${[...(MUNI[z]||new Map()).keys()].map(b=>`<i title="${b}" style="background:${MCOL[b]}"></i>`).join('')}</div>`).join('');
+  $('lgB').innerHTML=ZONES.flatMap(z=>[...(MUNI[z]||new Map()).keys()]).map(b=>`<span class="k mb"><i style="background:${MCOL[b]}"></i>${b.replace('بلدية ','')}</span>`).join('');
   $('mmS').textContent=FB||FZ||'كامل منطقة الرياض';
 }
 function applyFilter(){
@@ -1068,7 +1069,7 @@ drawMini();
 let PAGE=0, viewOff=0.17, viewOffT=0.17, introV=null, navT=0; wideLock=true;
 function introView(){   // first page: the whole region from about 300 km, held still
   const bb=new THREE.Box3(); for(const k of ['frame','blocks']) if(G[k]){ G[k].computeBoundingBox(); bb.union(G[k].boundingBox); }
-  return view(new THREE.Vector3((bb.min.x+bb.max.x)/2,-6,(bb.min.z+bb.max.z)/2),300,62,0.35); }
+  return view(new THREE.Vector3((bb.min.x+bb.max.x)/2,-6,(bb.min.z+bb.max.z)/2),200,62,0.35); }
 let stT=[]; const later=(ms,f)=>stT.push(setTimeout(f,ms));
 function goPage(n){ n=Math.max(0,Math.min(2,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p2',n===2);
