@@ -327,6 +327,15 @@
   body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:.6;mix-blend-mode:hard-light}   /* «vivid light» — the browser's closest blend is hard-light */
   body.pv #vrow .vc .fr{mix-blend-mode:normal;background:rgba(255,255,255,.32)!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}   /* the SVG card: frosted, normal blending */
   body.pv #vrow .vc svg{isolation:auto}
+  /* flip cards */
+  body.pv #vrow .vc{padding:0!important;perspective:1100px}
+  .vc .fi{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+  .vc:hover .fi,.vc.turn .fi{transform:rotateY(180deg)}
+  .vc .ff,.vc .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:8px 6px;box-sizing:border-box}
+  .vc .bk{transform:rotateY(180deg);justify-content:center;gap:8px;border-radius:14px;background:rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(40,50,70,.12)}
+  .vc .bk h6{font-size:11px!important;margin:0!important} .vc .bk .lgd,.vc .bk .dl{display:flex!important;width:100%!important}
+  .vc .bk #lgB{display:grid!important}
+  .vc .tg{position:absolute;top:4px;left:8px;font-size:12px;color:#2b2f5c;opacity:.55;cursor:pointer}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -1265,7 +1274,7 @@ function buildFrost(){ let html='';
     let d='', x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
     for(const dd of DG) for(const poly of dd.p){ const r=poly[0]; let q=''; for(let j=0;j<r.length;j+=2){ const [a,b]=P(r[j],r[j+1]); x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); q+=(j?'L':'M')+a.toFixed(1)+' '+b.toFixed(1); } d+=q+'Z'; }
     // Lama's drawn card: its top edge is the region outline, so it is scaled to the map's bounding box and placed on it
-    const top=mr.top-vr.top, left=mr.left-vr.left, sc=(x1-x0)/1271, hgt=y0+1735*sc;
+    const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, sc=(x1-x0)/1271, hgt=y0+1735*sc;
     f.style.left=left+'px'; f.style.top=top+'px'; f.style.width=w+'px'; f.style.height=hgt+'px'; f.style.clipPath=`url(#fc${i})`;
     html+=`<clipPath id="fc${i}"><path transform="translate(${x0.toFixed(2)} ${y0.toFixed(2)}) scale(${sc.toFixed(5)}) translate(-243.5 112.5)" d="${CARD_D}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>`; });
   FDEF.innerHTML=`<defs>${html}</defs>`; }
@@ -1274,6 +1283,13 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   // each title sits right under its map
   for(const [v,svg] of [['vc1','mmB'],['vc2','mmZ']]){ const h=$(v).querySelector(':scope > h6'); $(svg).after(h); }
   $('mmD').after($('pD').querySelector('h3')); $('p5').querySelector('.ch').after($('p5').querySelector('h3'));
+  // flip cards: the map on the front, its key on the back (hover or tap to turn)
+  const keys={vc1:$('lgB'),vc2:$('lgZ'),vc3:$('pD').querySelector('.lgd'),vc4:$('p5').querySelector('.dl')};
+  const ttl={vc1:'البلديات',vc2:'النطاقات',vc3:'الكثافة السكانية للأحياء',vc4:'مؤشر الكثافة الاتجاهية'};
+  document.querySelectorAll('#vrow .vc').forEach(v=>{ const fi=document.createElement('div'); fi.className='fi'; const ff=document.createElement('div'); ff.className='ff';
+    while(v.firstChild) ff.appendChild(v.firstChild); const bk=document.createElement('div'); bk.className='bk'; bk.innerHTML=`<h6>${ttl[v.id]}</h6>`; bk.appendChild(keys[v.id]);
+    const tg=document.createElement('span'); tg.className='tg'; tg.textContent='↻'; ff.appendChild(tg);
+    fi.append(ff,bk); v.appendChild(fi); v.addEventListener('click',e=>{ if(e.target.closest('path[data-k],button')) return; v.classList.toggle('turn'); }); });
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
 function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
