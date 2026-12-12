@@ -698,8 +698,9 @@ for(const c of [0,1,2,4,5]){ const L=FAC.filter(f=>f.c===c); if(!L.length) conti
   im.castShadow=true; im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im); facMesh[c]=im; facMats[c]=mats; facIdx[c]=L; }
 // buffers: flat discs, soft fill + crisp edge, coloured by sector
 const bufMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-bufMat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
-  float bd=length(vUv-0.5)*2.0; diffuseColor.a*=0.10+0.55*smoothstep(0.86,0.97,bd)*(1.0-smoothstep(0.97,1.0,bd));`); };
+bufMat.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vBUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBUv=uv;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vBUv;').replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
+  float bd=length(vBUv-0.5)*2.0; diffuseColor.a*=0.10+0.55*smoothstep(0.86,0.97,bd)*(1.0-smoothstep(0.97,1.0,bd));`); };
 bufMat.customProgramCacheKey=()=>'buffer';
 const BUF=[]; for(const f of FAC) if(f.c!==3) BUF.push({x:f.x,z:f.z,r:FW[f.c]*10/2,s:f.s,d:f.d,code:null});
 for(const code of Object.keys(HI)){ const h=hospInfo[code]; if(!h||!h.bm) continue; const sc=new THREE.Vector3().setFromMatrixScale(h.bm).x*tw;

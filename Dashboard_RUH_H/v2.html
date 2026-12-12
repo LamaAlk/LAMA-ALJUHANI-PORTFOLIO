@@ -749,8 +749,9 @@ for(const c of [0,1,2,4,5]){ const L=FAC.filter(f=>f.c===c); if(!L.length) conti
   im.castShadow=true; im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im); facMesh[c]=im; facMats[c]=mats; facIdx[c]=L; }
 // buffers: flat discs, soft fill + crisp edge, coloured by sector
 const bufMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-bufMat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
-  float bd=length(vUv-0.5)*2.0; diffuseColor.a*=0.10+0.55*smoothstep(0.86,0.97,bd)*(1.0-smoothstep(0.97,1.0,bd));`); };
+bufMat.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vBUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBUv=uv;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vBUv;').replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
+  float bd=length(vBUv-0.5)*2.0; diffuseColor.a*=0.10+0.55*smoothstep(0.86,0.97,bd)*(1.0-smoothstep(0.97,1.0,bd));`); };
 bufMat.customProgramCacheKey=()=>'buffer';
 const BUF=[]; for(const f of FAC) if(f.c!==3) BUF.push({x:f.x,z:f.z,r:FW[f.c]*10/2,s:f.s,d:f.d,code:null});
 for(const code of Object.keys(HI)){ const h=hospInfo[code]; if(!h||!h.bm) continue; const sc=new THREE.Vector3().setFromMatrixScale(h.bm).x*tw;
@@ -950,7 +951,7 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   bx.innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.n-a.n), top=ord[0], ntot=FACF.length||1;
   const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);vertical-align:-2px;margin-inline-start:6px"></i>`;
-  el.querySelector('.dl').innerHTML=`
+  (el.querySelector('.dl')||$('p5dl')).innerHTML=`
     <div class="lg5"><div>${sw(MR)}اتجاه الكثافة</div><div>${sw('#d7262e')}مزدحمة</div><div>${sw('#ffffff')}فريدة</div><div>${sw('#00b050')}حديقة الملك سلمان</div><div>${sw('#e3e5e8')}شبكة 5 كم</div></div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
@@ -1284,7 +1285,8 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   for(const [v,svg] of [['vc1','mmB'],['vc2','mmZ']]){ const h=$(v).querySelector(':scope > h6'); $(svg).after(h); }
   $('mmD').after($('pD').querySelector('h3')); $('p5').querySelector('.ch').after($('p5').querySelector('h3'));
   // flip cards: the map on the front, its key on the back (hover or tap to turn)
-  const keys={vc1:$('lgB'),vc2:$('lgZ'),vc3:$('pD').querySelector('.lgd'),vc4:$('p5').querySelector('.dl')};
+  $('p5').querySelector('.dl').id='p5dl';
+  const keys={vc1:$('lgB'),vc2:$('lgZ'),vc3:$('pD').querySelector('.lgd'),vc4:$('p5dl')};
   const ttl={vc1:'البلديات',vc2:'النطاقات',vc3:'الكثافة السكانية للأحياء',vc4:'مؤشر الكثافة الاتجاهية'};
   document.querySelectorAll('#vrow .vc').forEach(v=>{ const fi=document.createElement('div'); fi.className='fi'; const ff=document.createElement('div'); ff.className='ff';
     while(v.firstChild) ff.appendChild(v.firstChild); const bk=document.createElement('div'); bk.className='bk'; bk.innerHTML=`<h6>${ttl[v.id]}</h6>`; bk.appendChild(keys[v.id]);
