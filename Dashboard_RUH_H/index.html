@@ -527,7 +527,8 @@ const spMat=new THREE.MeshStandardMaterial({color:0x5145e5,roughness:0.3,metalne
 const spRod=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.02,1,12),spMat); spRod.castShadow=true; spire.add(spRod);
 const spBall=new THREE.Mesh(new THREE.SphereGeometry(0.075,24,16),spMat); spBall.castShadow=true; spire.add(spBall);
 const spBall2=new THREE.Mesh(new THREE.SphereGeometry(0.05,24,16),spMat); spire.add(spBall2);
-const SPH=1.25;
+const SPH=0.9;
+const _sv=new THREE.Vector3(); const bTop=h=>h.bm?h.pos.y+_sv.setFromMatrixScale(h.bm).y*th:h.top;   // top of the hospital building itself
 
 // ---------- districts: shapefile pieces coloured from grey to light red by population density
 const DIS=[]; const dens=DG.filter(d=>d.dens).map(d=>d.dens).sort((a,b)=>a-b);
@@ -754,7 +755,7 @@ function select(code){
   if(hlP){scene.remove(hlP); hlP.geometry.dispose(); hlP=null;}
   if(h.prism){const g=new THREE.BufferGeometry(); for(const k of ['position','normal','hrel']) g.setAttribute(k,G.hosp.attributes[k]);
     g.setIndex(Array.from(G.hosp.index.array.slice(h.prism[0],h.prism[0]+h.prism[1]))); hlP=new THREE.Mesh(g,hlPM); hlP.renderOrder=3; hlP.visible=false; scene.add(hlP);}
-  const b0=h.prism?h.top*0.25:h.top; spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
+  const b0=bTop(h); spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
   spire.position.set(h.pos.x,b0,h.pos.z);
   const nS=ALL.filter(a=>a.sector===x.sector).length;
   $('cn').textContent=arName(x.name); $('cd').textContent=x.depts?('الأقسام: '+x.depts.join(' · ')):'';
@@ -764,7 +765,7 @@ function select(code){
 const nodeEl=$('node'), ln=$('ln'), lnEnd=$('lnEnd'), cardEl=$('card');
 function updateLead(){
   if(!sel){nodeEl.style.display='none';ln.style.display='none';lnEnd.style.display='none';return}
-  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,(h.prism?h.top*0.25:h.top)+SPH*0.72,h.pos.z).project(cam);
+  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,bTop(h)+SPH*0.72,h.pos.z).project(cam);
   const W=mapEl.clientWidth,H=mapEl.clientHeight, x=(p.x+1)/2*W, y=(1-p.y)/2*H, vis=p.z<1&&x>0&&x<W&&y>0&&y<H;
   nodeEl.style.display=ln.style.display=lnEnd.style.display=vis?'':'none'; if(!vis) return;
   nodeEl.style.left=x+'px'; nodeEl.style.top=y+'px';
@@ -862,7 +863,7 @@ let lastSwap=performance.now(); const recent=[]; const pv=new THREE.Vector3();
 function autoPick(){
   const W=mapEl.clientWidth,H=mapEl.clientHeight, c=[];
   for(const [code,h] of Object.entries(hospInfo)){ if(!HI[code]||code===sel||recent.includes(code)) continue;
-    pv.set(h.pos.x,(h.prism?h.top*0.25:h.top),h.pos.z).project(cam); if(pv.z>1) continue;
+    pv.set(h.pos.x,bTop(h),h.pos.z).project(cam); if(pv.z>1) continue;
     const x=(pv.x+1)/2, y=(1-pv.y)/2; if(x<0.3||x>0.7||y<0.12||y>0.62) continue;
     c.push([code,Math.hypot(x-0.5,y-0.4)]); }
   if(!c.length){ recent.length=0; return; }
