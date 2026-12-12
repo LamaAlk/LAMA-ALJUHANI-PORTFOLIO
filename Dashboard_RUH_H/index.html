@@ -568,23 +568,23 @@ const cLow=new THREE.Color(0xe2e1e6), cHigh=new THREE.Color(0xeebfb9), cNo=new T
     const shapes=d.p.map(poly=>{const toV=r=>{const a=[];for(let i=0;i<r.length;i+=2)a.push(new THREE.Vector2(r[i],-r[i+1]));return a;};
       const s=new THREE.Shape(toV(poly[0])); for(const hole of poly.slice(1)) s.holes.push(new THREE.Path(toV(hole))); return s;});
     const g=new THREE.ShapeGeometry(shapes); g.rotateX(-Math.PI/2);
-    const c=d.dens?cLow.clone().lerp(cHigh,rankT(d.dens)):cNo;
+    const c=new THREE.Color(0xecebee);   // scene: no choropleth, the districts are read by their dark-grey outline
     const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.05,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     const me=new THREE.Mesh(g,m); me.position.y=0.004; me.receiveShadow=true; me.userData.d=d; me.userData.c0=c.clone(); scene.add(me); DIS.push(me);
     { let best=null; for(const poly of d.p){ const r=poly[0]; if(!best||r.length>best.length) best=r; } let cx=0,cz=0; const n=best.length/2; for(let i=0;i<best.length;i+=2){cx+=best[i];cz+=best[i+1];} d._c=[cx/n,cz/n]; }
     for(const poly of d.p) for(const r of poly) for(let i=0;i<r.length-2;i+=2) lines.push(r[i],0.006,r[i+1],r[i+2],0.006,r[i+3]);
   }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
-  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,depthWrite:false})));
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x4a4b52,transparent:true,opacity:0.9,depthWrite:false})));
   // thin white veil along every district border: bright at the ground, fading to nothing upwards
   const L=lg.attributes.position.array, nS=L.length/6, pos=new Float32Array(nS*12), vv=new Float32Array(nS*4), idx=new Uint32Array(nS*6), HT=0.06;
   for(let s=0;s<nS;s++){ const a=s*6, o=s*12;
     pos.set([L[a],0.004,L[a+2], L[a+3],0.004,L[a+5], L[a+3],0.004+HT,L[a+5], L[a],0.004+HT,L[a+2]],o);
     vv.set([0,0,1,1],s*4); const b=s*4; idx.set([b,b+1,b+2,b,b+2,b+3],s*6); }
   const vg=new THREE.BufferGeometry(); vg.setAttribute('position',new THREE.BufferAttribute(pos,3)); vg.setAttribute('vv',new THREE.BufferAttribute(vv,1)); vg.setIndex(new THREE.BufferAttribute(idx,1));
-  const veil=new THREE.Mesh(vg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  const veil=new THREE.Mesh(vg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:'attribute float vv; varying float v; void main(){ v=vv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader:'varying float v; void main(){ float a=pow(1.0-v,2.2)*0.5; gl_FragColor=vec4(vec3(1.0),a); }'}));
+    fragmentShader:'varying float v; void main(){ float a=pow(1.0-v,2.2)*0.22; gl_FragColor=vec4(vec3(0.29,0.29,0.32),a); }'}));
   veil.renderOrder=4; scene.add(veil);
 }
 
@@ -911,7 +911,7 @@ function renderFilterUI(){
 }
 function applyFilter(){
   ALLF=ALL.filter(inFH);
-  for(const me of DIS){ const d=me.userData.d, on=inF(d), c=on?me.userData.c0:me.userData.c0.clone().lerp(DIMC,0.8); me.material.color.copy(c); me.material.emissive.copy(c); }
+  for(const me of DIS){ const d=me.userData.d, on=inF(d), c=on?me.userData.c0:me.userData.c0.clone().multiplyScalar(0.86); me.material.color.copy(c); me.material.emissive.copy(c); }
   setInst(htMesh,bigCodes,bigList); setInst(hsMesh,smallCodes,smallList);
   for(const m of logoMeshes){ const x=ALLM[LOGO_CODE[m.userData.logo]]; m.visible=inFH(x); }
   $('k3').textContent=fmt(ALLF.length); $('k2').textContent=fmt(ALLF.reduce((s,x)=>s+x.beds,0));
