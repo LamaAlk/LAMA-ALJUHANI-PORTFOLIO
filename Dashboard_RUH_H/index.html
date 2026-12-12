@@ -645,7 +645,7 @@ const bufMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(1,64).rotateX(-Ma
 const GOVC=new THREE.Color(0x2fae6e), PRVC=new THREE.Color(0x7b55f0);
 BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,0.007,b.z),new THREE.Quaternion(),new THREE.Vector3(b.r,1,b.r)); bufMesh.setMatrixAt(i,m); bufMats.push(m); bufMesh.setColorAt(i,b.s?PRVC:GOVC); });
 bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh);
-window.__dbg={get cam(){return cam}, get controls(){return controls}};
+window.__dbg={get cam(){return cam}, get controls(){return controls}, scene, G};
 // health-service clusters: facilities within a 10-minute walk (≈ 0.8 km) are joined — minimum spanning tree inside each cluster, so the network reads clean
 const WALK=0.8, CL_E=(()=>{ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
   FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/WALK),Math.floor(f.z/WALK)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
