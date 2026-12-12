@@ -100,7 +100,9 @@
   .fade.b{top:auto;left:0;right:0;width:auto;height:22%;background:linear-gradient(to top,rgba(246,247,252,.85),rgba(246,247,252,0))}
   /* panels */
   .col{position:absolute;top:22px;bottom:20px;width:22.5%;display:flex;flex-direction:column;gap:14px}
-  .dleg{margin-top:10px} .dleg i{display:block;height:7px;border-radius:4px;background:linear-gradient(to left,#d6d8e2,#e9a19d)}
+  .dleg{margin-top:6px} .dleg i{display:block;height:7px;border-radius:4px;background:linear-gradient(to left,#1a9850,#91cf60,#d9ef8b,#fee08b,#fc8d59,#d73027)}
+  .dmap{flex:1;min-height:0;display:flex;gap:8px;margin-top:4px} #mmD{flex:1.05;min-width:0;height:100%} #mmD path{transition:opacity .25s} #mmD path:hover{opacity:.7}
+  .dmap .dl2{flex:1;display:flex;flex-direction:column;gap:6px;margin-top:0} .dmap .dr{margin-bottom:3px}
   .dleg div{display:flex;justify-content:space-between;font-size:clamp(9px,.62vw,10px);color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
   .dl2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;flex:1;min-height:0}
   .dl2 h5{margin:0 0 6px;font-size:clamp(9px,.7vw,11px);font-weight:500;color:var(--navy)}
@@ -269,8 +271,9 @@
         <div class="tabs" data-t="p1"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
         <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
       <div class="pn" id="p6" style="flex:1.25"><h3>مؤشر الكثافة السكانية للأحياء</h3>
+        <div class="dmap"><svg id="mmD"></svg><div class="dl2"><div><h5>الأعلى كثافة</h5><div id="dtop"></div></div><div><h5>الأقل كثافة</h5><div id="dlow"></div></div></div></div>
         <div class="dleg"><i></i><div><span id="dmin"></span><span>نسمة / كم²</span><span id="dmax"></span></div></div>
-        <div class="dl2"><div><h5>الأعلى كثافة</h5><div id="dtop"></div></div><div><h5>الأقل كثافة</h5><div id="dlow"></div></div></div></div>
+</div>
     </div>
     <div id="colL" class="col">
       <div class="pn" id="p3" style="flex:1.15"><h3>أكبر المنشآت سعةً</h3>
@@ -671,6 +674,8 @@ const ALLM={}; for(const x of ALL) ALLM[x.code]=x;
 let FZ=null, FB=null, ALLF=ALL;
 const inF=d=>(!FZ||d.z===FZ)&&(!FB||d.b===FB);
 const inFH=x=>!x||(!FZ&&!FB)||(x.dd?inF(x.dd):false);
+const MMB=(()=>{ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} } return {x0,x1,z0,z1}; })();
+const MMP=DG.map(d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+(r[i]-MMB.x0).toFixed(2)+' '+(r[i+1]-MMB.z0).toFixed(2); return q+'Z';}).join('')).join(''));
 const CTR=(()=>{const L=DG.filter(d=>d.b==='بلدية البطحاء'); return {x:L.reduce((s,d)=>s+d._c[0],0)/L.length,z:L.reduce((s,d)=>s+d._c[1],0)/L.length};})();
 const withD=ALL.filter(x=>x.dist!=null), AVGD=withD.reduce((s,x)=>s+x.dist,0)/withD.length;
 const RANK={}; [...ALL].sort((a,b)=>b.beds-a.beds).forEach((x,i)=>RANK[x.code]=i+1);
@@ -718,12 +723,14 @@ const CATC=n=>n.includes('مختبر')?'#e6e1ff':n.includes('عيادة')?'#dce2
 function drawP4(){ const mx=Math.max(...SV.cat.map(x=>x[1]));
   $('p4').querySelector('.cats').innerHTML=SV.cat.map(([n,t],i)=>{const g=(SV.catsec[n]||{})['حكومي']||0, p=(SV.catsec[n]||{})['خاص']||0;
     return `<div class="cr"><span class="ctag" style="background:${CATC(n)}">${n.replace('مستوصف / مجمع طبي','مستوصف').replace('مركز رعاية صحية أولية','مركز رعاية')}</span><div class="bb" style="width:${(100*t/mx).toFixed(1)}%" title="حكومي ${g} · خاص ${p}"><u style="width:${100*g/t}%;background:linear-gradient(to left,${C.gov},${C.gov}99);animation-delay:${i*60}ms"></u><u style="width:${100*p/t}%;background:linear-gradient(to left,${C.prv},${C.prv}99);animation-delay:${i*60}ms"></u></div><b>${fmt(t)}</b></div>`;}).join('');}
-function drawP6(){ const okN=new Set(DG.filter(inF).map(d=>d.n)); let D=(SV.dens?SV.dens.map(([n,dens])=>({n,dens})):DG.filter(d=>d.dens)).filter(d=>(!FZ&&!FB)||okN.has(d.n)).sort((a,b)=>b.dens-a.dens);
+const GR=['#1a9850','#91cf60','#d9ef8b','#fee08b','#fc8d59','#d73027'];
+const densCol=t=>{ const f=Math.min(0.9999,Math.max(0,t))*(GR.length-1), i=Math.floor(f); return '#'+new THREE.Color(GR[i]).lerp(new THREE.Color(GR[i+1]),f-i).getHexString(); };
+function drawP6(){ drawDensMap(); const okN=new Set(DG.filter(inF).map(d=>d.n)); let D=(SV.dens?SV.dens.map(([n,dens])=>({n,dens})):DG.filter(d=>d.dens)).filter(d=>(!FZ&&!FB)||okN.has(d.n)).sort((a,b)=>b.dens-a.dens);
   if(!D.length){$('dtop').innerHTML=$('dlow').innerHTML='<div style="color:#8a8fae;font-size:10px">لا توجد بيانات سكان</div>'; return;} const mx=D[0].dens;
   $('dmin').textContent=fmt(D[D.length-1].dens); $('dmax').textContent=fmt(mx);
-  const row=(d,i)=>{const c='#'+cLow.clone().lerp(cHigh,rankT(d.dens)).getHexString();
+  const row=(d,i)=>{const c=densCol(rankT(d.dens));
     return `<div class="dr"><span>${d.n}<b>${fmt(d.dens)}</b></span><i><u style="width:${(100*d.dens/mx).toFixed(1)}%;background:linear-gradient(to left,${c},${c}99);animation-delay:${i*60}ms"></u></i></div>`;};
-  $('dtop').innerHTML=D.slice(0,5).map(row).join(''); $('dlow').innerHTML=D.slice(-Math.min(5,Math.max(D.length-5,0))).reverse().map(row).join('');}
+  $('dtop').innerHTML=D.slice(0,4).map(row).join(''); $('dlow').innerHTML=D.slice(-Math.min(4,Math.max(D.length-4,0))).reverse().map(row).join('');}
 const DIRN=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'], DIRS=['ش','ش.ق','ق','ج.ق','ج','ج.غ','غ','ش.غ'];
 const dirOf=(x,z)=>{const a=Math.atan2(x-CTR.x,-(z-CTR.z)); return ((Math.round(a/(Math.PI/4))%8)+8)%8;};
 function drawP5(){ const S8=DIRN.map(()=>({pop:0,a:0,h:0}));
@@ -928,9 +935,10 @@ function setInst(mesh,codes,mats){ codes.forEach((c,i)=>{ const k=MEMBER_OF[c]||
 // mini maps (municipalities / ranges): zone hue as in the Riyadh district map, municipalities as shades of their zone
 const ZHUE={'نطاق الشمال':0x4fbf6e,'نطاق الشرق':0x93b04a,'نطاق الوسط':0x9fd8c6,'نطاق الجنوب':0x2f9e7d,'نطاق الغرب':0xa9cf8a};
 const MCOL={}; for(const z of ZONES){ const ms=[...(MUNI[z]||new Map()).keys()]; ms.forEach((b,i)=>{ const t=ms.length>1?i/(ms.length-1):0.5; MCOL[b]='#'+new THREE.Color(ZHUE[z]).offsetHSL(0,0,(t-0.5)*0.22).getHexString(); }); }
-const MMB=(()=>{ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} } return {x0,x1,z0,z1}; })();
-const MMP=DG.map(d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+(r[i]-MMB.x0).toFixed(2)+' '+(r[i+1]-MMB.z0).toFixed(2); return q+'Z';}).join('')).join(''));
 function groupCentre(key,val){ let ax=0,az=0,aw=0; DG.forEach(d=>{ if(d[key]!==val) return; const w=d.a||1; ax+=d._c[0]*w; az+=d._c[1]*w; aw+=w; }); return [ax/aw-MMB.x0,az/aw-MMB.z0]; }
+function drawDensMap(){ const el=$('mmD'); if(!el) return; const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, any=FZ||FB;
+  el.setAttribute('viewBox',`-2 -2 ${W+4} ${H+4}`);
+  el.innerHTML=DG.map((d,i)=>`<path d="${MMP[i]}" fill="${d.dens?densCol(rankT(d.dens)):'#e7e6ec'}" stroke="#fff" stroke-width="${(W/500).toFixed(2)}" fill-rule="evenodd" opacity="${any&&!inF(d)?0.25:1}"><title>${d.n}${d.dens?' · '+fmt(d.dens)+' نسمة/كم²':' · لا توجد بيانات سكان'}</title></path>`).join(''); }
 function drawMini(){
   const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, fs=(W/20).toFixed(2), sw=(W/90).toFixed(2);
   for(const [id,key] of [['mmB','b'],['mmZ','z']]){ const el=$(id); el.setAttribute('viewBox',`-2 -2 ${W+4} ${H+4}`); el.style.setProperty('--fs',fs+'px'); el.style.setProperty('--sw',sw+'px');
