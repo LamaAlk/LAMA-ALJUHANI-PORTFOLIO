@@ -376,10 +376,10 @@ const WAX=(sh,o={})=>{   // milky wax / frosted model card: light scatters insid
    float wUp=clamp(normalize(vNWN).y,0.0,1.0);
    vec3 milk=vec3(1.0,0.972,0.945)*diffuseColor.rgb;
    // subsurface bleed: a warm milky fill lifts the shadowed sides, a soft halo on the silhouettes
-   outgoingLight=outgoingLight*0.86+milk*(0.09+0.12*(1.0-wUp)+0.34*wR);
+   outgoingLight=outgoingLight*0.92+milk*(0.04+0.07*(1.0-wUp)+0.26*wR);
    // frosted acrylic on a light table: the foot of every volume glows from inside
    float foot=exp(-max(vWYw,0.0)/0.014)*(1.0-wUp);
-   outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.6;
+   outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.45;
    #include <opaque_fragment>`); };
 const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf7f5f1,roughness:0.62,metalness:0,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
@@ -403,7 +403,7 @@ add(G.blocks,blockMat);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
   fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; }
-add(G.ground,new THREE.MeshStandardMaterial({color:0xf1efeb,roughness:1}),{cast:false});
+add(G.ground,new THREE.MeshStandardMaterial({color:0xe4e2e6,roughness:1}),{cast:false});
 const lmMat=white({transparent:true}); glassPatch(lmMat); add(G.landmarks,lmMat);
 add(G.stems,white({transparent:true}));
 
@@ -521,7 +521,7 @@ const _sv=new THREE.Vector3(); const bTop=h=>h.bm?h.pos.y+_sv.setFromMatrixScale
 // ---------- districts: shapefile pieces coloured from grey to light red by population density
 const DIS=[]; const dens=DG.filter(d=>d.dens).map(d=>d.dens).sort((a,b)=>a-b);
 const rankT=v=>{let lo=0,hi=dens.length;while(lo<hi){const m=(lo+hi)>>1; if(dens[m]<v) lo=m+1; else hi=m;} return lo/(dens.length-1);};
-const cLow=new THREE.Color(0xe3e2e8), cHigh=new THREE.Color(0xeaa7a1), cNo=new THREE.Color(0xeeedf0);
+const cLow=new THREE.Color(0xe2e1e6), cHigh=new THREE.Color(0xeebfb9), cNo=new THREE.Color(0xebeaee);
 {
   const lines=[];
   for(const d of DG){
@@ -554,8 +554,8 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:21,az:-140,sun:[0xfff3e6,2.7],hemi:[0xf4f3ff,0xd4d0e2,0.95],bg:0xeeedf2,fog:0.0052,env:0.38},
-  eve:{el:11,az:-118,sun:[0xffd9bd,2.5],hemi:[0xd2cde6,0xaaa5c4,0.7],bg:0xe6e1e8,fog:0.0062,env:0.26}};
+  day:{el:20,az:-140,sun:[0xfff2e2,3.6],hemi:[0xeeeefc,0xb9b4cc,0.55],bg:0xeeedf2,fog:0.0024,env:0.22},
+  eve:{el:11,az:-118,sun:[0xffd6b6,3.4],hemi:[0xcfc9e4,0x9c96b8,0.45],bg:0xe6e1e8,fog:0.003,env:0.16}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
   sunDir.copy(d); fitSun(true);
