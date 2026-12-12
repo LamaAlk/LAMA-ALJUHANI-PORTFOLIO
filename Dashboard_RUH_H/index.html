@@ -201,6 +201,12 @@
   .leg3{position:absolute;left:clamp(24px,3vw,50px);bottom:4vh;font-size:10px;color:#2b2f5c;display:flex;flex-direction:column;gap:5px}
   .leg3 .gb{width:200px;height:9px;border-radius:5px} .leg3 .gl{display:flex;justify-content:space-between;color:#6b6f92}
   .leg3 .sx{display:flex;gap:12px} .leg3 .sx i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2.5px solid;margin-inline-end:4px;vertical-align:-2px}
+  #p7 .mm{flex:1;min-height:0;display:flex;gap:6px} #p7 .mm>div{flex:1;min-width:0;display:flex;flex-direction:column}
+  #p7 h6{margin:0 0 2px;font-size:9.5px;font-weight:600;color:#6b6f92;text-align:center}
+  #p7 svg{flex:1;min-height:0;width:100%} #p7 svg path{cursor:pointer;transition:opacity .25s} #p7 svg path:hover{opacity:.75}
+  #p7 svg text{font-size:var(--fs);fill:#1f2a22;font-weight:600;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.7);stroke-width:var(--sw)}
+  #p7 .mmf{display:flex;justify-content:space-between;align-items:center;font-size:10px;margin-top:3px} #p7 .mmf span{color:#5145e5;font-weight:600}
+  #p7 .mmf button{font:500 9.5px Alexandria,sans-serif;border:1px solid rgba(43,47,92,.15);background:rgba(255,255,255,.8);border-radius:10px;padding:3px 8px;cursor:pointer;color:#2b2f5c}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#5145e5;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -245,7 +251,8 @@
     <div id="poplab"></div>
     <div id="node"></div>
     <div id="colR" class="col">
-      <div class="pn" id="p1"><h3>المنشآت الصحية حسب السعة السريرية</h3>
+      <div class="pn" id="p7" style="flex:1.15"><h3>التقسيم البلدي · انقر للتصفية</h3><div class="mm"><div><h6>البلديات</h6><svg id="mmB"></svg></div><div><h6>النطاقات</h6><svg id="mmZ"></svg></div></div><div class="mmf"><span id="mmS">كامل منطقة الرياض</span><button id="mmR">عرض الكل</button></div></div>
+      <div class="pn" id="p1" style="flex:.85"><h3>المنشآت الصحية حسب السعة السريرية</h3>
         <div class="tabs" data-t="p1"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
         <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
       <div class="pn" id="p6" style="flex:1.25"><h3>مؤشر الكثافة السكانية للأحياء</h3>
@@ -259,7 +266,6 @@
         <div class="meta"><span class="u">الوحدة: منشأة</span><span class="lg"><span><i style="background:#7fd3a8"></i>حكومي</span><span><i style="background:#b3a6f7"></i>خاص</span></span></div><div class="cats"></div></div>
       <div class="pn" id="p5"><h3>مؤشر الكثافة الاتجاهية</h3><div class="meta"><span class="u">من وسط الرياض (البطحاء) · نسمة / كم²</span></div><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
     </div>
-    <div id="flt"><div class="row" id="fz"></div><div class="row" id="fb"></div></div>
     <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <div id="kpi">
       <div class="k"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="#5145e5"/><path d="M14 1.5a8.5 8.5 0 0 1 8.5 8.5H14z" fill="#5145e5" opacity=".45"/></svg></div>
@@ -903,11 +909,25 @@ const ZC={}; for(const d of DG) ZC[d.z]=d.zc;
 const ZERO=new THREE.Matrix4().makeScale(0,0,0), DIMC=new THREE.Color(0xeeedf1);
 const bigCodes=S.htower_inst.map(x=>x.name.replace('T_',''));
 function setInst(mesh,codes,mats){ codes.forEach((c,i)=>{ const k=MEMBER_OF[c]||c, on=(!FZ&&!FB)||(ALLM[k]&&inFH(ALLM[k])); mesh.setMatrixAt(i,on?mats[i]:ZERO); }); mesh.instanceMatrix.needsUpdate=true; mesh.computeBoundingSphere(); }
-function renderFilterUI(){
-  const fz=$('fz'), fb=$('fb');
-  fz.innerHTML='<span class="t">النطاق</span>'+[['',`الكل`],...ZONES.map(z=>[z,z.replace('نطاق ','')])].map(([v,l])=>`<button data-z="${v}" class="${(FZ||'')===v?'on':''}">${v?`<i style="background:${ZC[v]}"></i>`:''}${l}</button>`).join('');
-  const ms=FZ?[...MUNI[FZ]]:ZONES.flatMap(z=>[...(MUNI[z]||[])]);
-  fb.innerHTML='<span class="t">البلدية</span>'+[['','الكل',null],...ms.map(([b,c])=>[b,b.replace('بلدية ',''),c])].map(([v,l,c])=>`<button data-b="${v}" class="${(FB||'')===v?'on':''}">${c?`<i style="background:${c}"></i>`:''}${l}</button>`).join('');
+// mini maps (municipalities / ranges): zone hue as in the Riyadh district map, municipalities as shades of their zone
+const ZHUE={'نطاق الشمال':0x74c98a,'نطاق الشرق':0xa7c06a,'نطاق الوسط':0xcfeee2,'نطاق الجنوب':0x45ad8e,'نطاق الغرب':0xc2dcab};
+const MCOL={}; for(const z of ZONES){ const ms=[...(MUNI[z]||new Map()).keys()]; ms.forEach((b,i)=>{ const t=ms.length>1?i/(ms.length-1):0.5; MCOL[b]='#'+new THREE.Color(ZHUE[z]).offsetHSL(0,0,(t-0.5)*0.22).getHexString(); }); }
+const MMB=(()=>{ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} } return {x0,x1,z0,z1}; })();
+const MMP=DG.map(d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+(r[i]-MMB.x0).toFixed(2)+' '+(r[i+1]-MMB.z0).toFixed(2); return q+'Z';}).join('')).join(''));
+function groupCentre(key,val){ let ax=0,az=0,aw=0; DG.forEach(d=>{ if(d[key]!==val) return; const w=d.a||1; ax+=d._c[0]*w; az+=d._c[1]*w; aw+=w; }); return [ax/aw-MMB.x0,az/aw-MMB.z0]; }
+function drawMini(){
+  const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, fs=(W/20).toFixed(2), sw=(W/90).toFixed(2);
+  for(const [id,key] of [['mmB','b'],['mmZ','z']]){ const el=$(id); el.setAttribute('viewBox',`-2 -2 ${W+4} ${H+4}`); el.style.setProperty('--fs',fs+'px'); el.style.setProperty('--sw',sw+'px');
+    const act=key==='b'?FB:FZ, any=FZ||FB;
+    let h=DG.map((d,i)=>{ const col=key==='b'?MCOL[d.b]:'#'+new THREE.Color(ZHUE[d.z]).getHexString(); const on=key==='b'?(!FB?(!FZ||d.z===FZ):d.b===FB):(!FZ||d.z===FZ);
+      return `<path d="${MMP[i]}" data-k="${key}" data-v="${d[key]}" fill="${col}" stroke="${col}" stroke-width="${(W/400).toFixed(2)}" fill-rule="evenodd" opacity="${any&&!on?0.28:1}"><title>${d[key]} · ${d.n}</title></path>`; }).join('');
+    // outline of the active group in purple
+    if(act) h+=DG.map((d,i)=>d[key]===act?`<path d="${MMP[i]}" fill="none" stroke="#5145e5" stroke-width="${(W/160).toFixed(2)}" style="pointer-events:none"/>`:'').join('');
+    const groups=key==='b'?[...new Set(DG.map(d=>d.b))]:ZONES;
+    h+=groups.map(g=>{ const [cx,cz]=groupCentre(key,g); const big=key==='z'||['بلدية الشمال','بلدية الروضة','بلدية السلي','بلدية العريجاء','بلدية الحائر','بلدية البطحاء'].includes(g);
+      return big?`<text x="${cx.toFixed(2)}" y="${cz.toFixed(2)}" text-anchor="middle" style="font-size:${key==='z'?fs*1.15:fs*0.8}px">${g.replace(/^(بلدية|نطاق) /,'')}</text>`:''; }).join('');
+    el.innerHTML=h; }
+  $('mmS').textContent=FB||FZ||'كامل منطقة الرياض';
 }
 function applyFilter(){
   ALLF=ALL.filter(inFH);
@@ -915,7 +935,7 @@ function applyFilter(){
   setInst(htMesh,bigCodes,bigList); setInst(hsMesh,smallCodes,smallList);
   for(const m of logoMeshes){ const x=ALLM[LOGO_CODE[m.userData.logo]]; m.visible=inFH(x); }
   $('k3').textContent=fmt(ALLF.length); $('k2').textContent=fmt(ALLF.reduce((s,x)=>s+x.beds,0));
-  drawP1(); drawP3(); drawP5(); drawP6(); renderFilterUI();
+  drawP1(); drawP3(); drawP5(); drawP6(); drawMini();
   if(sel&&!inFH(ALLM[sel])){ const b=[...ALLF].sort((a,b)=>b.beds-a.beds)[0]; if(b) select(b.code); else { sel=null; hlB.visible=false; } }
   stopTour(); wideLock=false; lastUser=performance.now();
   if(!FZ&&!FB){ fly(VIEWS.home); return; }
@@ -923,10 +943,12 @@ function applyFilter(){
   const c=new THREE.Vector3((x0+x1)/2,0,(z0+z1)/2), ext=Math.max(x1-x0,z1-z0);
   fly(view(c,THREE.MathUtils.clamp(ext*1.4+6,14,80),52,0.45),false,1800);
 }
-$('flt').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.z!==undefined){ FZ=b.dataset.z||null; FB=null; } else { FB=b.dataset.b||null; if(FB){ const d=DG.find(d=>d.b===FB); FZ=d?d.z:FZ; } }
+$('p7').addEventListener('click',e=>{ const t=e.target.closest('path[data-k]'); if(!t) return; const v=t.dataset.v;
+  if(t.dataset.k==='z'){ if(FZ===v&&!FB) FZ=null; else { FZ=v; } FB=null; }
+  else { if(FB===v){ FB=null; FZ=null; } else { FB=v; FZ=DG.find(d=>d.b===v).z; } }
   applyFilter(); });
-renderFilterUI();
+$('mmR').onclick=()=>{ FZ=FB=null; applyFilter(); };
+drawMini();
 // zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
 const ZMIN=8, ZMAX=120, zr=$('zr'), zv=$('zv'); let zDrag=false;
 const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
