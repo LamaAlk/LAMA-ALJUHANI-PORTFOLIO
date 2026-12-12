@@ -506,6 +506,7 @@ const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
 // replay the chart animations at reveal
 setTimeout(()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5();},250);
 
+window.__dbg={THREE,cam,controls,fly,view,VIEWS,hospInfo,select,scene,BM,hlMat,logoMeshes};
 renderer.setAnimationLoop(()=>{
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
