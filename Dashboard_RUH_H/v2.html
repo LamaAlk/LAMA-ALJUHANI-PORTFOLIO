@@ -1076,10 +1076,7 @@ let lastMove=0;
 canvas.addEventListener('pointermove',e=>{const now=performance.now(); if(now-lastMove<60) return; lastMove=now;
   const c0=pick(e), c=MEMBER_OF[c0]||c0, r=mapEl.getBoundingClientRect();
   if(c&&HI[c]){tip.style.display='block';tip.textContent=arName(HI[c].name);tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';canvas.style.cursor='pointer'}
-  else{ const dh=ray.intersectObjects(DIS,false)[0];
-    if(dh){const d=dh.object.userData.d; tip.style.display='block'; tip.textContent=d.n+(d.dens?' · '+fmt(d.dens)+' نسمة/كم²':' · لا توجد بيانات سكان');
-      tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';canvas.style.cursor='grab'}
-    else{tip.style.display='none';canvas.style.cursor='grab'} }});
+  else{ tip.style.display='none'; canvas.style.cursor='grab'; } });   // no district tooltip on the map
 
 // ---------- nav
 document.body.appendChild($('hdr')); $('hdr').insertBefore($('zc'),$('usr')); $('hdr').insertBefore($('dots'),$('usr'));   // one fixed rail for all pages
