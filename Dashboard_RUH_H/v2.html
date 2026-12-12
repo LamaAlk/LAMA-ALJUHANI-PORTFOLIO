@@ -19,7 +19,10 @@
   body.pv #pD{flex:1 1 0!important} body.pv #p5{flex:1.25 1 0!important} body.pv #p7{flex:1 1 0!important}
   .col{transition:opacity .45s} body.swap .col,body.swap #vrow{opacity:0}
   /* visual page: the 3D map inside a great arc at the top, the four maps strung along its rim */
-  #map{transition:clip-path .8s cubic-bezier(.6,0,.3,1)} body.pv #win:not(.intro) #map{clip-path:ellipse(72% calc(63% + 150px) at 50% 0%)}
+  #map{transition:clip-path .8s cubic-bezier(.6,0,.3,1)} #frost{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .8s;background:transparent;
+    backdrop-filter:blur(16px) saturate(1.05);-webkit-backdrop-filter:blur(16px) saturate(1.05);
+    -webkit-mask-image:radial-gradient(ellipse 72% calc(63% + 150px) at 50% 0%,transparent 99.4%,#000 100%);mask-image:radial-gradient(ellipse 72% calc(63% + 150px) at 50% 0%,transparent 99.4%,#000 100%)}
+  body.pv #win:not(.intro) #frost{opacity:1}   /* frosted, colourless band below the arc */
   body.pv #win:not(.intro) #kpi, body.pv #win:not(.intro) #hint{opacity:0;pointer-events:none}
   #vrow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:6} body.pv #win:not(.intro) #vrow{opacity:1}
   body.pv #win:not(.intro) #vrow .vc{pointer-events:auto}
@@ -1181,7 +1184,7 @@ function introView(){   // first page: the whole region from about 300 km, held 
 let stT=[]; const later=(ms,f)=>stT.push(setTimeout(f,ms));
 const setCards=k=>{ document.body.classList.toggle('pv',k==='v'); document.body.classList.toggle('ps',k==='s'); setTimeout(()=>{ if(window.drawAll) drawAll(); },40); };
 setCards('v');
-$('win').appendChild($('vrow'));   // outside the clipped map
+{ const f=document.createElement('div'); f.id='frost'; $('win').appendChild(f); } $('win').appendChild($('vrow'));   // outside the clipped map
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); },80); }
 function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
