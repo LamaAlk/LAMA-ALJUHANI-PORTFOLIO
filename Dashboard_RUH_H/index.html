@@ -514,9 +514,20 @@ const bigList=S.htower_inst.map(x=>{const m=new THREE.Matrix4().fromArray(x.m); 
 const htMesh=instanced(G.htlo,bigList,hospGlow);
 const secCol=code=>new THREE.Color((HI[MEMBER_OF[code]||code]||{}).sector==='حكومي'?0x5fd99a:0xa08cff);
 S.htower_inst.forEach((x,i)=>htMesh.setColorAt(i,secCol(x.name.replace('T_',''))));
+// street orientation map: histogram of horizontal block-edge directions (mod 90°) per 1 km cell
+const ORI=(()=>{ const P=G.blocks.attributes.position.array, I=G.blocks.index.array, M=new Map(), NB=30;
+  const add=(a,b)=>{ const ya=P[a*3+1], yb=P[b*3+1]; if(Math.abs(ya-yb)>1e-5) return; const dx=P[b*3]-P[a*3], dz=P[b*3+2]-P[a*3+2], L=Math.hypot(dx,dz); if(L<0.004) return;
+    let t=Math.atan2(dz,dx); t=((t%(Math.PI/2))+Math.PI/2)%(Math.PI/2); const bin=Math.min(NB-1,Math.floor(t/(Math.PI/2)*NB));
+    const key=Math.floor((P[a*3]+P[b*3])/2)+','+Math.floor((P[a*3+2]+P[b*3+2])/2); let hst=M.get(key); if(!hst){hst=new Float32Array(NB); M.set(key,hst);} hst[bin]+=L; };
+  for(let i=0;i<I.length;i+=3){ add(I[i],I[i+1]); add(I[i+1],I[i+2]); add(I[i+2],I[i]); }
+  return (x,z)=>{ const acc=new Float32Array(NB), cx=Math.floor(x), cz=Math.floor(z);
+    for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){ const hst=M.get((cx+a)+','+(cz+b)); if(hst) for(let k=0;k<NB;k++) acc[k]+=hst[k]*(a||b?0.5:1); }
+    let best=0; for(let k=1;k<NB;k++) if(acc[k]+acc[(k+1)%NB]*0.5+acc[(k+NB-1)%NB]*0.5>acc[best]+acc[(best+1)%NB]*0.5+acc[(best+NB-1)%NB]*0.5) best=k;
+    return acc[best]>0?(best+0.5)/NB*Math.PI/2:0; }; })();
 const smallCodes=S.hosp_ids.map(x=>x[0]).filter(c=>!MEMBER_OF[c]);
 const smallList=smallCodes.map(code=>{const h=hospInfo[code], s=h.w*0.8/tw;
-  const m=new THREE.Matrix4().compose(h.pos,new THREE.Quaternion(),new THREE.Vector3(s,s,s)); h.bm=m; return m;});
+  const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-ORI(h.pos.x,h.pos.z));   // parallel to the local street grid
+  const m=new THREE.Matrix4().compose(h.pos,q,new THREE.Vector3(s,s,s)); h.bm=m; return m;});
 const hsMesh=instanced(G.htlo,smallList,hospGlow);
 smallCodes.forEach((c,i)=>hsMesh.setColorAt(i,secCol(c)));
 
@@ -637,11 +648,11 @@ const nice=m=>{const p=Math.pow(10,Math.floor(Math.log10(m||1))); const f=m/p; r
 function bars(el,{cats,series,avg,avgLabel}){
   const box=el.querySelector('.ch'), W=Math.max(box.clientWidth,120), H=Math.max(box.clientHeight,80), pl=34,pr=4,pt=12,pb=22, iw=W-pl-pr, ih=H-pt-pb;
   const mx=nice(Math.max(...series.flatMap(s=>s.values),avg||0)*1.05);
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr"><defs>${[...new Set(series.map(x=>x.color))].map(c=>`<linearGradient id="g${el.id}${c.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".6"/></linearGradient>`).join('')}</defs>`;
   for(let i=0;i<=5;i++){const y=pt+ih-ih*i/5; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-dasharray="${i?'2 3':''}"/><text x="${pl-5}" y="${y+3}" text-anchor="end">${fmt(mx*i/5)}</text>`;}
   const gw=iw/cats.length, bw=Math.min(11,gw*0.62/series.length);
   cats.forEach((c,ci)=>{const x0=pl+gw*ci+(gw-bw*series.length-(series.length-1)*2)/2;
-    series.forEach((se,si)=>{const v=se.values[ci], h=ih*v/mx; s+=`<rect class="bar" style="animation-delay:${(ci*series.length+si)*35}ms" x="${x0+si*(bw+2)}" y="${pt+ih-h}" width="${bw}" height="${Math.max(h,0)}" fill="${se.color}"><title>${se.name}: ${fmt(v)}</title></rect>`;});
+    series.forEach((se,si)=>{const v=se.values[ci], h=ih*v/mx; s+=`<rect class="bar" style="animation-delay:${(ci*series.length+si)*35}ms" x="${x0+si*(bw+2)}" y="${pt+ih-h}" width="${bw}" height="${Math.max(h,0)}" fill="url(#g${el.id}${se.color.slice(1)})"><title>${se.name}: ${fmt(v)}</title></rect>`;});
     const lab=typeof c==='function'?c(gw):c; s+=`<text x="${pl+gw*ci+gw/2}" y="${H-8}" text-anchor="middle" direction="rtl">${lab}</text>`;});
   if(avg){const y=pt+ih-ih*avg/mx; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${C.org}" stroke-dasharray="4 3"/><text x="${W-pr}" y="${y-4}" text-anchor="start" direction="rtl" style="fill:${C.org};stroke:#03050b;stroke-width:3;paint-order:stroke">${avgLabel}</text>`;}
   el.querySelector('.ch').innerHTML=s+'</svg>';
@@ -670,11 +681,11 @@ function drawP3(){const top=[...ALL].sort((a,b)=>b.beds-a.beds).slice(0,5);
 const CATC=n=>n.includes('مختبر')?'#e6e1ff':n.includes('عيادة')?'#dce2f0':n.includes('مستوصف')?'#dae0fa':n.includes('رعاية')?'#e2f9fe':n.includes('مستشفى')?'#cbfffa':'#ffe6ea';
 function drawP4(){ const mx=Math.max(...SV.cat.map(x=>x[1]));
   $('p4').querySelector('.cats').innerHTML=SV.cat.map(([n,t],i)=>{const g=(SV.catsec[n]||{})['حكومي']||0, p=(SV.catsec[n]||{})['خاص']||0;
-    return `<div class="cr"><span class="ctag" style="background:${CATC(n)}">${n.replace('مستوصف / مجمع طبي','مستوصف').replace('مركز رعاية صحية أولية','مركز رعاية')}</span><div class="bb" style="width:${(100*t/mx).toFixed(1)}%" title="حكومي ${g} · خاص ${p}"><u style="width:${100*g/t}%;background:${C.gov};animation-delay:${i*60}ms"></u><u style="width:${100*p/t}%;background:${C.prv};animation-delay:${i*60}ms"></u></div><b>${fmt(t)}</b></div>`;}).join('');}
+    return `<div class="cr"><span class="ctag" style="background:${CATC(n)}">${n.replace('مستوصف / مجمع طبي','مستوصف').replace('مركز رعاية صحية أولية','مركز رعاية')}</span><div class="bb" style="width:${(100*t/mx).toFixed(1)}%" title="حكومي ${g} · خاص ${p}"><u style="width:${100*g/t}%;background:linear-gradient(to left,${C.gov},${C.gov}99);animation-delay:${i*60}ms"></u><u style="width:${100*p/t}%;background:linear-gradient(to left,${C.prv},${C.prv}99);animation-delay:${i*60}ms"></u></div><b>${fmt(t)}</b></div>`;}).join('');}
 function drawP6(){ const D=(SV.dens?SV.dens.map(([n,dens])=>({n,dens})):DG.filter(d=>d.dens)).sort((a,b)=>b.dens-a.dens), mx=D[0].dens;
   $('dmin').textContent=fmt(D[D.length-1].dens); $('dmax').textContent=fmt(mx);
   const row=(d,i)=>{const c='#'+cLow.clone().lerp(cHigh,rankT(d.dens)).getHexString();
-    return `<div class="dr"><span>${d.n}<b>${fmt(d.dens)}</b></span><i><u style="width:${(100*d.dens/mx).toFixed(1)}%;background:${c};animation-delay:${i*60}ms"></u></i></div>`;};
+    return `<div class="dr"><span>${d.n}<b>${fmt(d.dens)}</b></span><i><u style="width:${(100*d.dens/mx).toFixed(1)}%;background:linear-gradient(to left,${c},${c}99);animation-delay:${i*60}ms"></u></i></div>`;};
   $('dtop').innerHTML=D.slice(0,5).map(row).join(''); $('dlow').innerHTML=D.slice(-5).reverse().map(row).join('');}
 function drawP5(){rose($('p5'),DB.map((n,j)=>({name:n,color:[C.ind,C.cyn,C.org,C.yel][j],value:withD.filter(x=>db(x.dist)===j).length})));}
 window.drawAll=()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5(); drawP6(); drawLogos();};
