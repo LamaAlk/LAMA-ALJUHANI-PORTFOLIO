@@ -21,7 +21,7 @@
   /* visual page: the 3D map inside a great arc at the top, the four maps strung along its rim */
   #map{transition:clip-path .8s cubic-bezier(.6,0,.3,1)} #frost{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .8s;background:transparent;
     backdrop-filter:blur(16px) saturate(1.05);-webkit-backdrop-filter:blur(16px) saturate(1.05);
-    -webkit-mask-image:radial-gradient(ellipse 72% calc(63% + 150px) at 50% 0%,transparent 99.4%,#000 100%);mask-image:radial-gradient(ellipse 72% calc(63% + 150px) at 50% 0%,transparent 99.4%,#000 100%)}
+}
   body.pv #win:not(.intro) #frost{opacity:1}   /* frosted, colourless band below the arc */
   body.pv #win:not(.intro) #kpi, body.pv #win:not(.intro) #hint{opacity:0;pointer-events:none}
   #vrow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;z-index:6} body.pv #win:not(.intro) #vrow{opacity:1}
@@ -1207,7 +1207,10 @@ function setSat(on){ satOn=on; if(on) ensureSat(); if(satMesh) satMesh.visible=o
     if(bld) o.visible=!on; });
   hlB.visible=!on&&!!sel; document.body.classList.toggle('sat',on); }
 setCards('v');
-{ const f=document.createElement('div'); f.id='frost'; $('win').appendChild(f); } $('win').appendChild($('vrow'));   // outside the clipped map
+{ const f=document.createElement('div'); f.id='frost'; $('win').appendChild(f);
+  const cut=()=>{ const W=f.clientWidth, H=f.clientHeight, cx=W/2, rx=0.72*W, ry=0.63*H+150;   // the frost covers everything except the arc
+    f.style.clipPath=`path(evenodd,'M0 0H${W}V${H}H0Z M${cx-rx} 0A${rx} ${ry} 0 1 0 ${cx+rx} 0A${rx} ${ry} 0 1 0 ${cx-rx} 0Z')`; };
+  new ResizeObserver(cut).observe(f); cut(); } $('win').appendChild($('vrow'));   // outside the clipped map
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); },80); }
 function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
