@@ -696,7 +696,7 @@ for(let i=0;i<3;i++){ controls.update(); composer.render(0.016); prog('warm',(i+
 function snapshot(){
   const sp=cam.position.clone(), st=controls.target.clone(), fd=scene.fog.density, vis=[spire.visible,hlB.visible];
   const bs=G.frame.boundingSphere, c0=new THREE.Vector3(bs.center.x,0,bs.center.z);
-  const v=view(c0,bs.radius*2.05,52,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); const L0=curLight; applyLight('eve'); scene.fog.density=0.0018;
+  const v=view(c0,bs.radius*2.75,55,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); const L0=curLight; applyLight('day'); scene.fog.density=0.0012;
   const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight, bg0=scene.background.clone();
   scene.background.set(0xffffff); scene.fog.color.set(0xffffff);
   renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.setViewOffset(bw,bh,bw*0.2,0,bw,bh); cam.updateProjectionMatrix();
