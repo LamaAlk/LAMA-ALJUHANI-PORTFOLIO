@@ -241,6 +241,13 @@
   #zc{padding:0!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;width:10px;gap:6px!important}
   #zc button{width:10px!important;height:12px!important;padding:0!important;background:none!important;border:0!important;font-size:13px!important;line-height:12px!important;color:#2b2f5c}
   #zc #zr{width:10px!important} #zc #zv{font-size:8px!important;writing-mode:vertical-lr;direction:ltr}
+  .win3{background:#eceef1!important}
+  .lb4{position:absolute;transform:translateY(-50%);display:flex;align-items:center;gap:7px;pointer-events:auto;direction:ltr} .lb4.r{flex-direction:row} .lb4.r .tx{text-align:left;direction:rtl;align-items:flex-start}
+  .lb4.l{flex-direction:row-reverse} .lb4.l .tx{text-align:right;direction:rtl;align-items:flex-end} .lb4 .bd{border-radius:50%;background:#fff;border:2px solid;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 12px rgba(40,50,70,.15);flex:none}
+  .lb4 .bd img{width:76%;height:76%;object-fit:contain} .lb4 .bd b{font-weight:700}
+  .lb4 .tx{display:flex;flex-direction:column;font-size:9px;color:#5c6270;line-height:1.35;white-space:nowrap} .lb4 .tx b{font-size:10.5px;color:#2b2f3c;font-weight:600} .lb4 .tx .ins{color:#9aa0ad}
+  .leg4{position:absolute;bottom:3.5vh;left:50%;transform:translateX(-50%);display:flex;gap:14px;font-size:10px;color:#2b2f3c} .leg4 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
+  .col4{position:absolute;top:13vh;font-size:12px;font-weight:700} .col4.r{right:clamp(24px,3vw,50px);color:#2f9e5a} .col4.l{left:clamp(24px,3vw,50px);color:#1f8f9a}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#7b55f0;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -858,33 +865,39 @@ const RAMP3=['#f3eeff','#d9c8ff','#b195ff','#8a5cf5','#6232d8','#3d138f'];
 const ramp3=t=>{ const f=Math.min(0.9999,Math.max(0,t))*(RAMP3.length-1), i=Math.floor(f); return '#'+new THREE.Color(RAMP3[i]).lerp(new THREE.Color(RAMP3[i+1]),f-i).getHexString(); };
 function drawLogos(){
   const box=document.querySelector('.clus'), W=box.clientWidth, H=box.clientHeight; if(W<50||H<50) return;
-  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) if(d.dens) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} }   // frame the populated city
-  const top=H*0.15, pad=26, sc=Math.min((W-2*pad)/(x1-x0),(H-top-pad)/(z1-z0)), ox=(W-(x1-x0)*sc)/2, oy=top+(H-top-pad-(z1-z0)*sc)/2;
-  const X=x=>(ox+(x-x0)*sc), Y=z=>(oy+(z-z0)*sc);
-  const pth=d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(1)+' '+Y(r[i+1]).toFixed(1); return q+'Z';}).join('')).join('');
-  const P=DG.map(d=>({d,path:pth(d)}));
-  let sv=`<svg viewBox="0 0 ${W} ${H}"><defs><filter id="sh3" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#4b25c9" flood-opacity=".28"/></filter></defs>`;
-  sv+=`<g filter="url(#sh3)"><g fill="#7b55f0" stroke="#7b55f0" stroke-width="9" stroke-linejoin="round">${P.map(o=>`<path d="${o.path}"/>`).join('')}</g></g>`;
-  sv+=`<g stroke="#ffffff" stroke-width=".7" stroke-linejoin="round">${P.map(o=>`<path d="${o.path}" fill="${o.d.dens?ramp3(rankT(o.d.dens)):'#f6f4fb'}" fill-rule="evenodd"><title>${o.d.n}${o.d.dens?' · '+fmt(o.d.dens)+' نسمة/كم²':''}</title></path>`).join('')}</g></svg>`;
-  // badges: top 10 government + top 10 private, size by beds, pushed apart so none overlap
-  const L=['حكومي','خاص'].flatMap(sec=>ALL.filter(x=>x.sector===sec&&hospInfo[x.code]).sort((a,b)=>b.beds-a.beds).slice(0,10)), mx=Math.max(...L.map(x=>x.beds));
-  const B=L.map(x=>{const h=hospInfo[x.code], px=X(h.pos.x), py=Y(h.pos.z); return {x,px,py,bx:px,by:py,r:11+12*Math.sqrt(x.beds/mx)};});
-  for(const o of B){ o.w=Math.max(2*o.r,96); o.h=2*o.r+28; }   // badge + its two-line label as one box
-  for(let it=0;it<420;it++){ for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i], b=B[j]; let dx=b.bx-a.bx, dy=(b.by+b.h/2-b.r)-(a.by+a.h/2-a.r);
-      const ox=(a.w+b.w)/2+6-Math.abs(dx), oy=(a.h+b.h)/2+4-Math.abs(dy); if(ox<=0||oy<=0) continue;
-      if(ox<oy){ const k=(dx>=0?1:-1)*ox/2; a.bx-=k; b.bx+=k; } else { const k=(dy>=0?1:-1)*oy/2; a.by-=k; b.by+=k; } }
-    for(const a of B){ a.bx+=(a.px-a.bx)*0.004; a.by+=(a.py-a.by)*0.004; a.bx=Math.min(W-40,Math.max(40,a.bx)); a.by=Math.min(H-30,Math.max(top+20,a.by)); } }
-  let lines=`<svg viewBox="0 0 ${W} ${H}" style="pointer-events:none">`;
-  let html='';
-  for(const o of B){ const x=o.x, col=x.sector==='حكومي'?'#2fae6e':'#7b55f0';
-    lines+=`<line x1="${o.px}" y1="${o.py}" x2="${o.bx}" y2="${o.by}" stroke="#2b2f5c" stroke-opacity=".45" stroke-width=".8"/><circle cx="${o.px}" cy="${o.py}" r="2.4" fill="${col}" stroke="#fff" stroke-width="1"/>`;
-    const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), nm=hospLabel(x,brand,dist), d=o.r*2;
-    const ch=(nm.full.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,'')[0])||'م';
-    const inner=brand&&logoURL[brand]?`<img src="${logoURL[brand]}" alt="">`:`<b style="color:${col};font-size:${(o.r*0.95).toFixed(0)}px">${ch}</b>`;
-    html+=`<div class="lb3" style="left:${o.bx}px;top:${o.by}px" title="${nm.full} — ${fmt(x.beds)} سرير · ${dist}${x.depts?' — الأقسام: '+x.depts.join(' · '):''}"><div class="bd" style="width:${d}px;height:${d}px;border-color:${col}">${inner}</div><div class="nm">${nm.short}<span>${fmt(x.beds)} سرير</span></div></div>`; }
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) if(d.dens) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} }
+  // map: 20 % smaller than before, in the middle band between the two badge columns, tilted back a little (perspective)
+  const top=H*0.15, side=Math.min(330,W*0.24), aw=W-2*side, ah=H-top-H*0.06, sc=0.8*Math.min(aw/(x1-x0),ah/(z1-z0)), mw=(x1-x0)*sc, mh=(z1-z0)*sc;
+  const cx=W/2, cy=top+ah/2+4, T=THREE.MathUtils.degToRad(32), Fp=1500;
+  const P=(x,z)=>{ const u=(x-x0)*sc-mw/2, v=(z-z0)*sc-mh/2, k=Fp/(Fp-v*Math.sin(T)); return [cx+u*k, cy+v*Math.cos(T)*k]; };
+  const pth=d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2){const [a,b]=P(r[i],r[i+1]); q+=(i?'L':'M')+a.toFixed(1)+' '+b.toFixed(1);} return q+'Z';}).join('')).join('');
+  const PS=DG.map(d=>({d,path:pth(d)}));
+  // district colour: which sector dominates its health facilities — green = government, blue-green = private
+  const cnt=new Map(); for(const f of FAC){ if(!f.d) continue; const o=cnt.get(f.d)||{g:0,p:0}; f.s?o.p++:o.g++; cnt.set(f.d,o); }
+  const mxN=Math.max(...[...cnt.values()].map(o=>o.g+o.p)), CG=new THREE.Color(0x3fae5f), CP=new THREE.Color(0x1f9aa6), C0=new THREE.Color(0xf3f4f5);
+  const dcol=d=>{ const o=cnt.get(d); if(!o) return '#f3f4f5'; const sh=o.p/(o.g+o.p), base=CG.clone().lerp(CP,sh), k=0.3+0.7*Math.sqrt((o.g+o.p)/mxN); return '#'+C0.clone().lerp(base,k).getHexString(); };
+  let sv=`<svg viewBox="0 0 ${W} ${H}"><defs><filter id="sh3" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#5a6070" flood-opacity=".22"/></filter></defs>`;
+  // white thickness fading downwards (stacked silhouettes)
+  const all=PS.map(o=>o.path).join(''), N=14;
+  sv+=`<g filter="url(#sh3)">`; for(let i=N;i>=1;i--) sv+=`<path d="${all}" transform="translate(0 ${(i*1.3).toFixed(1)})" fill="#ffffff" stroke="#ffffff" stroke-width="1.2" opacity="${(0.15+0.85*(1-i/N)).toFixed(2)}"/>`; sv+=`</g>`;
+  sv+=`<path d="${all}" fill="none" stroke="#8d92a0" stroke-width="1.6" stroke-linejoin="round"/>`;   // thin outer edge
+  sv+=`<g stroke="#ffffff" stroke-width=".45" stroke-linejoin="round">${PS.map(o=>{const c=cnt.get(o.d); return `<path d="${o.path}" fill="${dcol(o.d)}" fill-rule="evenodd"><title>${o.d.n}${c?` · حكومي ${c.g} · خاص ${c.p}`:' · لا توجد منشآت'}</title></path>`;}).join('')}</g></svg>`;
+  // badges: government on the right, private on the left, each tied to its location by a line
+  const items=sec=>ALL.filter(x=>x.sector===sec&&hospInfo[x.code]).sort((a,b)=>b.beds-a.beds).slice(0,10).map(x=>{const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z); return {x,px,py};}).sort((a,b)=>a.py-b.py);
+  const mx=Math.max(...ALL.map(x=>x.beds)); let lines=`<svg viewBox="0 0 ${W} ${H}" style="pointer-events:none">`, html='';
+  for(const [sec,right,col] of [['حكومي',true,'#2f9e5a'],['خاص',false,'#1f8f9a']]){ const L=items(sec), y0=top+8, step=(H-top-36)/L.length;
+    L.forEach((o,i)=>{ const x=o.x, r=12+8*Math.sqrt(x.beds/mx), by=y0+step*(i+0.5), edge=right?W-side+18:side-18;   // badge sits on the inner edge of its column, text runs outwards
+      const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), nm=hospLabel(x,brand,dist);
+      const ch=(nm.full.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,'')[0])||'م';
+      const inner=brand&&logoURL[brand]?`<img src="${logoURL[brand]}" alt="">`:`<b style="color:${col};font-size:${(r*0.9).toFixed(0)}px">${ch}</b>`;
+      const ex=edge;
+      lines+=`<path d="M${ex} ${by} C ${(ex+o.px)/2} ${by}, ${(ex+o.px)/2} ${o.py}, ${o.px} ${o.py}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width=".9"/><circle cx="${o.px}" cy="${o.py}" r="2.6" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
+      html+=`<div class="lb4 ${right?'r':'l'}" style="${right?'left':'right'}:${(right?edge:W-edge).toFixed(0)}px;top:${by.toFixed(0)}px" title="${nm.full}${x.depts?' — الأقسام: '+x.depts.join(' · '):''}">
+        <div class="bd" style="width:${2*r}px;height:${2*r}px;border-color:${col}">${inner}</div>
+        <div class="tx"><b>${nm.short}</b><span>${fmt(x.beds)} سرير · حي ${dist}</span><span class="ins">فئة التأمين: —</span></div></div>`; }); }
   lines+='</svg>';
-  const leg=`<div class="leg3"><div>الكثافة السكانية (نسمة / كم²)</div><div class="gb" style="background:linear-gradient(to left,${RAMP3.join(',')})"></div><div class="gl"><span>${fmt(dens[0])}</span><span>${fmt(dens[dens.length-1])}</span></div>
-    <div class="sx"><span><i style="border-color:#2fae6e"></i>حكومي</span><span><i style="border-color:#7b55f0"></i>خاص</span><span style="color:#6b6f92">حجم الشعار = عدد الأسرّة</span></div></div>`;
+  const leg=`<div class="leg4"><span><i style="background:#3fae5f"></i>الغالب حكومي</span><span><i style="background:#1f9aa6"></i>الغالب خاص</span><span><i style="background:#f3f4f5;border:1px solid #d6d8dd"></i>لا منشآت</span><span style="color:#7a7f8c">قوة اللون = عدد المنشآت في الحي</span></div>
+    <div class="col4 r">حكومي</div><div class="col4 l">خاص</div>`;
   box.innerHTML=sv+lines+html+leg;
 }
 document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',e=>{const v=e.target.dataset.v; if(!v) return;
