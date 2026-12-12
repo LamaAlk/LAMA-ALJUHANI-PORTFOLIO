@@ -519,7 +519,19 @@ const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
 // replay the chart animations at reveal
 setTimeout(()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5();},250);
 
+// idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
+let lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
+for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
+const NEAR=7, FAR=24, PERIOD=26;   // km, km, seconds per in-and-out cycle
+function idleCam(now,dt){
+  const on=!anim&&tourId<=0&&now-lastUser>5000; idleK+=((on?1:0)-idleK)*Math.min(1,dt*0.8); if(idleK<0.002) return;
+  off.copy(cam.position).sub(controls.target); sph.setFromVector3(off);
+  const w=0.5-0.5*Math.cos(now/1000*2*Math.PI/PERIOD), R=NEAR+(FAR-NEAR)*w;
+  sph.theta+=dt*0.035*idleK; sph.radius+=(R-sph.radius)*Math.min(1,dt*0.6)*idleK;
+  cam.position.copy(controls.target).add(off.setFromSpherical(sph));
+}
 renderer.setAnimationLoop(()=>{
+  const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
   controls.update(); composer.render(); updateLead();
