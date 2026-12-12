@@ -894,8 +894,11 @@ function stopTour(){ if(tourId>0){tourId=-tourId; navOn('');} }
 async function tour(){ wideLock=false;
   const id=Math.abs(tourId)+1; tourId=id; navOn('nTour');
   const stops=[...LOGOS.map(k=>LOGO_CODE[k]),...S.htower_inst.map(x=>x.name.replace('T_',''))].filter((c,i,a)=>HI[c]&&hospInfo[c]&&a.indexOf(c)===i);
-  for(let i=0;tourId===id;i++){const c=stops[i%stops.length]; select(c);
-    fly(view(hospInfo[c].pos,25,30,0.45+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
+  const st=stops.filter(c=>inFH(ALLM[c])), L=st.length?st:stops, wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let i=0;tourId===id;i++){const c=L[i%L.length], h=hospInfo[c];   // each hop: pull back to 60 km, then close in to 30 km on the next hospital
+    const mid=controls.target.clone().lerp(h.pos,0.5); mid.y=0;
+    fly(view(mid,60,40,0.45+i*0.55),false,1800); await wait(1900); if(tourId!==id) break;
+    select(c); fly(view(h.pos,30,32,0.45+i*0.55+0.25),false,2200); await wait(4600);}
 }
 $('nHome').onclick=()=>{stopTour();wideLock=false;navOn('nHome');fly(VIEWS.home);select(HOME_SEL);};
 $('nTour').onclick=()=>tourId>0?(stopTour(),navOn('nHome')):tour();
@@ -1025,7 +1028,7 @@ function updZoomUI(){ const d=cam.position.distanceTo(controls.target); if(!zDra
 // idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
 let lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
 for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
-const NEAR=25, FAR=40, PERIOD=26;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
+const NEAR=30, FAR=60, PERIOD=26;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
 function idleCam(now,dt){
   const on=!paused&&!wideLock&&!anim&&tourId<=0&&now-lastUser>5000; if(!on) lastSwap=Math.max(lastSwap,now-3500);
   if(on&&now-lastSwap>6500){ lastSwap=now; autoPick(); }
