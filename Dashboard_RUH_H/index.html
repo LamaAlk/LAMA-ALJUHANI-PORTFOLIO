@@ -249,9 +249,9 @@
   .leg4{position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:min(54%,760px);row-gap:4px;gap:4px 14px;white-space:nowrap;font-size:10px;color:#2b2f3c} .leg4 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
   .col4{position:absolute;top:13vh;font-size:12px;font-weight:700} .col4.r{right:clamp(24px,3vw,50px);color:#2f9e5a} .col4.l{left:clamp(24px,3vw,50px);color:#1f8f9a}
   #pD{flex:none} #pD .blk{display:flex;flex-direction:column;align-items:center} #pD svg{width:150px;height:auto} #pD .lgd{width:100%;font-size:9px;margin-top:2px} #pD .dleg{margin-top:0}
-  #p5{flex:none} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:none!important;width:150px;height:150px!important} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
+  #p5{flex:1!important;min-height:0} #p5 .dn{flex:1;min-height:0} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:1!important;width:100%!important;height:auto!important;min-height:0} #p5 .dn .ch svg{width:100%;height:100%} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
   #p5 .dl .big{width:100%;text-align:center} #p5 .dl .big b{display:inline!important;margin:0 4px} #p5 .dl .r{border:0!important;gap:4px!important}
-  #p3{flex:1!important;min-height:0} #p4{flex:none}
+  #p3{flex:0 0 150px!important;min-height:0} #p4{flex:none}
   #p7{flex:none!important} #pW{flex:none;overflow:hidden} #p1{flex:1!important;min-height:90px} #pW .wl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
   #pW .ws h6{margin:0 0 2px;font-size:9.5px;font-weight:600;color:#2b2f5c} #pW .ws h6 small{font-weight:400;color:#8a8fae;margin-inline-start:4px}
   #pW .wr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;font-size:9px;cursor:pointer;padding:1px 0} #pW .wr:hover span{color:#7b55f0}
@@ -835,13 +835,13 @@ const dirOf=(x,z)=>{const a=Math.atan2(x-CTR.x,-(z-CTR.z)); return ((Math.round(
 // directional density on graph paper: origin = Kingdom Tower, the four quadrants compared (facilities as dots, the whole Riyadh outline underneath)
 const KT={x:-15.31,z:4.37};
 const QN=['الشمال الشرقي','الشمال الغربي','الجنوب الغربي','الجنوب الشرقي'], qOf=(x,z)=>x>=KT.x?(z<=KT.z?0:3):(z<=KT.z?1:2);
-function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0}));
+function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx=el.querySelector('.ch'), px=Math.max(60,Math.min(bx.clientWidth,bx.clientHeight)||150), F=(9*108/px).toFixed(2);   // 9 px type at any size
   for(const f of FACF){ const q=Q[qOf(f.x,f.z)]; q.n++; f.s?q.p++:q.g++; }
   for(const d of DG){ if(!inF(d)||!d.pop||!d.a) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a; }
   Q.forEach(q=>q.d=q.a?q.pop/q.a:0);
   const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=100/(2*R);   // square window centred on the tower, 5 km grid
   const X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;
-  let g=`<svg viewBox="-54 -54 108 108"><rect x="-50" y="-50" width="100" height="100" fill="#fff"/>`;
+  let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet">`;
   for(let k=-R;k<=R;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#c9ccd4" stroke-width=".25"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#c9ccd4" stroke-width=".25"/>`; }
   // quadrant tint by population density
   const mxd=Math.max(...Q.map(q=>q.d))||1, qr=[[0,-50],[-50,-50],[-50,0],[0,0]];
@@ -851,13 +851,12 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0}));
   // axes through the tower
   g+=`<line x1="-52" y1="0" x2="52" y2="0" stroke="#1d2130" stroke-width=".7"/><line x1="0" y1="-52" x2="0" y2="52" stroke="#1d2130" stroke-width=".7"/>`;
   g+=`<path d="M52 0l-2.5-1.5v3zM-52 0l2.5-1.5v3zM0 -52l-1.5 2.5h3zM0 52l-1.5-2.5h3z" fill="#1d2130"/>`;
-  g+=`<g style="font:600 4.6px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-48" dx="4">ش</text><text x="0" y="51" dx="4">ج</text><text x="48" y="-1.6">ق</text><text x="-48" y="-1.6">غ</text></g>`;
-  g+=`<g style="font:600 4px Alexandria,sans-serif;fill:#3b4050" text-anchor="middle">${Q.map((q,k)=>`<text x="${qr[k][0]+25}" y="${qr[k][1]+(k<2?7:47)}">${fmt(q.n)}</text>`).join('')}</g>`;
-  g+=`<circle r="2.2" fill="#7b55f0" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 3.6px Alexandria,sans-serif;fill:#7b55f0">برج المملكة</text></svg>`;
+  g+=`<g style="font:600 ${F}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-48" dx="4">ش</text><text x="0" y="51" dx="4">ج</text><text x="48" y="-1.6">ق</text><text x="-48" y="-1.6">غ</text></g>`;
+  g+=`<g style="font:500 ${F}px Alexandria,sans-serif;fill:#3b4050" text-anchor="middle">${Q.map((q,k)=>`<text x="${qr[k][0]+25}" y="${qr[k][1]+(k<2?(+F+2):48)}">${fmt(q.n)} · ${(100*q.n/(FACF.length||1)).toFixed(0)}%</text>`).join('')}</g>`;
+  g+=`<circle r="2.2" fill="#7b55f0" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 ${F}px Alexandria,sans-serif;fill:#7b55f0">برج المملكة</text></svg>`;
   el.querySelector('.ch').innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.d-a.d), top=ord[0], tot=FACF.length||1;
   el.querySelector('.dl').innerHTML=`<div class="big"><span>الكثافة تتجه نحو</span><b>${QN[top.k]}</b><span>${fmt(top.d)} نسمة/كم²</span></div>`+
-    Q.map((q,k)=>`<div class="r"><span>${QN[k]}</span><b>${fmt(q.n)} منشأة · ${(100*q.n/tot).toFixed(0)}%</b></div>`).join('')+
     `<div style="color:#8a8fae;font-size:8.5px;width:100%;text-align:center"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.gov}"></i> حكومي <i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${C.prv}"></i> خاص · شبكة 5 كم · لون الربع = الكثافة السكانية</div>`;
 }
 // welfare: which districts offer the most (1) access — facilities inside 10-minute-walk clusters, (2) integration — many AND varied services, (3) capacity — beds per 1,000 residents
