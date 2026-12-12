@@ -304,7 +304,7 @@
   /* page dots: vertical, on the side rail */
   #dots{left:auto!important;right:7px!important;bottom:auto!important;top:50%!important;transform:translateY(-50%)!important;flex-direction:column!important;padding:8px 4px!important;gap:9px!important;z-index:21!important}
   #dots i.on{width:7px!important;height:20px!important} #dots button{transform:rotate(90deg)}
-  #vc1,#vc2,#vc3,#vc4{top:calc(54vh + 10px)!important}   /* one level: maps, titles and legends line up */
+  #vc1,#vc2,#vc3,#vc4{top:calc(54vh + 10px + var(--vdy,0px))!important}   /* --vdy: set in JS so the shapes end 20 px above the bottom edge */   /* one level: maps, titles and legends line up */
   #vc1,#vc2,#vc3,#vc4{height:calc(46vh - 14px)!important;justify-content:flex-start}   /* maps lowered into the freed space */
   #hdr{position:fixed!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
   #hdr #zc{position:static!important;transform:none!important;opacity:1!important;pointer-events:auto!important;left:auto!important;top:auto!important;margin:14px 0 4px;align-items:center}
@@ -1303,7 +1303,11 @@ function buildFrost(){ let html='';
     const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, tall=true, sc=tall?mw*0.000778:mw*0.000748, sx=tall?x0+mw*0.0100:x0+mw*(0.0010), sy=tall?y0+mw*(-0.0010):y0+mw*(0.0000), wid=Math.max(w,sx+(tall?1273:1869)*sc), hgt=Math.max(h,sy+(tall?1736:1275)*sc);
     for(const g of [f,v.querySelector('.bk .frb')]) if(g){ g.style.left=left+'px'; g.style.top=top+'px'; g.style.width=wid+'px'; g.style.height=hgt+'px'; g.style.clipPath=`url(#fc${i})`; }
     html+=`<clipPath id="fc${i}"><path transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${sc.toFixed(5)}) ${tall?'translate(-243.5 112.5)':'translate(983 -3898)'}" d="${tall?CARD7_D:CARD_D}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>`; });
-  FDEF.innerHTML=`<defs>${html}</defs>`; }
+  FDEF.innerHTML=`<defs>${html}</defs>`;
+  /* cards sit at the very bottom: 20 px between the lowest shape and the screen edge */
+  const R=document.documentElement, cur=parseFloat(getComputedStyle(R).getPropertyValue('--vdy'))||0;
+  let lo=-1e9; document.querySelectorAll('#vrow .vc .ff .fr').forEach(f=>{ const r=f.getBoundingClientRect(); if(r.height) lo=Math.max(lo,r.bottom); });
+  if(lo>-1e9){ const want=cur+(innerHeight-20-lo); if(Math.abs(want-cur)>0.5) R.style.setProperty('--vdy',want.toFixed(1)+'px'); } }
 new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
 { const K='ruhLayers', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
   const DEF={m:{op:60,mb:'normal',on:1},s:{op:32,mb:'normal',fb:20,on:1}};
