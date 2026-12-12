@@ -25,7 +25,7 @@
   .win2 .kk{display:flex;gap:40px;margin-top:6px}
   .win2 .kk b{display:block;font-size:clamp(20px,1.9vw,30px);color:var(--navy)}
   .win2 .kk small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
-  .win3{position:absolute;inset:0;background:#03050b;overflow:hidden;display:flex;flex-direction:column;color:#e8ecff}
+  .win3{position:absolute;inset:0;background:#f3f2f6;overflow:hidden;display:flex;flex-direction:column;color:#2b2f5c}
   .win3 .h3t{position:absolute;top:0;right:0;left:0;z-index:2;pointer-events:none}
   .win3 .h3t h2{color:#eef1ff} .win3 .h3t h2 b{color:#5fe3a0;text-shadow:0 0 18px rgba(95,227,160,.6)} .win3 .h3t h2 b.p{color:#a48bff;text-shadow:0 0 18px rgba(164,139,255,.6)}
   .win3 .h3t .tg{color:#8fa6ff}
@@ -156,35 +156,12 @@
   #load .r{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:9px;font-variant-numeric:tabular-nums}
   #load .err{display:none;max-width:60vw;margin-top:16px;font-size:12px;color:#c0262d;direction:ltr}
 
-  /* ===== night mode (whole page) ===== */
-  :root{--navy:#e8ecff;--mut:#8d9bc7;--line:#1b2442;--map:#03050b}
-  html,body{background:#03050b}
-  .win2,.win2 .shot{background:#03050b}
-  .win2 .sfade{background:radial-gradient(ellipse 78% 125% at 108% 50%,#03050b 0%,#03050b 52%,rgba(3,5,11,.85) 60%,rgba(3,5,11,0) 76%)}
-  .win2 .tg,.h3t .tg{color:#8fa6ff} .win2 h2 b{color:#8f86ff;text-shadow:0 0 22px rgba(120,110,255,.55)}
-  #hdr{background:rgba(5,8,18,.92);box-shadow:0 1px 0 #141c36}
-  #hdr h1 b{color:#8f86ff} #nav a.on{color:#a59dff;border-bottom-color:#a59dff} #nav a:hover{color:#a59dff}
-  #usr svg path,#usr svg circle{stroke:#e8ecff}
-  .fade.r{background:linear-gradient(to left,rgba(3,5,11,.95) 0%,rgba(3,5,11,.82) 45%,rgba(3,5,11,0) 100%)}
-  .fade.l{background:linear-gradient(to right,rgba(3,5,11,.95) 0%,rgba(3,5,11,.82) 45%,rgba(3,5,11,0) 100%)}
-  .fade.b{background:linear-gradient(to top,rgba(3,5,11,.85),rgba(3,5,11,0))}
-  .tabs span.on{color:#a59dff;border-bottom-color:#a59dff}
-  .dr i,.cr .bb{background:#141c36}
-  .dleg i{background:linear-gradient(to left,#1a2240,#c2415e)}
-  .k .ic{background:#0b1124;box-shadow:0 0 0 1px #1b2547,0 6px 16px rgba(0,0,0,.4)}
-  #card{background:rgba(8,12,28,.78);box-shadow:0 0 0 1px #1d2750,0 10px 30px rgba(0,0,0,.45)}
-  #card h4 svg path{fill:#e8ecff}
-  #card tr.a td:first-child{color:#a59dff}
-  #node::after{box-shadow:0 0 0 2px #03050b,0 0 14px #8f86ff}
-  #load{background:#03050b} #load .bx{background:rgba(10,14,30,.92);box-shadow:0 0 0 1px #1b2547,0 30px 80px rgba(0,0,0,.5)}
-  #load .b{background:#141c36}
-  #hint{color:#6f7ca8}
   /* frosted cards with softly rounded corners */
-  .pn{background:rgba(12,17,36,.42);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
-      border:1px solid rgba(150,170,255,.10);border-radius:10px;padding:12px 14px 10px}
+  .pn{background:rgba(255,255,255,.58);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+      border:1px solid rgba(120,115,170,.14);border-radius:10px;padding:12px 14px 10px;box-shadow:0 8px 24px rgba(70,60,120,.08)}
   .col{gap:12px}
-  #card{border-radius:10px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(150,170,255,.12)}
-  #kpi .k{background:rgba(12,17,36,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(150,170,255,.10);border-radius:10px;padding:8px 14px}
+  #card{border-radius:10px;background:rgba(255,255,255,.72)!important;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(120,115,170,.16)}
+  #kpi .k{background:rgba(255,255,255,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(120,115,170,.14);border-radius:10px;padding:8px 14px}
   .fade.r,.fade.l{width:26%;opacity:.7}
   /* compact data popup: 250 x ~100 px, half-size regular type */
   #card{width:250px!important;padding:8px 10px 6px!important}
@@ -294,7 +271,7 @@ import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEf
 import {N8AOPostPass} from 'n8ao';
 
 const D='data/', $=id=>document.getElementById(id); let paused=false;
-const C={gov:'#5fe3a0',prv:'#a48bff',ind:'#7b70ff',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#e8ecff',mut:'#8d9bc7',line:'#1b2442'};
+const C={gov:'#7fd3a8',prv:'#b3a6f7',ind:'#5145e5',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#2b2f5c',mut:'#8a8fae',line:'#e4e6f1'};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 // ---------- loader (byte-accurate)
@@ -344,7 +321,7 @@ const scene=new THREE.Scene();
 const MAPC=new THREE.Color(0xeef0f7); scene.background=MAPC.clone();
 scene.fog=new THREE.FogExp2(0xeef0f7,0.0085);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(1500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:new THREE.Color(0x010207)},hor:{value:new THREE.Color(0x0d1f4a)}},
+  uniforms:{top:{value:new THREE.Color(0xd9dbea)},hor:{value:new THREE.Color(0xf5f2ee)}},
   vertexShader:'varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader:'uniform vec3 top; uniform vec3 hor; varying vec3 vD; void main(){ float t=pow(clamp(vD.y,0.0,1.0),0.45); gl_FragColor=vec4(mix(hor,top,t),1.0); }'}));
 sky.renderOrder=-10; scene.add(sky);
@@ -385,47 +362,26 @@ function glassPatch(mat){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float glassf; varying float vGlass;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvGlass=glassf;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlass;')
-      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.08,0.14,0.32),vGlass);')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.74,0.74,0.84),vGlass);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.15,vGlass);');
   };
 }
 // wax / frosted-acrylic look: warm cream base + soft light bleeding at grazing angles (cheap subsurface)
-const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines, lit windows, light rising with height, cyan rim
-  const G8=o.lines!==false;
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;'+(G8?'\nattribute float hrelB; varying float vRel;':''))
-    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWP=worldPosition.xyz; vNWN=normalize(mat3(modelMatrix)*objectNormal);'+(G8?' vRel=hrelB;':''));
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;'+(G8?'\nvarying float vRel;':''))
+const WAX=(sh,o={})=>{   // milky wax / frosted model card: light scatters inside, shaded faces stay soft and luminous, edges glow faintly
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN;')
+    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; uniform float waxK;')
    .replace('#include <opaque_fragment>',
-  `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.2);
-   float wSide=smoothstep(0.55,0.25,abs(normalize(vNWN).y));
-   float fq=vNWP.y/0.0045; float fy=abs(fract(fq)-0.5); float aa=clamp(1.0-fwidth(fq)*1.6,0.0,1.0);
-   float fl=smoothstep(0.42,0.5,fy)*wSide*aa*${o.lines===false?'0.0':'1.0'};
-   // lit windows: a random share of facade cells, warm and cool, faded with distance
-   vec3 wn=abs(normalize(vNWN)); float al=(wn.x>wn.z?vNWP.z:vNWP.x)/0.006; vec2 cell=floor(vec2(al,fq));
-   float rnd=fract(sin(dot(cell+floor(vNWP.xz*7.0),vec2(12.9898,78.233)))*43758.5453);
-   vec2 fc=abs(fract(vec2(al,fq))-0.5); float win=step(fc.x,0.30)*step(fc.y,0.26)*wSide*aa*${o.lines===false?'0.0':'1.0'};
-   vec3 wcol=mix(vec3(1.0,0.72,0.42),vec3(0.55,0.78,1.0),step(0.5,fract(rnd*7.31)));
-   float lit=step(0.88,rnd)*win;
-   float hh=clamp(vNWP.y/0.6,0.0,1.0);
-   vec3 glow=vec3(0.60,0.46,1.0);
-   outgoingLight=outgoingLight*0.75
-     +glow*(0.03+0.6*wR)*0.42          // cyan rim
-     +glow*fl*0.45                       // floor lines
-     +glow*pow(hh,1.6)*0.16*wSide         // light rising towards the top
-     +glow*(1.0-wSide)*(0.04+0.12*hh)     // roofs catch the glow
-     +wcol*lit*0.9;                      // lit windows
-   ${G8?`float gA=${o.solid?'1.0':'pow(clamp(vRel,0.0,1.0),1.25)'};
-   vec3 crown=vec3(0.70,0.54,1.0);   // lilac
-   #ifdef USE_INSTANCING_COLOR
-   crown=vColor*1.35;
-   #endif
-   outgoingLight=mix(outgoingLight*0.35,crown,gA*0.88)+glow*wR*0.18;
-   diffuseColor.a*=${o.solid?o.solid.toFixed(2):'gA'};`:''}
+  `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.0);
+   float wUp=clamp(normalize(vNWN).y,0.0,1.0);
+   vec3 milk=vec3(1.0,0.972,0.945)*diffuseColor.rgb;
+   // subsurface bleed: a warm milky fill lifts the shadowed sides, a soft halo on the silhouettes
+   outgoingLight=outgoingLight*0.9+milk*(0.07+0.10*(1.0-wUp)+0.22*wR);
    #include <opaque_fragment>`); };
-const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x0d1428,roughness:0.3,metalness:0.5,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
+const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf7f5f1,roughness:0.62,metalness:0,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
 const blockMat=white();
-blockMat.onBeforeCompile=sh=>{ WAX(sh,{solid:0.5});   // residential blocks: solid boxes at 50 % opacity  // faint window rhythm on the block facades (triplanar, 170 m tile)
+blockMat.onBeforeCompile=sh=>{ WAX(sh);   // residential blocks: solid boxes at 50 % opacity  // faint window rhythm on the block facades (triplanar, 170 m tile)
   sh.uniforms.tWin={value:tW}; sh.uniforms.tile={value:0.17};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal);');
@@ -434,17 +390,17 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh,{solid:0.5});   // residential blocks: sol
      vec3 n=abs(normalize(vWN)); float side=smoothstep(0.45,0.25,n.y);
      vec2 uv = n.x>n.z ? vWP.zy/tile : vWP.xy/tile;
      float w=smoothstep(0.35,0.65,texture2D(tWin,uv).r)*side;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.25,0.38,0.75),w*0.35);`);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.79,0.86),w*0.18);`);
 };
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
-blockMat.transparent=true; add(G.blocks,blockMat);
-{ const fm=white({color:0x0a1020,roughness:0.6,transparent:true,depthWrite:false});
-  fm.onBeforeCompile=sh=>{ WAX(sh,{lines:false});
+add(G.blocks,blockMat);
+{ const fm=white({color:0xf3f1ed,roughness:0.8,transparent:true,depthWrite:false});
+  fm.onBeforeCompile=sh=>{ WAX(sh);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
   fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; }
-add(G.ground,new THREE.MeshStandardMaterial({color:0x03050b,roughness:1}),{cast:false});
+add(G.ground,new THREE.MeshStandardMaterial({color:0xf1efeb,roughness:1}),{cast:false});
 const lmMat=white({transparent:true}); glassPatch(lmMat); add(G.landmarks,lmMat);
 add(G.stems,white({transparent:true}));
 
@@ -492,15 +448,15 @@ function instanced(g,mats,mat){
 // towers + hospital buildings: low-poly shells baked in Blender; white model look, baked window relief, lavender glass from the mask
 async function bakedWhite(k,glow){
   const [n,o]=await Promise.all([tex(k+'_nrm.jpg'),tex(k+'_orm.jpg')]); for(const t of [n,o]) t.anisotropy=8;
-  const m=white({normalMap:n,roughnessMap:o,metalnessMap:o,roughness:1,metalness:0.6,transparent:true});
+  const m=white({normalMap:n,roughnessMap:o,metalnessMap:o,roughness:1,metalness:0});
   m.onBeforeCompile=sh=>{ WAX(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
     `#include <metalnessmap_fragment>
      float gm=clamp(texture2D(metalnessMap,vMetalnessMapUv).b/0.55,0.0,1.0);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.08,0.14,0.32),gm);`);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.76,0.76,0.86),gm*0.8);`);
     if(glow) sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
      `#include <emissivemap_fragment>
       #ifdef USE_INSTANCING_COLOR
-      totalEmissiveRadiance+=vColor*2.4;
+      totalEmissiveRadiance+=vColor*0.18;
       #endif`); };
   m.customProgramCacheKey=()=>'bakedWhite'+(glow?'G':''); return m;
 }
@@ -562,7 +518,7 @@ const _sv=new THREE.Vector3(); const bTop=h=>h.bm?h.pos.y+_sv.setFromMatrixScale
 // ---------- districts: shapefile pieces coloured from grey to light red by population density
 const DIS=[]; const dens=DG.filter(d=>d.dens).map(d=>d.dens).sort((a,b)=>a-b);
 const rankT=v=>{let lo=0,hi=dens.length;while(lo<hi){const m=(lo+hi)>>1; if(dens[m]<v) lo=m+1; else hi=m;} return lo/(dens.length-1);};
-const cLow=new THREE.Color(0x0c1224), cHigh=new THREE.Color(0x5e1c36), cNo=new THREE.Color(0x070a14);
+const cLow=new THREE.Color(0xe3e2e8), cHigh=new THREE.Color(0xeaa7a1), cNo=new THREE.Color(0xeeedf0);
 {
   const lines=[];
   for(const d of DG){
@@ -570,12 +526,12 @@ const cLow=new THREE.Color(0x0c1224), cHigh=new THREE.Color(0x5e1c36), cNo=new T
       const s=new THREE.Shape(toV(poly[0])); for(const hole of poly.slice(1)) s.holes.push(new THREE.Path(toV(hole))); return s;});
     const g=new THREE.ShapeGeometry(shapes); g.rotateX(-Math.PI/2);
     const c=d.dens?cLow.clone().lerp(cHigh,rankT(d.dens)):cNo;
-    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:d.dens?0.14:0.03,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0.05,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     const me=new THREE.Mesh(g,m); me.position.y=0.004; me.receiveShadow=true; me.userData.d=d; scene.add(me); DIS.push(me);
     for(const poly of d.p) for(const r of poly) for(let i=0;i<r.length-2;i+=2) lines.push(r[i],0.006,r[i+1],r[i+2],0.006,r[i+3]);
   }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
-  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.7,depthWrite:false})));
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,depthWrite:false})));
   // thin white veil along every district border: bright at the ground, fading to nothing upwards
   const L=lg.attributes.position.array, nS=L.length/6, pos=new Float32Array(nS*12), vv=new Float32Array(nS*4), idx=new Uint32Array(nS*6), HT=0.06;
   for(let s=0;s<nS;s++){ const a=s*6, o=s*12;
@@ -595,14 +551,23 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:58,az:-140,sun:[0x9fb6ff,0.55],hemi:[0x3a4f9a,0x05070e,0.35],bg:0x03050b,fogc:0x0a1838,fog:0.0075,env:0.12},
-  eve:{el:16,az:-110,sun:[0x8fa6ff,0.9],hemi:[0x4a5ec0,0x0a0c18,0.45],bg:0x070b1a,fogc:0x14265a,fog:0.0065,env:0.18}};
+  day:{el:21,az:-140,sun:[0xfff3e6,2.7],hemi:[0xf4f3ff,0xd4d0e2,0.95],bg:0xeeedf2,fog:0.0052,env:0.38},
+  eve:{el:11,az:-118,sun:[0xffd9bd,2.5],hemi:[0xd2cde6,0xaaa5c4,0.7],bg:0xe6e1e8,fog:0.0062,env:0.26}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
-  const ctr=new THREE.Vector3(-10,0,3); sun.position.copy(ctr).addScaledVector(d,260); sun.target.position.copy(ctr); sun.target.updateMatrixWorld();
+  sunDir.copy(d); fitSun(true);
   sun.color.set(L.sun[0]); sun.intensity=L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity=L.hemi[2];
   scene.background.set(L.bg); scene.fog.color.set(L.fogc||L.bg); scene.fog.density=L.fog; scene.environmentIntensity=L.env;
-  $('nLight').textContent=n==='day'?'الساعة الزرقاء':'منتصف الليل'; }
+  $('nLight').textContent=n==='day'?'ظلال العصر':'الغروب'; }
+// shadow camera follows the view: tight frustum near the ground → crisp long shadows between the buildings
+const sunDir=new THREE.Vector3(0,1,0), sunC=new THREE.Vector3(1e9,0,0); let sunR=0;
+function fitSun(force){ const t=(typeof controls!=='undefined')?controls.target:new THREE.Vector3(-10,0,3), d=(typeof cam!=='undefined')?cam.position.distanceTo(t):60;
+  const r=Math.pow(2,Math.round(Math.log2(THREE.MathUtils.clamp(d*0.85,2.2,46))*4)/4), tx=2*r/SM*8;
+  const cx=Math.round(t.x/tx)*tx, cz=Math.round(t.z/tx)*tx;
+  if(!force&&r===sunR&&cx===sunC.x&&cz===sunC.z) return; sunR=r; sunC.set(cx,0,cz);
+  sun.position.copy(sunC).addScaledVector(sunDir,300); sun.target.position.copy(sunC); sun.target.updateMatrixWorld();
+  Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:1,far:640}); sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias=3*r/SM; sun.shadow.bias=-0.00015; }
 
 // ---------- camera
 const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
@@ -626,9 +591,9 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const composer=new EffectComposer(renderer,{frameBufferType:THREE.HalfFloatType,multisampling:0});
 composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
-Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.2,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x3d4282)});
+Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:1.8,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x6c6890)});
 composer.addPass(n8ao);
-composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.2,luminanceThreshold:0.8,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
+composer.addPass(new EffectPass(cam,new BloomEffect({intensity:0.22,luminanceThreshold:0.97,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
 function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
 new ResizeObserver(()=>{clearTimeout(window.__lt);window.__lt=setTimeout(()=>{if(window.drawAll) drawLogos();},200);}).observe(document.querySelector('.win3'));
@@ -707,19 +672,19 @@ function hospLabel(x,brand,dist){ let nm=arName(x.name).replace(/^(مستشفى|
   if(!/[؀-ۿ]/.test(nm)) nm=(BRAND_AR[brand]||nm)+(dist!=='—'?' – '+dist:'');
   let w=nm.split(' '); w=w.slice(0,nm.includes('–')?6:4); if(w.length===4&&w[3].startsWith('و')) w=w.slice(0,3); return {full:nm,short:w.join(' ')}; }
 function letterTex(ch,col){ const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
-  const gr=g.createRadialGradient(128,128,10,128,128,128); gr.addColorStop(0,'#141b38'); gr.addColorStop(0.75,'#0a0f22'); gr.addColorStop(1,col); g.fillStyle=gr; g.fillRect(0,0,256,256);
+  const gr=g.createRadialGradient(128,128,10,128,128,128); gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.75,'#f2f1f6'); gr.addColorStop(1,col); g.fillStyle=gr; g.fillRect(0,0,256,256);
   g.fillStyle=col; g.font='700 150px Alexandria, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.shadowColor=col; g.shadowBlur=30; g.fillText(ch,128,140);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function drawLogos(){
   if(N3) return; const box=document.querySelector('.clus'), c3=$('c3'); if(box.clientWidth<50) return;
   const r3=new THREE.WebGLRenderer({canvas:c3,antialias:false,powerPreference:'high-performance'}); r3.setPixelRatio(Math.min(devicePixelRatio,1.5)); r3.toneMapping=THREE.NoToneMapping;
-  const s3=new THREE.Scene(); s3.background=new THREE.Color(0x03050b); s3.fog=new THREE.Fog(0x03050b,26,60);
+  const s3=new THREE.Scene(); s3.background=new THREE.Color(0xf3f2f6); s3.fog=new THREE.Fog(0xf3f2f6,26,60);
   s3.environment=new THREE.PMREMGenerator(r3).fromScene(new RoomEnvironment(),0.04).texture; s3.environmentIntensity=0.25;
-  s3.add(new THREE.HemisphereLight(0x5f7dff,0x03040a,0.5)); const kl=new THREE.DirectionalLight(0xa8c0ff,1.1); kl.position.set(4,10,9); s3.add(kl);
-  const grid=new THREE.GridHelper(90,90,0x2a56b8,0x0f2150); grid.material.transparent=true; grid.material.opacity=0.6; s3.add(grid);
+  s3.add(new THREE.HemisphereLight(0xffffff,0xd4d0e2,1.1)); const kl=new THREE.DirectionalLight(0xfff3e6,1.8); kl.position.set(4,10,9); s3.add(kl);
+  const grid=new THREE.GridHelper(90,90,0xc9c5dc,0xe2e0ea); grid.material.transparent=true; grid.material.opacity=0.6; s3.add(grid);
   const cam3=new THREE.PerspectiveCamera(30,1,0.1,200);
   const comp3=new EffectComposer(r3,{frameBufferType:THREE.HalfFloatType}); comp3.addPass(new RenderPass(s3,cam3));
-  comp3.addPass(new EffectPass(cam3,new BloomEffect({intensity:1.8,luminanceThreshold:0.32,luminanceSmoothing:0.25,mipmapBlur:true,radius:0.8}),new ToneMappingEffect({mode:ToneMappingMode.AGX})));
+  comp3.addPass(new EffectPass(cam3,new BloomEffect({intensity:0.3,luminanceThreshold:0.92,luminanceSmoothing:0.25,mipmapBlur:true,radius:0.8}),new ToneMappingEffect({mode:ToneMappingMode.AGX})));
   comp3.addPass(new EffectPass(cam3,new SMAAEffect({preset:SMAAPreset.HIGH})));
   const items=[], spin=[], labels=$('lab3'); labels.innerHTML='';
   const groups=[['حكومي',0x5fe3a0,'#5fe3a0',1],['خاص',0xa48bff,'#a48bff',-1]]; let span=0;
@@ -738,7 +703,7 @@ function drawLogos(){
     const gl=document.createElement('div'); gl.className='glab'; gl.style.color=g.css; gl.style.borderColor=g.css; gl.textContent=g.sec; labels.appendChild(gl);
     items.push({el:gl,p:new THREE.Vector3(g.cx,0,-g.R),off:-14});
     g.L.forEach((x,i)=>{ const c=g.P[i], px=g.cx+c.x, pz=c.z, r=c.r, hgt=0.5+2.4*x.beds/g.mx;
-      const disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,0.14,72),new THREE.MeshStandardMaterial({color:0x0b1222,metalness:0.6,roughness:0.35,emissive:col,emissiveIntensity:0.12}));
+      const disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,0.14,72),new THREE.MeshStandardMaterial({color:0xf7f5f1,metalness:0,roughness:0.6,emissive:col,emissiveIntensity:0.05}));
       disc.position.set(px,0.07,pz); s3.add(disc);
       const rim=new THREE.Mesh(new THREE.TorusGeometry(r*1.02,0.022,6,96),new THREE.MeshBasicMaterial({color:hot})); rim.rotation.x=Math.PI/2; rim.position.set(px,0.15,pz); s3.add(rim);
       const beam=new THREE.Mesh(new THREE.CylinderGeometry(r*0.96,r*0.96,hgt,72,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.045,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -751,11 +716,11 @@ function drawLogos(){
       if(lg){ const geo=lg.clone(); geo.computeBoundingBox(); const b=geo.boundingBox, sz=b.getSize(new THREE.Vector3()), ct=b.getCenter(new THREE.Vector3());
         geo.translate(-ct.x,-ct.y,-ct.z); const s=(r*1.35)/Math.max(sz.x,sz.y); geo.scale(s,s,s);
         const src=logoMeshes.find(m=>m.userData.logo===brand).material;
-        const m=new THREE.MeshStandardMaterial({map:src.map||null,color:src.map?0xffffff:src.color,emissive:src.map?0xffffff:src.color,emissiveMap:src.map||null,emissiveIntensity:0.9,
+        const m=new THREE.MeshStandardMaterial({map:src.map||null,color:src.map?0xffffff:src.color,emissive:src.map?0xffffff:src.color,emissiveMap:src.map||null,emissiveIntensity:0.18,
           metalness:0.2,roughness:0.3,transparent:!!src.map,alphaTest:src.map?0.4:0,side:THREE.DoubleSide});
         logo=new THREE.Mesh(geo,m);
       } else { const ch=(nm.full.replace(/^(الملك|الأمير|د\.|الدكتور)\s+/,'').trim().split(' ')[0].replace(/^ال/,'')[0])||'م';
-        const t=letterTex(ch,g.css), side=new THREE.MeshStandardMaterial({color:0x0b1222,emissive:col,emissiveIntensity:0.9,metalness:0.5,roughness:0.3});
+        const t=letterTex(ch,g.css), side=new THREE.MeshStandardMaterial({color:0xf7f5f1,emissive:col,emissiveIntensity:0.12,metalness:0,roughness:0.55});
         const face=new THREE.MeshBasicMaterial({map:t,color:new THREE.Color(0.9,0.9,0.9)});
         logo=new THREE.Mesh(new THREE.CylinderGeometry(r*0.6,r*0.6,0.09,64),[side,face,face]); logo.geometry.rotateX(Math.PI/2); }
       logo.position.set(px,0.35+r*0.75,pz); s3.add(logo); spin.push({m:logo,ph:i*0.7});
@@ -885,7 +850,7 @@ function snapshot(){
   const bs=G.frame.boundingSphere, c0=new THREE.Vector3(bs.center.x,0,bs.center.z);
   const v=view(c0,bs.radius*2.75,55,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); const L0=curLight; applyLight('day'); scene.fog.density=0.0012;
   const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight, bg0=scene.background.clone();
-  scene.background.set(0x03050b); scene.fog.color.set(0x03050b);
+  scene.background.set(0xffffff); scene.fog.color.set(0xffffff);
   renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.setViewOffset(bw,bh,bw*0.2,0,bw,bh); cam.updateProjectionMatrix();
   composer.render(0.016); const url=renderer.domElement.toDataURL('image/jpeg',0.92);
   cam.clearViewOffset(); scene.background.copy(bg0); renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
@@ -926,7 +891,7 @@ renderer.setAnimationLoop(()=>{
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; idleCam(now,dt);
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
-  controls.update(); guardKAFD(); composer.render(); updateLead(); updatePop(now);
+  controls.update(); guardKAFD(); fitSun(); composer.render(); updateLead(); updatePop(now);
 });
 </script>
 </body>
