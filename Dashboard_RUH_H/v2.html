@@ -318,7 +318,7 @@
   .vc .blk,.vc #pD .blk{flex:none!important}
   .vc .dleg i{width:110px!important;margin:0 auto} .vc .dleg div{width:130px;margin:3px auto 0}   /* shorter colour bar */
   .vc h6,.vc .pn h3{display:block!important;margin:3px 0 2px!important;text-align:center;font-size:11px!important} .vc .blk > h6:first-child{display:none!important}
-  #mmS{display:none!important} body.pv #vrow .vc #p5 .dn{gap:0!important;transform:translateY(-6px)}
+  #mmS{display:none!important} body.pv #vrow .vc #p5 .dn{gap:0!important;position:relative;top:-6px}
   /* arc maps: frosted card behind each map, colours 40 % transparent, screen (light) blending */
   body.pv #vrow .vc{padding:8px 6px;box-sizing:border-box}
   .vc .fr{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;
@@ -345,6 +345,10 @@
   .vc .ff,.vc .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:8px 6px;box-sizing:border-box}
   .vc .bk{transform:rotateY(180deg);justify-content:flex-start;padding-top:34px!important;gap:8px}   /* the back is the same frosted shape, seen mirrored */
   .vc .bk > *:not(.fr){position:relative;z-index:1}
+  /* the frosted shape sits over the maps (the map is seen through the frost); titles stay sharp on top */
+  body.pv #vrow .vc .ff .fr{z-index:3!important}
+  body.pv #vrow .vc .ff svg{position:relative;z-index:1}
+  body.pv #vrow .vc .ff h6, body.pv #vrow .vc .ff h3, body.pv #vrow .vc .ff .tg{position:relative;z-index:4}
   .vc .bk h6{font-size:11px!important;margin:0!important} .vc .bk .lgd,.vc .bk .dl{display:flex!important;width:100%!important}
   .vc .bk #lgB{display:grid!important}
   .vc .tg{position:absolute;top:4px;left:8px;font-size:12px;color:#2b2f5c;opacity:.55;cursor:pointer}
@@ -1305,7 +1309,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
 { const K='ruhLayers', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
   const DEF={m:{op:60,mb:'normal',on:1},s:{op:32,mb:'normal',fb:20,on:1}};
   let st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
-  const L=[]; for(const [id,nm] of CARDS) L.push({id,k:'m',nm:'خريطة '+nm}); for(const [id,nm] of CARDS) L.push({id,k:'s',nm:'شكل '+nm});   /* like a layer stack: the maps on top, every shape at the back */
+  const L=[]; for(const [id,nm] of CARDS) L.push({id,k:'s',nm:'شكل '+nm}); for(const [id,nm] of CARDS) L.push({id,k:'m',nm:'خريطة '+nm});   /* layer stack: the frosted shapes on top, every map behind them */
   for(const l of L){ l.v=Object.assign({},DEF[l.k],st[l.id+l.k]||{}); }
   let sel=L[0];
   const paint=l=>{ const c=$(l.id); if(!c) return; const v=l.v;
@@ -1316,7 +1320,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   const rows=()=>{ box.innerHTML=''; for(const l of L){ const r=document.createElement('div'); r.className='lr'+(l===sel?' on':'')+(l.v.on?'':' off');
       r.innerHTML=`<i title="إظهار / إخفاء">${l.v.on?'👁':'–'}</i><span>${l.nm}</span>`;
       r.querySelector('i').onclick=e=>{ e.stopPropagation(); l.v.on=l.v.on?0:1; paint(l); save(); rows(); };
-      r.onclick=()=>{ sel=l; rows(); ctl(); }; if(l===L[4]){ const hr=document.createElement('div'); hr.className='lsep'; hr.textContent='الخلف'; box.appendChild(hr); } box.appendChild(r); } };
+      r.onclick=()=>{ sel=l; rows(); ctl(); }; if(l===L[4]){ const hr=document.createElement('div'); hr.className='lsep'; hr.textContent='خلف الضبابية'; box.appendChild(hr); } box.appendChild(r); } };
   const ctl=()=>{ const v=sel.v; $('cOp').value=v.op; $('cOpV').textContent=v.op+'%'; $('cMb').value=v.mb;
     $('cFbL').classList.toggle('dis',sel.k!=='s'); $('cFb').value=v.fb??0; $('cFbV').textContent=sel.k==='s'?v.fb:'—'; };
   $('cOp').addEventListener('input',()=>{ sel.v.op=+$('cOp').value; $('cOpV').textContent=sel.v.op+'%'; paint(sel); save(); });
