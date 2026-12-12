@@ -1354,7 +1354,13 @@ function autoPick(){
   c.sort((a,b)=>a[1]-b[1]); const pick=c[Math.floor(Math.random()*Math.min(4,c.length))][0];
   recent.push(pick); if(recent.length>8) recent.shift(); select(pick);
 }
+/* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
+let farRes=null; const NEAR_PR=Math.min(devicePixelRatio,1.5);
+function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
+  renderer.setPixelRatio(far?1500/Math.max(1,mapEl.clientWidth):NEAR_PR); resize(); }
+addEventListener('resize',()=>{ farRes=null; });
 renderer.setAnimationLoop(()=>{
+  farResolution();
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
