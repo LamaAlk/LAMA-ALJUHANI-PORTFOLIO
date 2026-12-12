@@ -688,7 +688,8 @@ function fitSun(force){ const t=(typeof controls!=='undefined')?controls.target:
 // ---------- camera
 const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=0.07;
-controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=25;   // closest zoom: 25 km controls.maxDistance=260;   // (zoom slider spans 8–120 km)
+controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=25;   // closest zoom: 25 km
+controls.maxDistance=420;
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
 function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
 // KAFD is a no-zoom zone (its towers are approximate): the camera is never allowed within NOZ km of it
@@ -1046,7 +1047,7 @@ $('mmR').onclick=()=>{ FZ=FB=null; applyFilter(); };
 drawMini();
 // ---------- horizontal deck: 0 = far fixed view + title, 1 = camera closes in and the cards arrive, 2 = white data page
 let PAGE=0, viewOff=0.17, viewOffT=0.17, introV=null, navT=0; wideLock=true;
-function introView(){ const bs=G.frame.boundingSphere, c=new THREE.Vector3(bs.center.x,0,bs.center.z), r=bs.radius*0.8;
+function introView(){ const bs=G.frame.boundingSphere, c=new THREE.Vector3(bs.center.x,0,bs.center.z), r=bs.radius*1.0; window.__bsr=bs.radius;
   const vf=THREE.MathUtils.degToRad(cam.fov), hf=2*Math.atan(Math.tan(vf/2)*cam.aspect)*0.6, f=Math.min(vf,hf);
   return view(c,r/Math.tan(f/2)*1.3,62,0.35); }
 function goPage(n){ n=Math.max(0,Math.min(2,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now();
