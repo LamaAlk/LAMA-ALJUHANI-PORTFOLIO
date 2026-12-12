@@ -1103,7 +1103,8 @@ drawMini();
 // tilt follows distance: oblique (≈30° elevation) only when close (25–30 km), turning towards a top-down view the further out the camera is
 const _ts=new THREE.Spherical(), _to=new THREE.Vector3();
 function tiltByDistance(){ _to.copy(cam.position).sub(controls.target); _ts.setFromVector3(_to);
-  const t=THREE.MathUtils.smoothstep(_ts.radius,30,170), el=THREE.MathUtils.lerp(30,82,t), phi=THREE.MathUtils.degToRad(90-el);
+  const d=_ts.radius, el=d<=35?THREE.MathUtils.lerp(30,70,THREE.MathUtils.smoothstep(d,30,35)):THREE.MathUtils.lerp(70,82,THREE.MathUtils.smoothstep(d,35,170)),   // 25–30 km: 30° · 35 km: 70° · far: 82°
+    phi=THREE.MathUtils.degToRad(90-el);
   _ts.phi+= (phi-_ts.phi)*0.08; _ts.makeSafe(); cam.position.copy(controls.target).add(_to.setFromSpherical(_ts)); cam.lookAt(controls.target); }
 // ---------- horizontal deck: 0 = far fixed view + title, 1 = camera closes in and the cards arrive, 2 = white data page
 let PAGE=0, viewOff=0.17, viewOffT=0.17, introV=null, navT=0; wideLock=true;
