@@ -894,6 +894,7 @@ function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d
     sec('رفاهية السعة','أسرّة لكل 1,000 نسمة',L.filter(o=>o.d.pop),o=>o.beds/o.d.pop*1000,o=>(o.beds/o.d.pop*1000).toFixed(1)+' سرير',C.prv); }
 $('pW').addEventListener('click',e=>{ const r=e.target.closest('.wr[data-d]'); if(!r) return; const d=DG[+r.dataset.d];
   stopTour(); wideLock=false; wideMode=false; lastUser=performance.now(); fly(view(new THREE.Vector3(d._c[0],0,d._c[1]),30,32,0.45),false,1800); });
+{ let rq=0; new ResizeObserver(()=>{ cancelAnimationFrame(rq); rq=requestAnimationFrame(()=>{ const b=$('p5').querySelector('.ch'); if(b.clientWidth>20&&b.clientHeight>20) drawP5(); }); }).observe($('p5').querySelector('.ch')); }   // keep the 9 px type true at any card size
 window.drawAll=()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5(); drawP6(); drawWelfare(); drawLogos();};
 // ---------- third screen: biggest hospitals as logo bubbles packed in a circle, government vs private
 function inRing(x,z,r){let c=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){const xi=r[i],zi=r[i+1],xj=r[j],zj=r[j+1];
