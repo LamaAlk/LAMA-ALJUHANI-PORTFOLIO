@@ -323,6 +323,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEffect,ToneMappingMode,BloomEffect} from 'postprocessing';
 import {N8AOPostPass} from 'n8ao';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const D='data/', $=id=>document.getElementById(id); let paused=false;
 const C={gov:'#7fd3a8',prv:'#b3a6f7',ind:'#5145e5',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#2b2f5c',mut:'#8a8fae',line:'#e4e6f1'};
@@ -393,7 +394,7 @@ function buildEnv(L){ envSun.material.color.set(L.sun[0]).multiplyScalar(45); en
   if(envRT) envRT.dispose(); envRT=pmrem.fromScene(envScene,0); scene.environment=envRT.texture; }
 
 // ---------- data
-const [S,HI,GP,DG,SV]=await Promise.all([fetchP('scene.json','json'),fetchP('hosp_info.json','json'),fetchP('geo.json','json'),fetchP('districts_geo.json','json'),fetchP('services.json','json')]);
+const [S,HI,GP,DG,SV,FACJ]=await Promise.all([fetchP('scene.json','json'),fetchP('hosp_info.json','json'),fetchP('geo.json','json'),fetchP('districts_geo.json','json'),fetchP('services.json','json'),fetchP('facilities.json','json')]);
 // one campus = one facility: buildings of the same operator on the same site become departments of the main hospital
 const MERGE={H089:['H073','H074','H088'],H001:['H028','H015','H029','H030'],H010:['H008','H011','H024'],H004:['H018'],H086:['H085'],H026:['H025'],H000:['H069']};
 const MEMBER_OF={}; const arName=n=>(n.includes('|')?n.split('|').pop():n).trim();
@@ -535,7 +536,9 @@ const bigList=S.htower_inst.map(x=>{const m=new THREE.Matrix4().fromArray(x.m); 
   const p=new THREE.Vector3().setFromMatrixPosition(m), s=new THREE.Vector3().setFromMatrixScale(m);
   if(!hospInfo[code]) hospInfo[code]={pos:p,top:p.y+th*s.y,prism:null}; hospInfo[code].bm=m; return m;});
 const htMesh=instanced(G.htlo,bigList,hospGlow);
-const secCol=code=>new THREE.Color((HI[MEMBER_OF[code]||code]||{}).sector==='حكومي'?0x5fd99a:0xa08cff);
+const CATP=n=>n.includes('مختبر')?'#e6e1ff':n.includes('عيادة')?'#dce2f0':n.includes('مستوصف')?'#dae0fa':n.includes('رعاية')?'#e2f9fe':n.includes('مستشفى')?'#cbfffa':'#ffe6ea';
+const catColor=n=>new THREE.Color(CATP(n)).offsetHSL(0,0.25,-0.12);   // same colour as the 3D symbol in the services card
+const secCol=()=>catColor('مستشفى');
 S.htower_inst.forEach((x,i)=>htMesh.setColorAt(i,secCol(x.name.replace('T_',''))));
 // street orientation map: histogram of horizontal block-edge directions (mod 90°) per 1 km cell
 const ORI=(()=>{ const P=G.blocks.attributes.position.array, I=G.blocks.index.array, M=new Map(), NB=30;
@@ -612,6 +615,51 @@ const cLow=new THREE.Color(0xe2e1e6), cHigh=new THREE.Color(0xeebfb9), cNo=new T
   veil.renderOrder=4; scene.add(veil);
 }
 
+// ---------- all 1,154 health facilities: a building per category, a sector buffer around each (green government · purple private)
+let FACF; const FCATS=FACJ.cats, FAC=FACJ.f.map(([c,s,x,z,b,n])=>({c,s,x,z,b,n,cat:FCATS[c]}));
+FACF=FAC;
+for(const f of FAC){ f.d=null; for(const d of DG){ for(const poly of d.p) if(inRing(f.x,f.z,poly[0])&&!poly.slice(1).some(q=>inRing(f.x,f.z,q))){ f.d=d; break; } if(f.d) break; } }
+const box=(w,h,d,y=0,x=0)=>new THREE.BoxGeometry(w,h,d).translate(x,y+h/2,0);
+const FGEO={
+  0:mergeGeometries([box(0.045,0.026,0.034,0,-0.006),box(0.03,0.016,0.03,0,0.026)]),                       // مستوصف / مجمع: two joined blocks
+  1:box(0.03,0.018,0.03),                                                                                      // عيادة: small block
+  2:mergeGeometries([box(0.042,0.014,0.042),new THREE.ConeGeometry(0.032,0.016,4,1).rotateY(Math.PI/4).translate(0,0.022,0)]),   // مركز رعاية: low block + roof
+  4:new THREE.CylinderGeometry(0.017,0.017,0.022,20).translate(0,0.011,0),                                    // مختبر: drum
+  5:mergeGeometries([box(0.056,0.012,0.03),box(0.012,0.008,0.012,0.012)])};                                   // إسعاف: wide low station + beacon
+const FW={0:0.07,1:0.03,2:0.042,4:0.034,5:0.056};   // footprint (km) → buffer radius = footprint × 10 / 2
+const facMesh={}, facMats={}, facIdx={};
+for(const c of [0,1,2,4,5]){ const L=FAC.filter(f=>f.c===c); if(!L.length) continue;
+  const mat=white(); const im=new THREE.InstancedMesh(FGEO[c],mat,L.length); const mats=[];
+  L.forEach((f,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(f.x,0,f.z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-ORI(f.x,f.z)),new THREE.Vector3(1,1,1));
+    im.setMatrixAt(i,m); mats.push(m); im.setColorAt(i,catColor(FCATS[c])); });
+  im.castShadow=true; im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im); facMesh[c]=im; facMats[c]=mats; facIdx[c]=L; }
+// buffers: flat discs, soft fill + crisp edge, coloured by sector
+const bufMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+bufMat.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
+  float bd=length(vUv-0.5)*2.0; diffuseColor.a*=0.10+0.55*smoothstep(0.86,0.97,bd)*(1.0-smoothstep(0.97,1.0,bd));`); };
+bufMat.customProgramCacheKey=()=>'buffer';
+const BUF=[]; for(const f of FAC) if(f.c!==3) BUF.push({x:f.x,z:f.z,r:FW[f.c]*10/2,s:f.s,d:f.d,code:null});
+for(const code of Object.keys(HI)){ const h=hospInfo[code]; if(!h||!h.bm) continue; const sc=new THREE.Vector3().setFromMatrixScale(h.bm).x*tw;
+  BUF.push({x:h.pos.x,z:h.pos.z,r:Math.max(sc,0.05)*10/2,s:HI[code].sector==='حكومي'?0:1,d:null,code}); }
+const bufMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI/2),bufMat,BUF.length); const bufMats=[];
+const GOVC=new THREE.Color(0x2fae6e), PRVC=new THREE.Color(0x7b55f0);
+BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,0.007,b.z),new THREE.Quaternion(),new THREE.Vector3(b.r,1,b.r)); bufMesh.setMatrixAt(i,m); bufMats.push(m); bufMesh.setColorAt(i,b.s?PRVC:GOVC); });
+bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh);
+window.__dbg={get cam(){return cam}, get controls(){return controls}};
+// health-service clusters: facilities within a 10-minute walk (≈ 0.8 km) are joined — minimum spanning tree inside each cluster, so the network reads clean
+const WALK=0.8, CL_E=(()=>{ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
+  FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/WALK),Math.floor(f.z/WALK)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
+  FAC.forEach((f,i)=>{ const cx=Math.floor(f.x/WALK), cz=Math.floor(f.z/WALK);
+    for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const j of cell.get(key(cx+a,cz+b))||[]) if(j>i){ const d=Math.hypot(FAC[j].x-f.x,FAC[j].z-f.z); if(d<=WALK&&d>0.005) E.push([d,i,j]); } });
+  E.sort((a,b)=>a[0]-b[0]); const P=FAC.map((_,i)=>i), fd=i=>{while(P[i]!==i){P[i]=P[P[i]];i=P[i];} return i;}, out=[];
+  for(const [d,i,j] of E){ const a=fd(i), b=fd(j); if(a!==b){ P[a]=b; out.push([i,j]); } }
+  const size={}; FAC.forEach((_,i)=>{const r=fd(i); size[r]=(size[r]||0)+1;}); FAC.forEach((f,i)=>f.cl=size[fd(i)]);
+  return out; })();
+const clMat=new THREE.LineBasicMaterial({color:0x4b3aa8,transparent:true,opacity:0.75,depthWrite:false});
+const clLines=new THREE.LineSegments(new THREE.BufferGeometry(),clMat); clLines.renderOrder=5; scene.add(clLines);
+function buildClusters(test){ const P=[]; for(const [i,j] of CL_E){ const a=FAC[i], b=FAC[j]; if(test&&!(test(a)&&test(b))) continue; P.push(a.x,0.03,a.z,b.x,0.03,b.z); }
+  clLines.geometry.dispose(); clLines.geometry=new THREE.BufferGeometry(); clLines.geometry.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); }
+buildClusters(null);
 // ---------- light
 const hemi=new THREE.HemisphereLight(0xf3f4ff,0xd5d8ea,1.15); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2.1); sun.castShadow=true;
@@ -734,9 +782,11 @@ function isoIcon(n){ const base=new THREE.Color(CATC(n)).offsetHSL(0,0.25,-0.12)
   else if(n.includes('مختبر')) g=`<ellipse cx="12" cy="17.5" rx="5" ry="2.4" fill="${Rr}"/><rect x="7" y="9.5" width="10" height="8" fill="${L}"/><ellipse cx="12" cy="9.5" rx="5" ry="2.4" fill="${top}"/>`;  // drum
   else g=box(12,18,7,3)+`<rect x="10.6" y="9.6" width="2.8" height="2.6" rx=".6" fill="#e0464f"/>`;                                                         // ambulance station + beacon
   return `<svg class="iso" viewBox="0 0 24 24" width="22" height="22">${g}</svg>`; }
-function drawP4(){ const mx=Math.max(...SV.cat.map(x=>x[1]));
-  $('p4').querySelector('.cats').innerHTML=SV.cat.map(([n,t],i)=>{const g=(SV.catsec[n]||{})['حكومي']||0, p=(SV.catsec[n]||{})['خاص']||0;
-    return `<div class="cr"><span class="ctag" style="background:${CATC(n)}">${isoIcon(n)}${n.replace('مستوصف / مجمع طبي','مستوصف').replace('مركز رعاية صحية أولية','مركز رعاية')}</span><div class="bb" style="width:${(100*t/mx).toFixed(1)}%" title="حكومي ${g} · خاص ${p}"><u style="width:${100*g/t}%;background:linear-gradient(to left,${C.gov},${C.gov}99);animation-delay:${i*60}ms"></u><u style="width:${100*p/t}%;background:linear-gradient(to left,${C.prv},${C.prv}99);animation-delay:${i*60}ms"></u></div><b>${fmt(t)}</b></div>`;}).join('');}
+function svf(){ const cat={}, cs={}; for(const f of FACF){ cat[f.cat]=(cat[f.cat]||0)+1; const sec=f.s?'خاص':'حكومي'; (cs[f.cat]=cs[f.cat]||{})[sec]=(cs[f.cat][sec]||0)+1; }
+  return {cat:FCATS.map(n=>[n,cat[n]||0]).sort((a,b)=>b[1]-a[1]), catsec:cs}; }
+function drawP4(){ const V=svf(), mx=Math.max(1,...V.cat.map(x=>x[1]));
+  $('p4').querySelector('.cats').innerHTML=V.cat.map(([n,t],i)=>{const g=(V.catsec[n]||{})['حكومي']||0, p=(V.catsec[n]||{})['خاص']||0;
+    return `<div class="cr"><span class="ctag" style="background:${CATC(n)}">${isoIcon(n)}${n.replace('مستوصف / مجمع طبي','مستوصف').replace('مركز رعاية صحية أولية','مركز رعاية')}</span><div class="bb" style="width:${(100*t/mx).toFixed(1)}%" title="حكومي ${g} · خاص ${p}"><u style="width:${t?100*g/t:0}%;background:linear-gradient(to left,${C.gov},${C.gov}99);animation-delay:${i*60}ms"></u><u style="width:${t?100*p/t:0}%;background:linear-gradient(to left,${C.prv},${C.prv}99);animation-delay:${i*60}ms"></u></div><b>${fmt(t)}</b></div>`;}).join('');}
 const GR=['#1a9850','#91cf60','#d9ef8b','#fee08b','#fc8d59','#d73027'];
 const densCol=t=>{ const f=Math.min(0.9999,Math.max(0,t))*(GR.length-1), i=Math.floor(f); return '#'+new THREE.Color(GR[i]).lerp(new THREE.Color(GR[i+1]),f-i).getHexString(); };
 function drawP6(){ drawDensMap(); const okN=new Set(DG.filter(inF).map(d=>d.n)); let D=(SV.dens?SV.dens.map(([n,dens])=>({n,dens})):DG.filter(d=>d.dens)).filter(d=>(!FZ&&!FB)||okN.has(d.n)).sort((a,b)=>b.dens-a.dens);
@@ -975,6 +1025,10 @@ function applyFilter(){
   for(const me of DIS){ const d=me.userData.d, on=inF(d), c=on?me.userData.c0:me.userData.c0.clone().multiplyScalar(0.86); me.material.color.copy(c); me.material.emissive.copy(c); }
   setInst(htMesh,bigCodes,bigList); setInst(hsMesh,smallCodes,smallList);
   for(const m of logoMeshes){ const x=ALLM[LOGO_CODE[m.userData.logo]]; m.visible=inFH(x); }
+  const fin=f=>(!FZ&&!FB)||(f.d&&inF(f.d));
+  for(const c in facMesh){ facIdx[c].forEach((f,i)=>facMesh[c].setMatrixAt(i,fin(f)?facMats[c][i]:ZERO)); facMesh[c].instanceMatrix.needsUpdate=true; facMesh[c].computeBoundingSphere(); }
+  BUF.forEach((b,i)=>bufMesh.setMatrixAt(i,(b.code?((!FZ&&!FB)||inFH(ALLM[b.code])):fin(b))?bufMats[i]:ZERO)); bufMesh.instanceMatrix.needsUpdate=true; bufMesh.computeBoundingSphere();
+  buildClusters((FZ||FB)?fin:null); FACF=FAC.filter(fin); $('k1').textContent=fmt(FACF.length); drawP4();
   $('k3').textContent=fmt(ALLF.length); $('k2').textContent=fmt(ALLF.reduce((s,x)=>s+x.beds,0));
   drawP1(); drawP3(); drawP5(); drawP6(); drawMini();
   if(sel&&!inFH(ALLM[sel])){ const b=[...ALLF].sort((a,b)=>b.beds-a.beds)[0]; if(b) select(b.code); else { sel=null; hlB.visible=false; } }
