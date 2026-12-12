@@ -321,7 +321,7 @@
   #mmS{display:none!important} body.pv #vrow .vc #p5 .dn{gap:0!important;transform:translateY(-6px)}
   /* arc maps: frosted card behind each map, colours 40 % transparent, screen (light) blending */
   body.pv #vrow .vc{padding:8px 6px;box-sizing:border-box}
-  .vc .fr{position:absolute;left:50%;top:6px;width:206px;height:296px;transform:translateX(-50%);clip-path:url(#cardClip);z-index:0;pointer-events:none;
+  .vc .fr{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;
     background:linear-gradient(160deg,rgba(150,168,192,.55),rgba(226,231,238,.35));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}   /* Lama's SVG card, frosted */
   .vc > *:not(.fr){position:relative;z-index:1}
   body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:.6;mix-blend-mode:screen}
@@ -1223,7 +1223,7 @@ function introView(){   // first page: the whole region from about 300 km, held 
   const bb=new THREE.Box3(); for(const k of ['frame','blocks']) if(G[k]){ G[k].computeBoundingBox(); bb.union(G[k].boundingBox); }
   return view(new THREE.Vector3((bb.min.x+bb.max.x)/2,-6,(bb.min.z+bb.max.z)/2),200,86,0.35); }
 let stT=[]; const later=(ms,f)=>stT.push(setTimeout(f,ms));
-const setCards=k=>{ document.body.classList.toggle('pv',k==='v'); document.body.classList.toggle('ps',k==='s'); setTimeout(()=>{ if(window.drawAll) drawAll(); },40); };
+const setCards=k=>{ document.body.classList.toggle('pv',k==='v'); document.body.classList.toggle('ps',k==='s'); setTimeout(()=>{ if(window.drawAll) drawAll(); if(window.buildFrost) buildFrost(); },60); };
 // statistics page: satellite imagery (Esri World Imagery) draped on the ground, all 3D buildings hidden
 const LL=(x,z)=>[0.009884833513*x-0.0001319242552*z-3.012618832e-08*x*x+3.001454747e-08*z*z-7.111544764e-07*x*z+46.82627631,
                  -0.0001204814926*x-0.009026793995*z-3.249441978e-07*x*x-5.812249616e-09*z*z+4.671897675e-08*x*z+24.74905573];   // scene km → lon/lat (fit to the facility table, < 1 m)
@@ -1251,11 +1251,27 @@ setCards('v');
     f.style.clipPath=`path(evenodd,'M0 0H${W}V${H}H0Z M${cx-rx} 0A${rx} ${ry} 0 1 0 ${cx+rx} 0A${rx} ${ry} 0 1 0 ${cx-rx} 0Z')`; };
   new ResizeObserver(cut).observe(f); cut(); } $('win').appendChild($('vrow'));   // outside the clipped map
 document.querySelectorAll('#vrow .vc').forEach(v=>{ const f=document.createElement('div'); f.className='fr'; v.prepend(f); });
+// frosted backing that hugs each map: the region silhouette (exact, from the district polygons) joined to a panel that runs down to the card's foot
+const NS='http://www.w3.org/2000/svg', FDEF=document.createElementNS(NS,'svg'); FDEF.setAttribute('width',0); FDEF.setAttribute('height',0); FDEF.style.position='absolute'; document.body.appendChild(FDEF);
+window.buildFrost=buildFrost;
+function buildFrost(){ let html='';
+  document.querySelectorAll('#vrow .vc').forEach((v,i)=>{ const f=v.querySelector('.fr'), m=v.querySelector('#mmB,#mmZ,#mmD,#p5 .ch'); if(!f||!m||!m.clientWidth) return;
+    const vr=v.getBoundingClientRect(), mr=m.getBoundingClientRect(), w=mr.width, h=mr.height, W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0;
+    let P;
+    if(m.id){ const k=Math.min(w/(W+4),h/(H+4)), ox=(w-(W+4)*k)/2, oy=(h-(H+4)*k)/2; P=(x,z)=>[ox+(x-MMB.x0+2)*k, oy+(z-MMB.z0+2)*k]; }
+    else { const k=Math.min(w,h)/108, ox=(w-108*k)/2, oy=(h-108*k)/2, S=108/W; P=(x,z)=>[ox+((x-KT.x)*S+54)*k, oy+((z-KT.z)*S+54)*k]; }
+    let d='', x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    for(const dd of DG) for(const poly of dd.p){ const r=poly[0]; let q=''; for(let j=0;j<r.length;j+=2){ const [a,b]=P(r[j],r[j+1]); x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); q+=(j?'L':'M')+a.toFixed(1)+' '+b.toFixed(1); } d+=q+'Z'; }
+    const top=mr.top-vr.top, left=mr.left-vr.left, bottom=vr.height-6-top, ry=y0+(y1-y0)*0.42, R=14;
+    f.style.left=left+'px'; f.style.top=top+'px'; f.style.width=w+'px'; f.style.height=bottom+'px'; f.style.clipPath=`url(#fc${i})`;
+    html+=`<clipPath id="fc${i}"><path d="${d}"/><path d="M${x0+6} ${ry}H${x1-6}V${bottom-R}Q${x1-6} ${bottom} ${x1-6-R} ${bottom}H${x0+6+R}Q${x0+6} ${bottom} ${x0+6} ${bottom-R}Z"/></clipPath>`; });
+  FDEF.innerHTML=`<defs>${html}</defs>`; }
+new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
 { const bl=$('p7').querySelectorAll('.blk'); $('vc1').append(bl[0],$('p7').querySelector('.mmf')); $('vc2').append(bl[1]); $('vc3').append($('pD')); $('vc4').append($('p5'));
   // each title sits right under its map
   for(const [v,svg] of [['vc1','mmB'],['vc2','mmZ']]){ const h=$(v).querySelector(':scope > h6'); $(svg).after(h); }
   $('mmD').after($('pD').querySelector('h3')); $('p5').querySelector('.ch').after($('p5').querySelector('h3'));
-  setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); },80); }
+  setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
 function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
   document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
