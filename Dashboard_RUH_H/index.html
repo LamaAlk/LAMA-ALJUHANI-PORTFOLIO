@@ -325,6 +325,11 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const MAPC=new THREE.Color(0xeef0f7); scene.background=MAPC.clone();
 scene.fog=new THREE.FogExp2(0xeef0f7,0.0085);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(1500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:{top:{value:new THREE.Color(0x010207)},hor:{value:new THREE.Color(0x0d1f4a)}},
+  vertexShader:'varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader:'uniform vec3 top; uniform vec3 hor; varying vec3 vD; void main(){ float t=pow(clamp(vD.y,0.0,1.0),0.45); gl_FragColor=vec4(mix(hor,top,t),1.0); }'}));
+sky.renderOrder=-10; scene.add(sky);
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.45;
 
@@ -363,7 +368,7 @@ function glassPatch(mat){
   };
 }
 // wax / frosted-acrylic look: warm cream base + soft light bleeding at grazing angles (cheap subsurface)
-const WAX=sh=>{   // night hologram city: dark glassy volumes, glowing floor lines on facades, blue rim and roof edges
+const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines, lit windows, light rising with height, cyan rim
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;')
     .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWP=worldPosition.xyz; vNWN=normalize(mat3(modelMatrix)*objectNormal);');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;')
@@ -371,11 +376,23 @@ const WAX=sh=>{   // night hologram city: dark glassy volumes, glowing floor lin
   `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.2);
    float side=smoothstep(0.55,0.25,abs(normalize(vNWN).y));
    float fq=vNWP.y/0.0045; float fy=abs(fract(fq)-0.5); float aa=clamp(1.0-fwidth(fq)*1.6,0.0,1.0);
-   float fl=smoothstep(0.40,0.5,fy)*side*aa;
-   vec3 glow=vec3(0.30,0.52,1.0);
-   outgoingLight=outgoingLight*0.85+glow*(0.06+0.55*wR)*0.55+glow*fl*0.55+glow*(1.0-side)*0.05;
+   float fl=smoothstep(0.42,0.5,fy)*side*aa*${o.lines===false?'0.0':'1.0'};
+   // lit windows: a random share of facade cells, warm and cool, faded with distance
+   vec3 wn=abs(normalize(vNWN)); float al=(wn.x>wn.z?vNWP.z:vNWP.x)/0.006; vec2 cell=floor(vec2(al,fq));
+   float rnd=fract(sin(dot(cell+floor(vNWP.xz*7.0),vec2(12.9898,78.233)))*43758.5453);
+   vec2 fc=abs(fract(vec2(al,fq))-0.5); float win=step(fc.x,0.30)*step(fc.y,0.26)*side*aa*${o.lines===false?'0.0':'1.0'};
+   vec3 wcol=mix(vec3(1.0,0.72,0.42),vec3(0.55,0.78,1.0),step(0.5,fract(rnd*7.31)));
+   float lit=step(0.88,rnd)*win;
+   float hh=clamp(vNWP.y/0.28,0.0,1.0);
+   vec3 glow=vec3(0.26,0.55,1.0);
+   outgoingLight=outgoingLight*0.75
+     +glow*(0.04+0.65*wR)*0.5          // cyan rim
+     +glow*fl*0.45                       // floor lines
+     +glow*pow(hh,1.4)*0.30*side         // light rising towards the top
+     +glow*(1.0-side)*(0.07+0.25*hh)     // roofs catch the glow
+     +wcol*lit*0.9;                      // lit windows
    #include <opaque_fragment>`); };
-const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x10172b,roughness:0.35,metalness:0.4,flatShading:true},o)); m.onBeforeCompile=WAX; return m;};
+const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x0d1428,roughness:0.3,metalness:0.5,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
 const blockMat=white();
 blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block facades (triplanar, 170 m tile)
@@ -392,7 +409,7 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block fac
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
 add(G.blocks,blockMat);
 { const fm=white({color:0x0a1020,roughness:0.6,transparent:true,depthWrite:false});
-  fm.onBeforeCompile=sh=>{ WAX(sh);
+  fm.onBeforeCompile=sh=>{ WAX(sh,{lines:false});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
@@ -526,13 +543,13 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:58,az:-140,sun:[0x9fb6ff,0.55],hemi:[0x3a4f9a,0x05070e,0.35],bg:0x03050b,fog:0.0085,env:0.12},
-  eve:{el:16,az:-110,sun:[0x8fa6ff,0.9],hemi:[0x4a5ec0,0x0a0c18,0.45],bg:0x070b1a,fog:0.0075,env:0.18}};
+  day:{el:58,az:-140,sun:[0x9fb6ff,0.55],hemi:[0x3a4f9a,0x05070e,0.35],bg:0x03050b,fogc:0x0a1838,fog:0.0075,env:0.12},
+  eve:{el:16,az:-110,sun:[0x8fa6ff,0.9],hemi:[0x4a5ec0,0x0a0c18,0.45],bg:0x070b1a,fogc:0x14265a,fog:0.0065,env:0.18}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
   const ctr=new THREE.Vector3(-10,0,3); sun.position.copy(ctr).addScaledVector(d,260); sun.target.position.copy(ctr); sun.target.updateMatrixWorld();
   sun.color.set(L.sun[0]); sun.intensity=L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity=L.hemi[2];
-  scene.background.set(L.bg); scene.fog.color.set(L.bg); scene.fog.density=L.fog; scene.environmentIntensity=L.env;
+  scene.background.set(L.bg); scene.fog.color.set(L.fogc||L.bg); scene.fog.density=L.fog; scene.environmentIntensity=L.env;
   $('nLight').textContent=n==='day'?'الساعة الزرقاء':'منتصف الليل'; }
 
 // ---------- camera
