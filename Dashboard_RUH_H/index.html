@@ -329,7 +329,7 @@
         <div class="meta"><span class="u">الوحدة: منشأة</span><span class="lg"><span><i style="background:#4fbf6e"></i>حكومي</span><span><i style="background:#084439"></i>خاص</span></span></div><div class="cats"></div></div>
       <div class="pn" id="pD"><h3>الكثافة السكانية للأحياء</h3><div class="blk"><svg id="mmD"></svg>
           <div class="lgd"><div class="dleg"><i></i><div><span id="dmin"></span><span>نسمة / كم²</span><span id="dmax"></span></div></div><div id="dext"></div></div></div></div>
-      <div class="pn" id="p5"><h3>مؤشر الكثافة الاتجاهية</h3><div class="meta"><span class="u">مركز الرسم: برج المملكة · أربعة أرباع</span></div><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
+      <div class="pn" id="p5"><h3>مؤشر الكثافة الاتجاهية</h3><div class="meta"><span class="u">مركز الرسم: حديقة الملك سلمان · أربعة أرباع</span></div><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
     </div>
     <div id="zc"><button id="zIn" title="تقريب">+</button><input id="zr" type="range" min="0" max="1000" value="500" title="مدى القرب"><button id="zOut" title="تبعيد">−</button><span id="zv">— كم</span></div>
     <div id="kpi">
@@ -850,7 +850,7 @@ function drawP6(){ drawDensMap(); const okN=new Set(DG.filter(inF).map(d=>d.n));
 const DIRN=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'], DIRS=['ش','ش.ق','ق','ج.ق','ج','ج.غ','غ','ش.غ'];
 const dirOf=(x,z)=>{const a=Math.atan2(x-CTR.x,-(z-CTR.z)); return ((Math.round(a/(Math.PI/4))%8)+8)%8;};
 // directional density on graph paper: origin = Kingdom Tower, the four quadrants compared (facilities as dots, the whole Riyadh outline underneath)
-const KT={x:-15.31,z:4.37};
+const KT=(()=>{ const d=DG.find(d=>d.n==='حديقة الملك سلمان'); return d?{x:d._c[0],z:d._c[1]}:{x:-15.31,z:4.37}; })();   // origin: King Salman Park, the heart of Riyadh
 const QN=['الشمال الشرقي','الشمال الغربي','الجنوب الغربي','الجنوب الشرقي'], qOf=(x,z)=>x>=KT.x?(z<=KT.z?0:3):(z<=KT.z?1:2);
 function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx=el.querySelector('.ch'), px=Math.max(60,Math.min(bx.clientWidth,bx.clientHeight)||150), F=(9*108/px).toFixed(2);   // 9 px type at any size
   for(const f of FACF){ const q=Q[qOf(f.x,f.z)]; q.n++; f.s?q.p++:q.g++; }
@@ -875,7 +875,7 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+30*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
     g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="#e0464f" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -3.2L6 0L0 3.2z" fill="#e0464f" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`;
     g+=`<text x="${(ex+ux*6).toFixed(2)}" y="${(ez+uz*6+2).toFixed(2)}" text-anchor="middle" style="font:700 ${F}px Alexandria,sans-serif;fill:#e0464f">اتجاه الازدحام</text>`; }
-  g+=`<circle r="2.2" fill="#084439" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 ${F}px Alexandria,sans-serif;fill:#084439">برج المملكة</text></svg>`;
+  g+=`<circle r="2.2" fill="#084439" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 ${F}px Alexandria,sans-serif;fill:#084439">حديقة الملك سلمان</text></svg>`;
   el.querySelector('.ch').innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.pop-a.pop), top=ord[0], tot=FACF.length||1, ptot=Q.reduce((s,q)=>s+q.pop,0)||1;
   el.querySelector('.dl').innerHTML=`<div class="big"><span>الازدحام يتجه نحو</span><b>${QN[top.k]}</b><span>${(top.pop/1e6).toFixed(2)} مليون نسمة · ${(100*top.pop/ptot).toFixed(0)}% من السكان</span></div>`+
