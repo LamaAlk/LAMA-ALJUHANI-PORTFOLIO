@@ -464,7 +464,7 @@ const hospPM=fadeMat(0xffffff,0.8); hospPM.vertexColors=true;
 { const base=hospPM.onBeforeCompile; hospPM.onBeforeCompile=sh=>{ base(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
   `#include <emissivemap_fragment>
    totalEmissiveRadiance+=vColor*0.9;`); }; hospPM.customProgramCacheKey=()=>'fadeGlow'; }
-const hospMesh=add(G.hosp,hospPM,{cast:false}); hospMesh.renderOrder=2;
+const hospMesh=add(G.hosp,hospPM,{cast:false}); hospMesh.renderOrder=2; hospMesh.visible=false;   // light prisms removed (still used for picking)
 
 // instanced towers and hospital buildings
 function instanced(g,mats,mat){
@@ -753,7 +753,7 @@ function select(code){
   const m=h.bm.clone().multiply(new THREE.Matrix4().makeScale(1.02,1.02,1.02)); hlB.matrix.copy(m); hlB.matrixWorldNeedsUpdate=true; hlB.visible=true;
   if(hlP){scene.remove(hlP); hlP.geometry.dispose(); hlP=null;}
   if(h.prism){const g=new THREE.BufferGeometry(); for(const k of ['position','normal','hrel']) g.setAttribute(k,G.hosp.attributes[k]);
-    g.setIndex(Array.from(G.hosp.index.array.slice(h.prism[0],h.prism[0]+h.prism[1]))); hlP=new THREE.Mesh(g,hlPM); hlP.renderOrder=3; scene.add(hlP);}
+    g.setIndex(Array.from(G.hosp.index.array.slice(h.prism[0],h.prism[0]+h.prism[1]))); hlP=new THREE.Mesh(g,hlPM); hlP.renderOrder=3; hlP.visible=false; scene.add(hlP);}
   const b0=h.prism?h.top*0.25:h.top; spRod.scale.y=SPH; spRod.position.set(0,SPH/2,0); spBall.position.set(0,SPH*0.72,0); spBall2.position.set(0,SPH*0.45,0);
   spire.position.set(h.pos.x,b0,h.pos.z);
   const nS=ALL.filter(a=>a.sector===x.sector).length;
