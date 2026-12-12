@@ -550,12 +550,13 @@ for(let i=0;i<3;i++){ controls.update(); composer.render(0.016); prog('warm',(i+
 // still far view for the second screen: the whole map at an angle, rendered once
 function snapshot(){
   const sp=cam.position.clone(), st=controls.target.clone(), fd=scene.fog.density, vis=[spire.visible,hlB.visible];
-  const v=view(new THREE.Vector3(-9,0,4),82,50,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); scene.fog.density=0.0028;
+  const bs=G.frame.boundingSphere, c0=new THREE.Vector3(bs.center.x,0,bs.center.z);
+  const v=view(c0,bs.radius*2.05,52,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); const L0=curLight; applyLight('eve'); scene.fog.density=0.0018;
   const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight;
   renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.updateProjectionMatrix();
   composer.render(0.016); const url=renderer.domElement.toDataURL('image/jpeg',0.92);
   renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
-  cam.position.copy(sp); controls.target.copy(st); cam.lookAt(st); scene.fog.density=fd; return url;
+  cam.position.copy(sp); controls.target.copy(st); cam.lookAt(st); applyLight(L0); scene.fog.density=fd; return url;
 }
 $('shot').src=snapshot(); $('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
 prog('warm',1,'جاهز');
