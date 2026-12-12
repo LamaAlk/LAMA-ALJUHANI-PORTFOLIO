@@ -154,6 +154,30 @@
   #load .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ind),#8a7bff);transition:width .25s}
   #load .r{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:9px;font-variant-numeric:tabular-nums}
   #load .err{display:none;max-width:60vw;margin-top:16px;font-size:12px;color:#c0262d;direction:ltr}
+
+  /* ===== night mode (whole page) ===== */
+  :root{--navy:#e8ecff;--mut:#8d9bc7;--line:#1b2442;--map:#03050b}
+  html,body{background:#03050b}
+  .win2,.win2 .shot{background:#03050b}
+  .win2 .sfade{background:radial-gradient(ellipse 78% 125% at 108% 50%,#03050b 0%,#03050b 52%,rgba(3,5,11,.85) 60%,rgba(3,5,11,0) 76%)}
+  .win2 .tg,.h3t .tg{color:#8fa6ff} .win2 h2 b{color:#8f86ff;text-shadow:0 0 22px rgba(120,110,255,.55)}
+  #hdr{background:rgba(5,8,18,.92);box-shadow:0 1px 0 #141c36}
+  #hdr h1 b{color:#8f86ff} #nav a.on{color:#a59dff;border-bottom-color:#a59dff} #nav a:hover{color:#a59dff}
+  #usr svg path,#usr svg circle{stroke:#e8ecff}
+  .fade.r{background:linear-gradient(to left,rgba(3,5,11,.95) 0%,rgba(3,5,11,.82) 45%,rgba(3,5,11,0) 100%)}
+  .fade.l{background:linear-gradient(to right,rgba(3,5,11,.95) 0%,rgba(3,5,11,.82) 45%,rgba(3,5,11,0) 100%)}
+  .fade.b{background:linear-gradient(to top,rgba(3,5,11,.85),rgba(3,5,11,0))}
+  .tabs span.on{color:#a59dff;border-bottom-color:#a59dff}
+  .dr i,.cr .bb{background:#141c36}
+  .dleg i{background:linear-gradient(to left,#1a2240,#c2415e)}
+  .k .ic{background:#0b1124;box-shadow:0 0 0 1px #1b2547,0 6px 16px rgba(0,0,0,.4)}
+  #card{background:rgba(8,12,28,.78);box-shadow:0 0 0 1px #1d2750,0 10px 30px rgba(0,0,0,.45)}
+  #card h4 svg path{fill:#e8ecff}
+  #card tr.a td:first-child{color:#a59dff}
+  #node::after{box-shadow:0 0 0 2px #03050b,0 0 14px #8f86ff}
+  #load{background:#03050b} #load .bx{background:rgba(10,14,30,.92);box-shadow:0 0 0 1px #1b2547,0 30px 80px rgba(0,0,0,.5)}
+  #load .b{background:#141c36}
+  #hint{color:#6f7ca8}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -181,7 +205,7 @@
       <a id="nTour">جولة المستشفيات</a>
       <a id="nWide">المنظر الشامل</a>
       <a id="nClose">المنظر القريب</a>
-      <a id="nLight">إضاءة المساء</a>
+      <a id="nLight">الساعة الزرقاء</a>
       <a id="nStop">⏸ إيقاف الحركة</a>
     </nav>
     <div id="usr">
@@ -252,7 +276,7 @@ import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEf
 import {N8AOPostPass} from 'n8ao';
 
 const D='data/', $=id=>document.getElementById(id);
-const C={gov:'#7fd3a8',prv:'#b3a6f7',ind:'#5145e5',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#2b2f5c',mut:'#8a8fae',line:'#e4e6f1'};
+const C={gov:'#5fe3a0',prv:'#a48bff',ind:'#7b70ff',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#e8ecff',mut:'#8d9bc7',line:'#1b2442'};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 // ---------- loader (byte-accurate)
@@ -334,16 +358,24 @@ function glassPatch(mat){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float glassf; varying float vGlass;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvGlass=glassf;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlass;')
-      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.74,0.77,0.90),vGlass);')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.22,0.36,0.85),vGlass);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.15,vGlass);');
   };
 }
 // wax / frosted-acrylic look: warm cream base + soft light bleeding at grazing angles (cheap subsurface)
-const WAX=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',
-  `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.0);
-   outgoingLight+=diffuseColor.rgb*(0.07+0.32*wR)*vec3(1.0,0.92,0.86);
+const WAX=sh=>{   // night hologram city: dark glassy volumes, glowing floor lines on facades, blue rim and roof edges
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;')
+    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWP=worldPosition.xyz; vNWN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;')
+   .replace('#include <opaque_fragment>',
+  `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.2);
+   float side=smoothstep(0.55,0.25,abs(normalize(vNWN).y));
+   float fq=vNWP.y/0.0045; float fy=abs(fract(fq)-0.5); float aa=clamp(1.0-fwidth(fq)*1.6,0.0,1.0);
+   float fl=smoothstep(0.40,0.5,fy)*side*aa;
+   vec3 glow=vec3(0.30,0.52,1.0);
+   outgoingLight=outgoingLight*0.85+glow*(0.06+0.55*wR)*0.55+glow*fl*0.55+glow*(1.0-side)*0.05;
    #include <opaque_fragment>`); };
-const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf1e6e1,roughness:0.5,metalness:0,flatShading:true},o)); m.onBeforeCompile=WAX; return m;};
+const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x10172b,roughness:0.35,metalness:0.4,flatShading:true},o)); m.onBeforeCompile=WAX; return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
 const blockMat=white();
 blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block facades (triplanar, 170 m tile)
@@ -355,17 +387,17 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block fac
      vec3 n=abs(normalize(vWN)); float side=smoothstep(0.45,0.25,n.y);
      vec2 uv = n.x>n.z ? vWP.zy/tile : vWP.xy/tile;
      float w=smoothstep(0.35,0.65,texture2D(tWin,uv).r)*side;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.80,0.79),w*0.55);`);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.25,0.38,0.75),w*0.35);`);
 };
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
 add(G.blocks,blockMat);
-{ const fm=white({color:0xe4dcd9,roughness:0.85,transparent:true,depthWrite:false});
+{ const fm=white({color:0x0a1020,roughness:0.6,transparent:true,depthWrite:false});
   fm.onBeforeCompile=sh=>{ WAX(sh);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
   fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; }
-add(G.ground,white({color:0xffffff,roughness:0.95,flatShading:false,emissive:0xffffff,emissiveIntensity:0.55}),{cast:false});
+add(G.ground,new THREE.MeshStandardMaterial({color:0x03050b,roughness:1}),{cast:false});
 const lmMat=white(); glassPatch(lmMat); add(G.landmarks,lmMat);
 add(G.stems,white());
 
@@ -417,7 +449,7 @@ async function bakedWhite(k,glow){
   m.onBeforeCompile=sh=>{ WAX(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
     `#include <metalnessmap_fragment>
      float gm=clamp(texture2D(metalnessMap,vMetalnessMapUv).b/0.55,0.0,1.0);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.82,0.78,0.84),gm);`);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.22,0.36,0.85),gm);`);
     if(glow) sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',
      `#include <emissivemap_fragment>
       #ifdef USE_INSTANCING_COLOR
@@ -471,7 +503,7 @@ const SPH=1.25;
 // ---------- districts: shapefile pieces coloured from grey to light red by population density
 const DIS=[]; const dens=DG.filter(d=>d.dens).map(d=>d.dens).sort((a,b)=>a-b);
 const rankT=v=>{let lo=0,hi=dens.length;while(lo<hi){const m=(lo+hi)>>1; if(dens[m]<v) lo=m+1; else hi=m;} return lo/(dens.length-1);};
-const cLow=new THREE.Color(0xd6d8e2), cHigh=new THREE.Color(0xe9a19d), cNo=new THREE.Color(0xeceef4);
+const cLow=new THREE.Color(0x111a33), cHigh=new THREE.Color(0xc2415e), cNo=new THREE.Color(0x0a0f1e);
 {
   const lines=[];
   for(const d of DG){
@@ -479,12 +511,12 @@ const cLow=new THREE.Color(0xd6d8e2), cHigh=new THREE.Color(0xe9a19d), cNo=new T
       const s=new THREE.Shape(toV(poly[0])); for(const hole of poly.slice(1)) s.holes.push(new THREE.Path(toV(hole))); return s;});
     const g=new THREE.ShapeGeometry(shapes); g.rotateX(-Math.PI/2);
     const c=d.dens?cLow.clone().lerp(cHigh,rankT(d.dens)):cNo;
-    const m=new THREE.MeshStandardMaterial({color:c,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const m=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:d.dens?0.55:0.1,roughness:0.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
     const me=new THREE.Mesh(g,m); me.position.y=0.004; me.receiveShadow=true; me.userData.d=d; scene.add(me); DIS.push(me);
     for(const poly of d.p) for(const r of poly) for(let i=0;i<r.length-2;i+=2) lines.push(r[i],0.006,r[i+1],r[i+2],0.006,r[i+3]);
   }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));
-  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xb4b7c8,transparent:true,opacity:0.8})));
+  scene.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x3f63c9,transparent:true,opacity:0.55})));
 }
 
 // ---------- light
@@ -494,14 +526,14 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:46,az:-140,sun:[0xffeedd,1.25],hemi:[0xfff2ea,0xd8cbc6,0.72],bg:0xf2f0ef,fog:0.0085,env:0.28},
-  eve:{el:14,az:-110,sun:[0xffc9a8,1.3],hemi:[0xb9b4d6,0x9e98b8,0.32],bg:0xd3cfdc,fog:0.0105,env:0.14}};
+  day:{el:58,az:-140,sun:[0x9fb6ff,0.55],hemi:[0x3a4f9a,0x05070e,0.35],bg:0x03050b,fog:0.0085,env:0.12},
+  eve:{el:16,az:-110,sun:[0x8fa6ff,0.9],hemi:[0x4a5ec0,0x0a0c18,0.45],bg:0x070b1a,fog:0.0075,env:0.18}};
 let curLight='day';
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
   const ctr=new THREE.Vector3(-10,0,3); sun.position.copy(ctr).addScaledVector(d,260); sun.target.position.copy(ctr); sun.target.updateMatrixWorld();
   sun.color.set(L.sun[0]); sun.intensity=L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity=L.hemi[2];
   scene.background.set(L.bg); scene.fog.color.set(L.bg); scene.fog.density=L.fog; scene.environmentIntensity=L.env;
-  $('nLight').textContent=n==='day'?'إضاءة المساء':'إضاءة النهار'; }
+  $('nLight').textContent=n==='day'?'الساعة الزرقاء':'منتصف الليل'; }
 
 // ---------- camera
 const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
@@ -523,7 +555,7 @@ composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
 Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.2,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x3d4282)});
 composer.addPass(n8ao);
-composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.15,luminanceThreshold:0.62,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
+composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.6,luminanceThreshold:0.42,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
 function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
 new ResizeObserver(()=>{clearTimeout(window.__lt);window.__lt=setTimeout(()=>{if(window.drawAll) drawLogos();},200);}).observe(document.querySelector('.win3'));
@@ -549,7 +581,7 @@ function bars(el,{cats,series,avg,avgLabel}){
   cats.forEach((c,ci)=>{const x0=pl+gw*ci+(gw-bw*series.length-(series.length-1)*2)/2;
     series.forEach((se,si)=>{const v=se.values[ci], h=ih*v/mx; s+=`<rect class="bar" style="animation-delay:${(ci*series.length+si)*35}ms" x="${x0+si*(bw+2)}" y="${pt+ih-h}" width="${bw}" height="${Math.max(h,0)}" fill="${se.color}"><title>${se.name}: ${fmt(v)}</title></rect>`;});
     const lab=typeof c==='function'?c(gw):c; s+=`<text x="${pl+gw*ci+gw/2}" y="${H-8}" text-anchor="middle" direction="rtl">${lab}</text>`;});
-  if(avg){const y=pt+ih-ih*avg/mx; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${C.org}" stroke-dasharray="4 3"/><text x="${W-pr}" y="${y-4}" text-anchor="start" direction="rtl" style="fill:${C.org};stroke:#f6f7fc;stroke-width:3;paint-order:stroke">${avgLabel}</text>`;}
+  if(avg){const y=pt+ih-ih*avg/mx; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${C.org}" stroke-dasharray="4 3"/><text x="${W-pr}" y="${y-4}" text-anchor="start" direction="rtl" style="fill:${C.org};stroke:#03050b;stroke-width:3;paint-order:stroke">${avgLabel}</text>`;}
   el.querySelector('.ch').innerHTML=s+'</svg>';
   const lg=el.querySelector('.lg'); if(lg) lg.innerHTML=series.length>1?series.map(x=>`<span><i style="background:${x.color}"></i>${x.name}</span>`).join(''):'';
 }
@@ -559,7 +591,7 @@ function rose(el,items){
   const P=(r,t)=>`${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`;
   items.forEach((x,i)=>{const da=2*Math.PI*x.value/tot; if(da<=0) return; const r=R1+(R2-R1)*Math.sqrt(x.value/vmax), b=a+da-0.0001, lg=da>Math.PI?1:0;
     s+=`<path class="seg" style="animation-delay:${i*70}ms" fill="${x.color}" d="M${P(R0,a)} L${P(r,a)} A${r} ${r} 0 ${lg} 1 ${P(r,b)} L${P(R0,b)} A${R0} ${R0} 0 ${lg} 0 ${P(R0,a)}Z"><title>${x.name}: ${fmt(x.value)}</title></path>`; a+=da;});
-  s+=`<circle r="${R0-1}" fill="#fff" opacity=".9"/></svg>`;
+  s+=`<circle r="${R0-1}" fill="#03050b" opacity=".9"/></svg>`;
   el.querySelector('.ch').innerHTML=s;
   el.querySelector('.dl').innerHTML=items.map(x=>`<div><b>${(100*x.value/tot).toFixed(2)}%</b><span><i style="background:${x.color}"></i>${x.name}</span></div>`).join('');
 }
@@ -761,7 +793,7 @@ function snapshot(){
   const bs=G.frame.boundingSphere, c0=new THREE.Vector3(bs.center.x,0,bs.center.z);
   const v=view(c0,bs.radius*2.75,55,0.35); cam.position.copy(v.pos); cam.lookAt(v.tgt); const L0=curLight; applyLight('day'); scene.fog.density=0.0012;
   const box=document.querySelector('.win2 .shot'), bw=box.clientWidth, bh=box.clientHeight, W0=mapEl.clientWidth, H0=mapEl.clientHeight, bg0=scene.background.clone();
-  scene.background.set(0xffffff); scene.fog.color.set(0xffffff);
+  scene.background.set(0x03050b); scene.fog.color.set(0x03050b);
   renderer.setSize(bw,bh,false); composer.setSize(bw,bh); n8ao.setSize(bw,bh); cam.aspect=bw/bh; cam.setViewOffset(bw,bh,bw*0.2,0,bw,bh); cam.updateProjectionMatrix();
   composer.render(0.016); const url=renderer.domElement.toDataURL('image/jpeg',0.92);
   cam.clearViewOffset(); scene.background.copy(bg0); renderer.setSize(W0,H0,false); composer.setSize(W0,H0); n8ao.setSize(W0,H0); cam.aspect=W0/H0; cam.updateProjectionMatrix();
