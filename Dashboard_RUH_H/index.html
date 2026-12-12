@@ -352,6 +352,10 @@ for(const k of keys){
   if(m.uv) g.setAttribute('uv',new THREE.BufferAttribute(m.uv,2));
   if(m.flag) g.setAttribute('glassf',new THREE.BufferAttribute(m.flag,1,true));
   g.computeVertexNormals(); g.computeBoundingSphere(); G[k]=g;
+  if(['blocks','landmarks','stems','kit_A','kit_B','kit_C','htlo'].includes(k)){ const P=g.attributes.position, r=new Float32Array(P.count);
+    if(k.startsWith('kit_')||k==='htlo'){ let lo=1e9,hi=-1e9; for(let i=0;i<P.count;i++){const y=P.getY(i); lo=Math.min(lo,y); hi=Math.max(hi,y);} for(let i=0;i<P.count;i++) r[i]=(P.getY(i)-lo)/Math.max(hi-lo,1e-6); }
+    else for(let i=0;i<P.count;i++) r[i]=P.getY(i)>0.0015?1:0;
+    g.setAttribute('hrelB',new THREE.BufferAttribute(r,1)); }
   prog('build',++built/keys.length,'بناء المجسم…');
 }
 const tl=new THREE.TextureLoader();
@@ -369,9 +373,10 @@ function glassPatch(mat){
 }
 // wax / frosted-acrylic look: warm cream base + soft light bleeding at grazing angles (cheap subsurface)
 const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines, lit windows, light rising with height, cyan rim
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;')
-    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWP=worldPosition.xyz; vNWN=normalize(mat3(modelMatrix)*objectNormal);');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;')
+  const G8=o.lines!==false;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;'+(G8?'\nattribute float hrelB; varying float vRel;':''))
+    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWP=worldPosition.xyz; vNWN=normalize(mat3(modelMatrix)*objectNormal);'+(G8?' vRel=hrelB;':''));
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWP; varying vec3 vNWN;'+(G8?'\nvarying float vRel;':''))
    .replace('#include <opaque_fragment>',
   `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.2);
    float side=smoothstep(0.55,0.25,abs(normalize(vNWN).y));
@@ -391,6 +396,13 @@ const WAX=(sh,o={})=>{   // night hologram city: dark glass volumes, floor lines
      +glow*pow(hh,1.6)*0.16*side         // light rising towards the top
      +glow*(1.0-side)*(0.04+0.12*hh)     // roofs catch the glow
      +wcol*lit*0.9;                      // lit windows
+   ${G8?`float gA=pow(clamp(vRel,0.0,1.0),1.25);
+   vec3 crown=vec3(0.93,0.96,1.0);
+   #ifdef USE_INSTANCING_COLOR
+   crown=vColor*1.35;
+   #endif
+   outgoingLight=mix(outgoingLight*0.35,crown,gA*0.88)+glow*wR*0.18;
+   diffuseColor.a*=mix(0.0,1.0,gA);`:''}
    #include <opaque_fragment>`); };
 const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0x0d1428,roughness:0.3,metalness:0.5,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
@@ -407,7 +419,7 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh);  // faint window rhythm on the block fac
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.25,0.38,0.75),w*0.35);`);
 };
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
-add(G.blocks,blockMat);
+blockMat.transparent=true; add(G.blocks,blockMat);
 { const fm=white({color:0x0a1020,roughness:0.6,transparent:true,depthWrite:false});
   fm.onBeforeCompile=sh=>{ WAX(sh,{lines:false});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
@@ -415,8 +427,8 @@ add(G.blocks,blockMat);
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
   fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; }
 add(G.ground,new THREE.MeshStandardMaterial({color:0x03050b,roughness:1}),{cast:false});
-const lmMat=white(); glassPatch(lmMat); add(G.landmarks,lmMat);
-add(G.stems,white());
+const lmMat=white({transparent:true}); glassPatch(lmMat); add(G.landmarks,lmMat);
+add(G.stems,white({transparent:true}));
 
 // hospital prisms: frosted white, fading to fully transparent at the top
 const hospInfo={};          // code → {pos (base centre), top, bm (building matrix), prism:[start,count]|null}
@@ -462,7 +474,7 @@ function instanced(g,mats,mat){
 // towers + hospital buildings: low-poly shells baked in Blender; white model look, baked window relief, lavender glass from the mask
 async function bakedWhite(k,glow){
   const [n,o]=await Promise.all([tex(k+'_nrm.jpg'),tex(k+'_orm.jpg')]); for(const t of [n,o]) t.anisotropy=8;
-  const m=white({normalMap:n,roughnessMap:o,metalnessMap:o,roughness:1,metalness:0.6});
+  const m=white({normalMap:n,roughnessMap:o,metalnessMap:o,roughness:1,metalness:0.6,transparent:true});
   m.onBeforeCompile=sh=>{ WAX(sh); sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
     `#include <metalnessmap_fragment>
      float gm=clamp(texture2D(metalnessMap,vMetalnessMapUv).b/0.55,0.0,1.0);
@@ -572,7 +584,7 @@ composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
 Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.2,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x3d4282)});
 composer.addPass(n8ao);
-composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.6,luminanceThreshold:0.42,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
+composer.addPass(new EffectPass(cam,new BloomEffect({intensity:1.2,luminanceThreshold:0.8,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
 function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
 new ResizeObserver(()=>{clearTimeout(window.__lt);window.__lt=setTimeout(()=>{if(window.drawAll) drawLogos();},200);}).observe(document.querySelector('.win3'));
