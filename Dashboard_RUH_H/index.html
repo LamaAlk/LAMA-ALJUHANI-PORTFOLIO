@@ -248,10 +248,10 @@
   .lb4 .tx{display:flex;flex-direction:column;font-size:9px;color:#5c6270;line-height:1.35;white-space:nowrap} .lb4 .tx b{font-size:10.5px;color:#2b2f3c;font-weight:600} .lb4 .tx .pill{margin-top:3px;background:#dfe1e6;color:#3b4050;border-radius:999px;padding:2px 9px;font-size:9px;white-space:nowrap} .lb4 .tx .pill i{font-style:normal;color:#9aa0ad;margin:0 3px}
   .leg4{position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:min(54%,760px);row-gap:4px;gap:4px 14px;white-space:nowrap;font-size:10px;color:#2b2f3c} .leg4 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
   .col4{position:absolute;top:13vh;font-size:12px;font-weight:700} .col4.r{right:clamp(24px,3vw,50px);color:#2f9e5a} .col4.l{left:clamp(24px,3vw,50px);color:#1f8f9a}
-  #pD{flex:none} #pD .blk{display:flex;flex-direction:column;align-items:center} #pD svg{width:150px;height:auto} #pD .lgd{width:100%;font-size:9px;margin-top:2px} #pD .dleg{margin-top:0}
-  #p5{flex:1!important;min-height:0} #p5 .dn{flex:1;min-height:0} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:1!important;width:100%!important;height:auto!important;min-height:0} #p5 .dn .ch svg{width:100%;height:100%} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
+  #pD{flex:1 1 200px!important;min-height:130px;display:flex;flex-direction:column} #pD .blk{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center} #pD svg{width:150px;max-width:100%;flex:1;min-height:0;height:auto} #pD .lgd{width:100%;font-size:9px;margin-top:2px} #pD .dleg{margin-top:0}
+  #p5{flex:1.6 1 260px!important;min-height:230px} #p5 .dn{flex:1;min-height:0} #p5 .dn{flex-direction:column!important;align-items:center!important;gap:4px!important} #p5 .dn .ch{flex:1!important;width:100%!important;height:auto!important;min-height:0} #p5 .dn .ch svg{width:100%;height:100%} #p5 .dl{flex:none!important;width:100%;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 10px!important}
   #p5 .dl .big{width:100%;text-align:center} #p5 .dl .big b{display:inline!important;margin:0 4px} #p5 .dl .r{border:0!important;gap:4px!important}
-  #p3{flex:0 0 176px!important;min-height:0}
+  #p3{flex:1 1 150px!important;min-height:120px}
   #hSel{width:100%;margin:0 0 6px;font:500 9.5px Alexandria,sans-serif;color:#2b2f5c;background:rgba(255,255,255,.75);border:1px solid rgba(8,68,57,.18);border-radius:8px;padding:4px 6px;cursor:pointer} #p4{flex:none}
   #p7{flex:none!important} #pW{flex:none;overflow:hidden} #p1{flex:1!important;min-height:90px} #pW .wl{display:flex;flex-direction:column;gap:6px;margin-top:4px}
   #pW .ws h6{margin:0 0 2px;font-size:9.5px;font-weight:600;color:#2b2f5c} #pW .ws h6 small{font-weight:400;color:#8a8fae;margin-inline-start:4px}
@@ -868,6 +868,11 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,g:0,p:0,pop:0,a:0})), bx
   g+=`<path d="M52 0l-2.5-1.5v3zM-52 0l2.5-1.5v3zM0 -52l-1.5 2.5h3zM0 52l-1.5-2.5h3z" fill="#1d2130"/>`;
   g+=`<g style="font:600 ${F}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-48" dx="4">ش</text><text x="0" y="51" dx="4">ج</text><text x="48" y="-1.6">ق</text><text x="-48" y="-1.6">غ</text></g>`;
   g+=`<g style="font:500 ${F}px Alexandria,sans-serif;fill:#3b4050" text-anchor="middle">${Q.map((q,k)=>`<text x="${qr[k][0]+25}" y="${qr[k][1]+(k<2?(+F+2):48)}">${fmt(q.n)} · ${(100*q.n/(FACF.length||1)).toFixed(0)}%</text>`).join('')}</g>`;
+  // the direction indicator: density-weighted resultant from the tower (each district pulls with its population density)
+  let vx=0,vz=0,ws=0; for(const d of DG){ if(!inF(d)||!d.dens) continue; const dx=d._c[0]-KT.x, dz=d._c[1]-KT.z, L=Math.hypot(dx,dz)||1; vx+=d.dens*dx/L; vz+=d.dens*dz/L; ws+=d.dens; }
+  if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+30*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
+    g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="#e0464f" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -3.2L6 0L0 3.2z" fill="#e0464f" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`;
+    g+=`<text x="${(ex+ux*6).toFixed(2)}" y="${(ez+uz*6+2).toFixed(2)}" text-anchor="middle" style="font:700 ${F}px Alexandria,sans-serif;fill:#e0464f">اتجاه الكثافة</text>`; }
   g+=`<circle r="2.2" fill="#084439" stroke="#fff" stroke-width=".8"/><text x="3" y="-3" style="font:600 ${F}px Alexandria,sans-serif;fill:#084439">برج المملكة</text></svg>`;
   el.querySelector('.ch').innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.d-a.d), top=ord[0], tot=FACF.length||1;
