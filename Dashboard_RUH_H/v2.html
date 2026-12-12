@@ -324,7 +324,8 @@
   .vc .fr{position:absolute;left:0;top:0;width:0;height:0;z-index:0;pointer-events:none;
     background:linear-gradient(160deg,rgba(150,168,192,.55),rgba(226,231,238,.35));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}   /* Lama's SVG card, frosted */
   .vc > *:not(.fr){position:relative;z-index:1}
-  body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:.6;mix-blend-mode:screen}
+  body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:.6;mix-blend-mode:hard-light}   /* «vivid light» — the browser's closest blend is hard-light */
+  body.pv #vrow .vc .fr{mix-blend-mode:hard-light}
   body.pv #vrow .vc svg{isolation:auto}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
