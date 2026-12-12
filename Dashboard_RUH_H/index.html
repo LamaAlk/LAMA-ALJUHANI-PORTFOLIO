@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصة الرفاهية المكانية للخدمات الصحية — الرياض</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alexandria@5.1.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alexandria@5.1.0/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alexandria@5.1.0/700.css">
+<style>
+  :root{--ind:#5145e5;--org:#ff7a45;--cyn:#4fd4e6;--yel:#fbc63a;--navy:#2b2f5c;--mut:#8a8fae;--line:#e4e6f1;--map:#eef0f7}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:'Alexandria',system-ui,sans-serif;color:var(--navy);
+    background:linear-gradient(135deg,#4fb2f6 0%,#8fc6ff 38%,#c9d3ff 62%,#a58cf5 82%,#7f5cec 100%)}
+  #win{position:fixed;inset:2.6vh 2.4vw;background:var(--map);border-radius:8px;overflow:hidden;
+    box-shadow:0 30px 80px rgba(40,40,120,.28),0 4px 14px rgba(40,40,120,.12)}
+  /* header */
+  #hdr{position:absolute;top:0;left:0;right:0;height:54px;background:#fff;display:flex;align-items:center;padding:0 26px;gap:30px;z-index:5;
+    box-shadow:0 1px 0 var(--line)}
+  #hdr h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;white-space:nowrap}
+  #hdr h1 b{color:var(--ind);font-weight:700}
+  #nav{display:flex;gap:clamp(12px,2vw,34px);margin-inline-start:auto;height:100%}
+  #nav a{display:flex;align-items:center;height:100%;font-size:clamp(11px,.85vw,13px);color:var(--navy);text-decoration:none;cursor:pointer;
+    border-bottom:2px solid transparent;padding-top:2px;white-space:nowrap}
+  #nav a.on{color:var(--ind);border-bottom-color:var(--ind);font-weight:500}
+  #nav a:hover{color:var(--ind)}
+  #usr{display:flex;align-items:center;gap:22px;font-size:13px;margin-inline-start:12px}
+  #usr .bell{position:relative;width:18px;height:18px;opacity:.75}
+  #usr .bell i{position:absolute;top:-1px;left:-1px;width:6px;height:6px;border-radius:50%;background:#ff4d4f}
+  #usr .me{display:flex;align-items:center;gap:7px}
+  /* map */
+  #map{position:absolute;top:54px;left:0;right:0;bottom:0}
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .fade{position:absolute;top:0;bottom:0;width:34%;pointer-events:none}
+  .fade.r{right:0;background:linear-gradient(to left,rgba(246,247,252,.97) 0%,rgba(246,247,252,.88) 45%,rgba(246,247,252,0) 100%)}
+  .fade.l{left:0;background:linear-gradient(to right,rgba(246,247,252,.97) 0%,rgba(246,247,252,.88) 45%,rgba(246,247,252,0) 100%)}
+  .fade.b{top:auto;left:0;right:0;width:auto;height:22%;background:linear-gradient(to top,rgba(246,247,252,.85),rgba(246,247,252,0))}
+  /* panels */
+  .col{position:absolute;top:22px;bottom:20px;width:22.5%;display:flex;flex-direction:column;gap:14px}
+  #colR{right:26px} #colL{left:26px}
+  .pn{flex:1;min-height:0;display:flex;flex-direction:column}
+  .pn h3{margin:0;font-size:clamp(11px,.9vw,14px);font-weight:500;color:var(--navy)}
+  .tabs{display:flex;gap:18px;margin-top:8px;font-size:clamp(9px,.7vw,11px);color:var(--mut)}
+  .tabs span{cursor:pointer;padding-bottom:3px;border-bottom:2px solid transparent}
+  .tabs span.on{color:var(--ind);border-bottom-color:var(--ind)}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:clamp(9px,.65vw,10.5px);color:var(--mut)}
+  .lg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}
+  .lg span{display:inline-flex;align-items:center;gap:5px;color:var(--navy)}
+  .lg i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .ch{flex:1;min-height:0;margin-top:4px}
+  .ch svg{width:100%;height:100%;display:block;overflow:visible}
+  .ch text{font-family:inherit;fill:var(--mut);font-size:9px}
+  .bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .seg{animation:pop .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:center;transform-box:fill-box}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  .dn{display:flex;align-items:center;gap:10px;flex:1;min-height:0;margin-top:6px}
+  .dn .ch{flex:0 0 44%;height:100%;margin:0}
+  .dn .dl{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-size:clamp(9px,.66vw,10.5px)}
+  .dn .dl b{display:block;font-size:clamp(11px,.85vw,13px);font-weight:700;color:var(--navy)}
+  .dn .dl span{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+  .dn .dl i{width:7px;height:7px;border-radius:2px}
+  /* KPIs */
+  #kpi{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:clamp(30px,4vw,80px);pointer-events:none}
+  .k{display:flex;align-items:center;gap:14px}
+  .k .ic{width:44px;height:44px;border-radius:9px;background:#fff;box-shadow:0 6px 16px rgba(60,60,140,.13);display:grid;place-items:center}
+  .k b{display:block;font-size:clamp(20px,1.9vw,30px);font-weight:700;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+  .k small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
+  /* popup card */
+  #card{position:absolute;left:31%;top:50%;width:clamp(300px,23vw,370px);padding:16px 18px 14px;border-radius:4px;
+    background:rgba(255,255,255,.78);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(60,60,140,.12);transition:opacity .35s}
+  #card h4{margin:0 0 12px;font-size:clamp(11px,.9vw,14px);font-weight:700;display:flex;align-items:center;gap:7px;line-height:1.4}
+  #card table{width:100%;border-collapse:collapse;font-size:clamp(9px,.7vw,11px)}
+  #card th{white-space:nowrap;font-weight:400;color:var(--mut);padding:0 4px 9px;text-align:center}
+  #card td{padding:7px 4px;text-align:center;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  #card td:first-child{text-align:right;font-weight:500}
+  #card tr.a td:first-child{color:var(--ind)} #card tr.o td:first-child{color:var(--org)}
+  #lead{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  #node{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:rgba(81,69,229,.18);pointer-events:none}
+  #node::after{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--ind);box-shadow:0 0 0 2px #fff}
+  #tip{position:absolute;pointer-events:none;font-size:11px;background:rgba(43,47,92,.9);color:#fff;padding:4px 8px;border-radius:5px;display:none;white-space:nowrap;z-index:6}
+  #hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap;pointer-events:none}
+  /* loader */
+  #load{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;flex-direction:column;
+        background:linear-gradient(135deg,#4fb2f6 0%,#8fc6ff 38%,#c9d3ff 62%,#a58cf5 82%,#7f5cec 100%);color:#fff;transition:opacity .9s ease}
+  #load.out{opacity:0;pointer-events:none}
+  #load .bx{background:rgba(255,255,255,.9);color:var(--navy);border-radius:10px;padding:38px 46px 30px;box-shadow:0 30px 80px rgba(40,40,120,.25);text-align:center}
+  #load .t{font-weight:700;font-size:clamp(20px,2.2vw,32px)} #load .t b{color:var(--ind)}
+  #load .s{font-size:13px;color:var(--mut);margin-top:6px}
+  #load .b{width:min(420px,64vw);height:5px;background:#e6e7f3;border-radius:5px;overflow:hidden;margin-top:30px}
+  #load .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ind),#8a7bff);transition:width .25s}
+  #load .r{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:9px;font-variant-numeric:tabular-nums}
+  #load .err{display:none;max-width:60vw;margin-top:16px;font-size:12px;color:#c0262d;direction:ltr}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"postprocessing":"https://cdn.jsdelivr.net/npm/postprocessing@6.39.6/build/index.js",
+"n8ao":"https://cdn.jsdelivr.net/npm/n8ao@2.1.1/dist/N8AO.js"}}
+</script>
+</head>
+<body>
+<div id="win">
+  <div id="hdr">
+    <h1><b>منطقة الرياض</b> منصة الرفاهية المكانية للخدمات الصحية</h1>
+    <nav id="nav">
+      <a id="nHome" class="on">الرئيسية</a>
+      <a id="nTour">جولة المستشفيات</a>
+      <a id="nWide">المنظر الشامل</a>
+      <a id="nClose">المنظر القريب</a>
+      <a id="nLight">إضاءة المساء</a>
+    </nav>
+    <div id="usr">
+      <span class="bell"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2b2f5c" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i></i></span>
+      <span class="me"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#2b2f5c" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>لمى</span>
+    </div>
+  </div>
+  <div id="map">
+    <canvas id="c"></canvas>
+    <div class="fade r"></div><div class="fade l"></div><div class="fade b"></div>
+    <svg id="lead"><line id="ln" stroke="#5145e5" stroke-width="1.2"/><circle id="lnEnd" r="2.5" fill="#5145e5"/></svg>
+    <div id="node"></div>
+    <div id="colR" class="col">
+      <div class="pn" id="p1"><h3>المنشآت الصحية حسب السعة السريرية</h3>
+        <div class="tabs" data-t="p1"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
+        <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
+      <div class="pn" id="p2"><h3>القرب من المركز المالي</h3>
+        <div class="tabs" data-t="p2"><span class="on" data-v="n">عدد المنشآت</span><span data-v="b">عدد الأسرّة</span></div>
+        <div class="meta"><span class="u"></span><span class="lg"></span></div><div class="ch"></div></div>
+    </div>
+    <div id="colL" class="col">
+      <div class="pn" id="p3" style="flex:1.15"><h3>أكبر المنشآت سعةً</h3>
+        <div class="meta"><span class="u">الوحدة: سرير</span><span class="lg"></span></div><div class="ch"></div></div>
+      <div class="pn" id="p4"><h3>حصة الأسرّة حسب حجم المنشأة</h3><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
+      <div class="pn" id="p5"><h3>المنشآت حسب البعد عن المركز المالي</h3><div class="dn"><div class="ch"></div><div class="dl"></div></div></div>
+    </div>
+    <div id="kpi">
+      <div class="k"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="#5145e5"/><path d="M14 1.5a8.5 8.5 0 0 1 8.5 8.5H14z" fill="#5145e5" opacity=".45"/></svg></div>
+        <div><b id="k1">—</b><small>إجمالي المنشآت الصحية</small></div></div>
+      <div class="k"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ff7a45" opacity=".25"/><circle cx="12" cy="12" r="4.5" fill="#ff7a45"/></svg></div>
+        <div><b id="k2">—</b><small>إجمالي الأسرّة (سرير)</small></div></div>
+    </div>
+    <div id="card"><h4><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="#2b2f5c"/></svg><span id="cn"></span></h4>
+      <table><thead><tr><th></th><th>القطاع</th><th>الأسرّة</th><th>الترتيب</th><th>البعد عن المركز</th></tr></thead><tbody id="ct"></tbody></table></div>
+    <div id="tip"></div>
+    <div id="hint">اسحب للتدوير · العجلة للتقريب · انقر على أي مستشفى لعرض بياناته</div>
+  </div>
+</div>
+
+<div id="load"><div class="bx">
+  <div class="t"><b>منطقة الرياض</b> · الرفاهية المكانية للخدمات الصحية</div>
+  <div class="s">لوحة متابعة ثلاثية الأبعاد</div>
+  <div class="b"><i id="lb"></i></div>
+  <div class="r"><span id="lt">تحميل المكتبات…</span><span id="lp">0٪</span></div>
+  <div class="err" id="lerr"></div>
+</div></div>
+<script>
+addEventListener('error',e=>{const x=document.getElementById('lerr');if(x){x.style.display='block';x.textContent='Error: '+(e.message||e.error||'')}});
+addEventListener('unhandledrejection',e=>{const x=document.getElementById('lerr');if(x){x.style.display='block';x.textContent='Error: '+(e.reason&&e.reason.message||e.reason)}});
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer,RenderPass,EffectPass,SMAAEffect,SMAAPreset,ToneMappingEffect,ToneMappingMode} from 'postprocessing';
+import {N8AOPostPass} from 'n8ao';
+
+const D='data/', $=id=>document.getElementById(id);
+const C={ind:'#5145e5',org:'#ff7a45',cyn:'#4fd4e6',yel:'#fbc63a',navy:'#2b2f5c',mut:'#8a8fae',line:'#e4e6f1'};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+// ---------- loader (byte-accurate)
+const lb=$('lb'), lt=$('lt'), lp=$('lp');
+const SIZES={"facade_Transmission.jpg": 109238, "geo.json": 1784670, "hosp_info.json": 11162, "htlo_nrm.jpg": 237218, "htlo_orm.jpg": 75010, "kit_A_nrm.jpg": 87253, "kit_A_orm.jpg": 44074, "kit_B_nrm.jpg": 87095, "kit_B_orm.jpg": 66318, "kit_C_nrm.jpg": 72828, "kit_C_orm.jpg": 48328, "logo_dallah.png": 104514, "logo_fakeeh.png": 27403, "logo_habib.png": 16186, "logo_kfsh.png": 172355, "logo_sgh.png": 48226, "logo_smc.png": 5953, "scene.json": 19823};
+const TOTAL=Object.values(SIZES).reduce((a,b)=>a+b,0); let gotBytes=0;
+const STAGE={lib:[0,4],dl:[4,76],build:[76,86],compile:[86,96],warm:[96,100]};
+function prog(stage,f,label){const [a,b]=STAGE[stage];const v=a+(b-a)*Math.min(1,Math.max(0,f));
+  lb.style.width=v.toFixed(1)+'%'; lp.textContent=Math.floor(v)+'٪'; if(label!==undefined) lt.textContent=label;}
+const mb=n=>(n/1048576).toFixed(1);
+function dlTick(){prog('dl',gotBytes/TOTAL,'تحميل البيانات  '+mb(gotBytes)+' / '+mb(TOTAL)+' MB');}
+async function fetchP(name,type){
+  const r=await fetch(D+name); if(!r.ok) throw new Error(name+' '+r.status);
+  if(!r.body){const b=await r.arrayBuffer(); gotBytes+=b.byteLength; dlTick(); return type==='json'?JSON.parse(new TextDecoder().decode(b)):new Blob([b]);}
+  const rd=r.body.getReader(); const parts=[];
+  for(;;){const {done,value}=await rd.read(); if(done) break; parts.push(value); gotBytes+=value.length; dlTick();}
+  const blob=new Blob(parts); return type==='json'?JSON.parse(await blob.text()):blob;
+}
+prog('lib',1,'تحميل البيانات…');
+
+// ---------- geometry pack decoder (zlib + byte-shuffle + zigzag delta)
+async function inflate(b64){
+  const s=atob(b64), u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i);
+  return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+}
+function unshuf(b,sz){const n=b.length/sz, o=new Uint8Array(b.length); for(let k=0;k<sz;k++){const off=k*n; for(let j=0;j<n;j++) o[j*sz+k]=b[off+j];} return o;}
+async function decodeMesh(e){
+  const pd=new Uint32Array(unshuf(await inflate(e.p),4).buffer), pos=new Float32Array(pd.length);
+  const a=[0,0,0]; for(let j=0;j<pd.length;j++){const u=pd[j], d=(u>>>1)^-(u&1), c=j%3; a[c]+=d; pos[j]=a[c]*e.s;}
+  const id=new Uint32Array(unshuf(await inflate(e.i),4).buffer), idx=e.i16?new Uint16Array(id.length):new Uint32Array(id.length);
+  let acc=0; for(let j=0;j<id.length;j++){const u=id[j]; acc+=(u>>>1)^-(u&1); idx[j]=acc;}
+  const r={pos,idx};
+  if(e.c) r.col=await inflate(e.c);
+  if(e.f) r.flag=await inflate(e.f);
+  if(e.u) r.uv=new Float32Array(unshuf(await inflate(e.u),4).buffer);
+  return r;
+}
+
+// ---------- renderer
+const mapEl=$('map'), canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,stencil:false,depth:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.toneMapping=THREE.NoToneMapping;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const MAPC=new THREE.Color(0xeef0f7); scene.background=MAPC.clone();
+scene.fog=new THREE.FogExp2(0xeef0f7,0.0085);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.45;
+
+// ---------- data
+const [S,HI,GP]=await Promise.all([fetchP('scene.json','json'),fetchP('hosp_info.json','json'),fetchP('geo.json','json')]);
+const LOGOS=['dallah','fakeeh','habib','kfsh','sgh','smc'];
+const BK=['kit_A','kit_B','kit_C','htlo'];
+const IB={}; await Promise.all([...LOGOS.map(k=>'logo_'+k+'.png'),'facade_Transmission.jpg',...BK.flatMap(k=>[k+'_nrm.jpg',k+'_orm.jpg'])].map(async n=>{IB[n]=await fetchP(n,'blob')}));
+const keys=Object.keys(S).filter(k=>S[k]&&S[k].v); const G={}; let built=0;
+for(const k of keys){
+  const m=await decodeMesh(GP[k]); const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(m.pos,3)); g.setIndex(new THREE.BufferAttribute(m.idx,1));
+  if(m.col) g.setAttribute('color',new THREE.BufferAttribute(m.col,3,true));
+  if(m.uv) g.setAttribute('uv',new THREE.BufferAttribute(m.uv,2));
+  if(m.flag) g.setAttribute('glassf',new THREE.BufferAttribute(m.flag,1,true));
+  g.computeVertexNormals(); g.computeBoundingSphere(); G[k]=g;
+  prog('build',++built/keys.length,'بناء المجسم…');
+}
+const tl=new THREE.TextureLoader();
+const tex=n=>new Promise((r,j)=>tl.load(URL.createObjectURL(IB[n]),r,undefined,j));
+
+// ---------- materials: white model city with lavender glass
+function glassPatch(mat){
+  mat.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float glassf; varying float vGlass;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvGlass=glassf;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vGlass;')
+      .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.74,0.77,0.90),vGlass);')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,0.15,vGlass);');
+  };
+}
+const white=(o={})=>new THREE.MeshStandardMaterial(Object.assign({color:0xf7f8fd,roughness:0.62,metalness:0,flatShading:true},o));
+const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
+const blockMat=white();
+blockMat.onBeforeCompile=sh=>{   // faint window rhythm on the block facades (triplanar, 170 m tile)
+  sh.uniforms.tWin={value:tW}; sh.uniforms.tile={value:0.17};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
+   .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz; vWN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tWin; uniform float tile; varying vec3 vWP; varying vec3 vWN;')
+   .replace('#include <color_fragment>',`#include <color_fragment>
+     vec3 n=abs(normalize(vWN)); float side=smoothstep(0.45,0.25,n.y);
+     vec2 uv = n.x>n.z ? vWP.zy/tile : vWP.xy/tile;
+     float w=smoothstep(0.35,0.65,texture2D(tWin,uv).r)*side;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.82,0.92),w*0.65);`);
+};
+const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
+add(G.blocks,blockMat);
+add(G.frame,white({color:0xe9ebf5,roughness:0.85}));
+add(G.ground,white({color:0xe6e8f3,roughness:0.95,flatShading:false}),{cast:false});
+const lmMat=white(); glassPatch(lmMat); add(G.landmarks,lmMat);
+add(G.stems,white());
+
+// hospital prisms: frosted white, fading to fully transparent at the top
+const hospInfo={};          // code → {pos (base centre), top, bm (building matrix), prism:[start,count]|null}
+{
+  const g=G.hosp, P=g.attributes.position, I=g.index.array, hrel=new Float32Array(P.count), v=new THREE.Vector3();
+  for(const [code,st,n] of S.hosp_ids){
+    const lo=new THREE.Vector3(1e9,1e9,1e9), hi=new THREE.Vector3(-1e9,-1e9,-1e9), vs=new Set();
+    for(let j=st;j<st+n;j++){const k=I[j]; vs.add(k); v.fromBufferAttribute(P,k); lo.min(v); hi.max(v);}
+    for(const k of vs) hrel[k]=(P.getY(k)-lo.y)/Math.max(hi.y-lo.y,1e-6);
+    hospInfo[code]={pos:new THREE.Vector3((lo.x+hi.x)/2,lo.y,(lo.z+hi.z)/2),top:hi.y,w:Math.min(hi.x-lo.x,hi.z-lo.z),prism:[st,n]};
+  }
+  g.setAttribute('hrel',new THREE.BufferAttribute(hrel,1));
+}
+function fadeMat(color,alpha,emi){
+  const m=new THREE.MeshStandardMaterial({color,transparent:true,depthWrite:false,roughness:0.35,side:THREE.DoubleSide,emissive:emi||0x000000,emissiveIntensity:emi?0.35:0});
+  m.onBeforeCompile=sh=>{
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float hrel; varying float vH;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvH=hrel;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vH;')
+      .replace('#include <color_fragment>',`#include <color_fragment>\ndiffuseColor.a*=${alpha.toFixed(2)}*pow(1.0-clamp(vH,0.0,1.0),1.5);`);
+  };
+  m.customProgramCacheKey=()=>'fade'+alpha;
+  return m;
+}
+const hospMesh=add(G.hosp,fadeMat(0xdde1f6,0.75),{cast:false}); hospMesh.renderOrder=2;
+
+// instanced towers and hospital buildings
+function instanced(g,mats,mat){
+  const im=new THREE.InstancedMesh(g,mat,mats.length); mats.forEach((m,i)=>im.setMatrixAt(i,m));
+  im.castShadow=true; im.receiveShadow=true; im.computeBoundingSphere(); scene.add(im); return im;
+}
+// towers + hospital buildings: low-poly shells baked in Blender; white model look, baked window relief, lavender glass from the mask
+async function bakedWhite(k){
+  const [n,o]=await Promise.all([tex(k+'_nrm.jpg'),tex(k+'_orm.jpg')]); for(const t of [n,o]) t.anisotropy=8;
+  const m=white({normalMap:n,roughnessMap:o,metalnessMap:o,roughness:1,metalness:0.6});
+  m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <metalnessmap_fragment>',
+    `#include <metalnessmap_fragment>
+     float gm=clamp(texture2D(metalnessMap,vMetalnessMapUv).b/0.55,0.0,1.0);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.74,0.77,0.90),gm);`); };
+  m.customProgramCacheKey=()=>'bakedWhite'; return m;
+}
+const BM={}; for(const k of BK) BM[k]=await bakedWhite(k);
+const kitMat=BM.htlo;
+for(const k of ['A','B','C']){const l=S.kafd_inst.filter(x=>x.kit===k).map(x=>new THREE.Matrix4().fromArray(x.m)); if(l.length) instanced(G['kit_'+k],l,BM['kit_'+k]);}
+G.htlo.computeBoundingBox(); const tb=G.htlo.boundingBox, tw=Math.max(tb.max.x-tb.min.x,tb.max.z-tb.min.z), th=tb.max.y-tb.min.y;
+const bigList=S.htower_inst.map(x=>{const m=new THREE.Matrix4().fromArray(x.m); const code=x.name.replace('T_','');
+  const p=new THREE.Vector3().setFromMatrixPosition(m), s=new THREE.Vector3().setFromMatrixScale(m);
+  if(!hospInfo[code]) hospInfo[code]={pos:p,top:p.y+th*s.y,prism:null}; hospInfo[code].bm=m; return m;});
+const htMesh=instanced(G.htlo,bigList,kitMat);
+const smallCodes=S.hosp_ids.map(x=>x[0]);
+const smallList=smallCodes.map(code=>{const h=hospInfo[code], s=h.w*0.8/tw;
+  const m=new THREE.Matrix4().compose(h.pos,new THREE.Quaternion(),new THREE.Vector3(s,s,s)); h.bm=m; return m;});
+const hsMesh=instanced(G.htlo,smallList,kitMat);
+
+// logos: original colours + glass
+const LOGO_CODE={dallah:'H089',fakeeh:'H041',habib:'H000',kfsh:'H002',sgh:'H036',smc:'H070'};
+const logoMeshes=[];
+for(const k of LOGOS){
+  if(!G['logo_'+k]) continue;
+  const t=await tex('logo_'+k+'.png'); t.colorSpace=THREE.SRGBColorSpace;
+  const solid=k==='habib'?0xe62328:null;
+  const m=new THREE.MeshPhysicalMaterial(Object.assign({roughness:0.12,metalness:0,clearcoat:1,clearcoatRoughness:0.03,transmission:0.3,thickness:0.2,ior:1.45,side:THREE.DoubleSide},
+     solid?{color:new THREE.Color(solid),emissive:new THREE.Color(solid),emissiveIntensity:0.08}:{map:t,alphaTest:0.4}));
+  const me=add(G['logo_'+k],m); me.userData.logo=k; logoMeshes.push(me);
+}
+
+// highlight: the selected hospital in indigo (building + its prism) with a node marker
+const hlMat=new THREE.MeshStandardMaterial({color:0x5145e5,roughness:0.35,metalness:0.1,emissive:0x2a1fb8,emissiveIntensity:0.35,flatShading:true});
+hlMat.normalMap=BM.htlo.normalMap; const hlB=new THREE.Mesh(G.htlo,hlMat); hlB.matrixAutoUpdate=false; hlB.castShadow=true; scene.add(hlB);
+const hlPM=fadeMat(0x5b50ef,0.95,0x3326d9); let hlP=null;
+
+// ---------- light
+const hemi=new THREE.HemisphereLight(0xf3f4ff,0xd5d8ea,1.15); scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,2.1); sun.castShadow=true;
+const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize.set(SM,SM);
+Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
+sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
+const LIGHTS={
+  day:{el:52,az:-140,sun:[0xffffff,2.1],hemi:[0xf3f4ff,0xd5d8ea,1.15],bg:0xeef0f7,fog:0.0085,env:0.45},
+  eve:{el:14,az:-110,sun:[0xffc9a8,2.6],hemi:[0xc9c6ff,0xb8b2d8,0.7],bg:0xe4e2f3,fog:0.0105,env:0.3}};
+let curLight='day';
+function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
+  const ctr=new THREE.Vector3(-10,0,3); sun.position.copy(ctr).addScaledVector(d,260); sun.target.position.copy(ctr); sun.target.updateMatrixWorld();
+  sun.color.set(L.sun[0]); sun.intensity=L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity=L.hemi[2];
+  scene.background.set(L.bg); scene.fog.color.set(L.bg); scene.fog.density=L.fog; scene.environmentIntensity=L.env;
+  $('nLight').textContent=n==='day'?'إضاءة المساء':'إضاءة النهار'; }
+
+// ---------- camera
+const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
+const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=0.07;
+controls.maxPolarAngle=Math.PI*0.47; controls.minDistance=1; controls.maxDistance=260;
+const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
+function view(tgt,dist,el,az){const t=tgt.clone(); const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
+const VIEWS={home:view(new THREE.Vector3(-15.5,0,2.8),36,38,0.32),
+  wide:(()=>{const c=S.cams.CAM_A_Wide_FullMap; return {pos:new THREE.Vector3(...c.pos).multiplyScalar(0.62),tgt:new THREE.Vector3(...c.focus)}})(),
+  close:(()=>{const c=S.cams.CAM_B_Close_Heart; return {pos:new THREE.Vector3(...c.pos),tgt:new THREE.Vector3(...c.focus)}})()};
+let anim=null;
+function fly(v,instant,ms=1700){ if(instant){cam.position.copy(v.pos);controls.target.copy(v.tgt);controls.update();return}
+  anim={t0:performance.now(),ms,from:{pos:cam.position.clone(),tgt:controls.target.clone()},to:v}; }
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+// ---------- post: N8AO (lavender ambient occlusion) + neutral tone mapping + SMAA
+const composer=new EffectComposer(renderer,{frameBufferType:THREE.HalfFloatType,multisampling:0});
+composer.addPass(new RenderPass(scene,cam));
+const n8ao=new N8AOPostPass(scene,cam,1,1);
+Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.2,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x3d4282)});
+composer.addPass(n8ao);
+composer.addPass(new EffectPass(cam,new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
+composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
+function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
+let rT=0; new ResizeObserver(()=>{resize(); clearTimeout(rT); rT=setTimeout(()=>{if(window.drawAll) drawAll();},150);}).observe(mapEl);
+
+// ---------- analytics (all computed from hosp_info + positions)
+const ALL=Object.entries(HI).map(([code,v])=>{const h=hospInfo[code]; const d=h?Math.hypot(h.pos.x-KAFD.x,h.pos.z-KAFD.z):null; return {code,...v,beds:v.beds||0,dist:d};});
+const NT=ALL.length, BEDS=ALL.reduce((s,x)=>s+x.beds,0), AVGB=BEDS/NT;
+const withD=ALL.filter(x=>x.dist!=null), AVGD=withD.reduce((s,x)=>s+x.dist,0)/withD.length;
+const RANK={}; [...ALL].sort((a,b)=>b.beds-a.beds).forEach((x,i)=>RANK[x.code]=i+1);
+const SZ=['حتى 100','101–250','251–500','أكثر من 500'], SZC=[C.cyn,C.ind,C.org,C.yel];
+const sz=b=>b<=100?0:b<=250?1:b<=500?2:3;
+const DB=['أقل من 5 كم','5–10 كم','10–20 كم','أكثر من 20 كم'], db=d=>d<5?0:d<10?1:d<20?2:3;
+$('k1').textContent=fmt(NT); $('k2').textContent=fmt(BEDS);
+
+const nice=m=>{const p=Math.pow(10,Math.floor(Math.log10(m||1))); const f=m/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p;};
+function bars(el,{cats,series,avg,avgLabel}){
+  const box=el.querySelector('.ch'), W=Math.max(box.clientWidth,120), H=Math.max(box.clientHeight,80), pl=34,pr=4,pt=12,pb=22, iw=W-pl-pr, ih=H-pt-pb;
+  const mx=nice(Math.max(...series.flatMap(s=>s.values),avg||0)*1.05);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="direction:ltr">`;
+  for(let i=0;i<=5;i++){const y=pt+ih-ih*i/5; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${C.line}" stroke-dasharray="${i?'2 3':''}"/><text x="${pl-5}" y="${y+3}" text-anchor="end">${fmt(mx*i/5)}</text>`;}
+  const gw=iw/cats.length, bw=Math.min(11,gw*0.62/series.length);
+  cats.forEach((c,ci)=>{const x0=pl+gw*ci+(gw-bw*series.length-(series.length-1)*2)/2;
+    series.forEach((se,si)=>{const v=se.values[ci], h=ih*v/mx; s+=`<rect class="bar" style="animation-delay:${(ci*series.length+si)*35}ms" x="${x0+si*(bw+2)}" y="${pt+ih-h}" width="${bw}" height="${Math.max(h,0)}" fill="${se.color}"><title>${se.name}: ${fmt(v)}</title></rect>`;});
+    const lab=typeof c==='function'?c(gw):c; s+=`<text x="${pl+gw*ci+gw/2}" y="${H-8}" text-anchor="middle" direction="rtl">${lab}</text>`;});
+  if(avg){const y=pt+ih-ih*avg/mx; s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${C.org}" stroke-dasharray="4 3"/><text x="${W-pr}" y="${y-4}" text-anchor="start" direction="rtl" style="fill:${C.org};stroke:#f6f7fc;stroke-width:3;paint-order:stroke">${avgLabel}</text>`;}
+  el.querySelector('.ch').innerHTML=s+'</svg>';
+  const lg=el.querySelector('.lg'); if(lg) lg.innerHTML=series.length>1?series.map(x=>`<span><i style="background:${x.color}"></i>${x.name}</span>`).join(''):'';
+}
+function rose(el,items){
+  const tot=items.reduce((s,x)=>s+x.value,0), vmax=Math.max(...items.map(x=>x.value)), R0=22, R1=33, R2=50;
+  let a=-Math.PI/2, s=`<svg viewBox="-52 -52 104 104">`;
+  const P=(r,t)=>`${(r*Math.cos(t)).toFixed(2)} ${(r*Math.sin(t)).toFixed(2)}`;
+  items.forEach((x,i)=>{const da=2*Math.PI*x.value/tot; if(da<=0) return; const r=R1+(R2-R1)*Math.sqrt(x.value/vmax), b=a+da-0.0001, lg=da>Math.PI?1:0;
+    s+=`<path class="seg" style="animation-delay:${i*70}ms" fill="${x.color}" d="M${P(R0,a)} L${P(r,a)} A${r} ${r} 0 ${lg} 1 ${P(r,b)} L${P(R0,b)} A${R0} ${R0} 0 ${lg} 0 ${P(R0,a)}Z"><title>${x.name}: ${fmt(x.value)}</title></path>`; a+=da;});
+  s+=`<circle r="${R0-1}" fill="#fff" opacity=".9"/></svg>`;
+  el.querySelector('.ch').innerHTML=s;
+  el.querySelector('.dl').innerHTML=items.map(x=>`<div><b>${(100*x.value/tot).toFixed(2)}%</b><span><i style="background:${x.color}"></i>${x.name}</span></div>`).join('');
+}
+const TABS={p1:'n',p2:'n'};
+function drawP1(){const m=TABS.p1, val=x=>m==='n'?1:x.beds;
+  const ser=[['حكومي',C.ind],['خاص',C.org]].map(([n,c])=>({name:n,color:c,values:SZ.map((_,i)=>ALL.filter(x=>x.sector===n&&sz(x.beds)===i).reduce((s,x)=>s+val(x),0))}));
+  $('p1').querySelector('.u').textContent='الوحدة: '+(m==='n'?'منشأة':'سرير'); bars($('p1'),{cats:SZ,series:ser});}
+function drawP2(){const m=TABS.p2, val=x=>m==='n'?1:x.beds;
+  const ser=SZ.map((n,i)=>({name:n,color:SZC[i],values:DB.map((_,j)=>withD.filter(x=>sz(x.beds)===i&&db(x.dist)===j).reduce((s,x)=>s+val(x),0))}));
+  $('p2').querySelector('.u').textContent='الوحدة: '+(m==='n'?'منشأة':'سرير'); bars($('p2'),{cats:DB,series:ser});}
+function drawP3(){const top=[...ALL].sort((a,b)=>b.beds-a.beds).slice(0,5);
+  const short=(n,gw)=>{const w=n.replace(/^(مستشفى|مدينة|مجمع)\s+/,'').split(' '); return gw<78?(/^(الملك|الأمير)$/.test(w[0])?w[1]:w[0]):w.slice(0,2).join(' ');};
+  bars($('p3'),{cats:top.map(x=>gw=>short(x.name,gw)),series:[{name:'الأسرّة',color:C.ind,values:top.map(x=>x.beds)}],avg:AVGB,avgLabel:'متوسط المنطقة '+fmt(AVGB)});}
+function drawP4(){rose($('p4'),SZ.map((n,i)=>({name:n+' سرير',color:SZC[i],value:ALL.filter(x=>sz(x.beds)===i).reduce((s,x)=>s+x.beds,0)})));}
+function drawP5(){rose($('p5'),DB.map((n,j)=>({name:n,color:[C.ind,C.cyn,C.org,C.yel][j],value:withD.filter(x=>db(x.dist)===j).length})));}
+window.drawAll=()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5();};
+document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',e=>{const v=e.target.dataset.v; if(!v) return;
+  TABS[t.dataset.t]=v; t.querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.v===v)); (t.dataset.t==='p1'?drawP1:drawP2)();}));
+
+// ---------- selection: indigo building + popup card + leader line
+let sel=null;
+function select(code){
+  const h=hospInfo[code], x=ALL.find(a=>a.code===code); if(!h||!x) return; sel=code;
+  const m=h.bm.clone().multiply(new THREE.Matrix4().makeScale(1.02,1.02,1.02)); hlB.matrix.copy(m); hlB.matrixWorldNeedsUpdate=true; hlB.visible=true;
+  if(hlP){scene.remove(hlP); hlP.geometry.dispose(); hlP=null;}
+  if(h.prism){const g=new THREE.BufferGeometry(); for(const k of ['position','normal','hrel']) g.setAttribute(k,G.hosp.attributes[k]);
+    g.setIndex(Array.from(G.hosp.index.array.slice(h.prism[0],h.prism[0]+h.prism[1]))); hlP=new THREE.Mesh(g,hlPM); hlP.renderOrder=3; scene.add(hlP);}
+  const nS=ALL.filter(a=>a.sector===x.sector).length;
+  $('cn').textContent=x.name;
+  $('ct').innerHTML=`<tr class="a"><td>المنشأة</td><td>${x.sector}</td><td>${fmt(x.beds)}</td><td>${RANK[code]}</td><td>${x.dist!=null?x.dist.toFixed(1)+' كم':'—'}</td></tr>
+    <tr class="o"><td>متوسط الرياض</td><td>${nS} منشأة</td><td>${fmt(AVGB)}</td><td>من ${NT}</td><td>${AVGD.toFixed(1)} كم</td></tr>`;
+}
+const nodeEl=$('node'), ln=$('ln'), lnEnd=$('lnEnd'), cardEl=$('card');
+function updateLead(){
+  if(!sel){nodeEl.style.display='none';ln.style.display='none';lnEnd.style.display='none';return}
+  const h=hospInfo[sel], p=new THREE.Vector3(h.pos.x,h.prism?h.top*0.62:h.top,h.pos.z).project(cam);
+  const W=mapEl.clientWidth,H=mapEl.clientHeight, x=(p.x+1)/2*W, y=(1-p.y)/2*H, vis=p.z<1&&x>0&&x<W&&y>0&&y<H;
+  nodeEl.style.display=ln.style.display=lnEnd.style.display=vis?'':'none'; if(!vis) return;
+  nodeEl.style.left=x+'px'; nodeEl.style.top=y+'px';
+  const r=cardEl.getBoundingClientRect(), mr=mapEl.getBoundingClientRect();
+  const L=r.left-mr.left,T=r.top-mr.top,R=L+r.width,B=T+r.height;
+  const ax=Math.min(Math.max(x,L),R), ay=Math.min(Math.max(y,T),B);
+  ln.setAttribute('x1',x);ln.setAttribute('y1',y);ln.setAttribute('x2',ax);ln.setAttribute('y2',ay);
+  lnEnd.setAttribute('cx',ax);lnEnd.setAttribute('cy',ay);
+}
+
+// ---------- picking
+const ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), tip=$('tip');
+function pick(ev){
+  const r=canvas.getBoundingClientRect(); mouse.set((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height)*2+1); ray.setFromCamera(mouse,cam);
+  const hits=ray.intersectObjects([hospMesh,htMesh,hsMesh,hlB,...logoMeshes],false); if(!hits.length) return null; const h=hits[0];
+  if(h.object===hospMesh){const fi=h.faceIndex*3; const q=S.hosp_ids.find(x=>fi>=x[1]&&fi<x[1]+x[2]); return q?q[0]:null}
+  if(h.object===htMesh) return S.htower_inst[h.instanceId].name.replace('T_','');
+  if(h.object===hsMesh) return smallCodes[h.instanceId];
+  if(h.object===hlB) return sel;
+  if(h.object.userData.logo) return LOGO_CODE[h.object.userData.logo];
+  return null;
+}
+let down=null;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]; stopTour();});
+canvas.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4) return; const c=pick(e); if(c&&HI[c]) select(c); });
+let lastMove=0;
+canvas.addEventListener('pointermove',e=>{const now=performance.now(); if(now-lastMove<60) return; lastMove=now;
+  const c=pick(e), r=mapEl.getBoundingClientRect();
+  if(c&&HI[c]){tip.style.display='block';tip.textContent=HI[c].name;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';canvas.style.cursor='pointer'}
+  else{tip.style.display='none';canvas.style.cursor='grab'}});
+
+// ---------- nav
+const navOn=id=>document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.id===id));
+let tourId=0;
+function stopTour(){ if(tourId>0){tourId=-tourId; navOn('');} }
+async function tour(){
+  const id=Math.abs(tourId)+1; tourId=id; navOn('nTour');
+  const stops=[...LOGOS.map(k=>LOGO_CODE[k]),...S.htower_inst.map(x=>x.name.replace('T_',''))].filter((c,i,a)=>HI[c]&&hospInfo[c]&&a.indexOf(c)===i);
+  for(let i=0;tourId===id;i++){const c=stops[i%stops.length]; select(c);
+    fly(view(hospInfo[c].pos,13,34,0.32+i*0.55),false,2200); await new Promise(r=>setTimeout(r,5200));}
+}
+$('nHome').onclick=()=>{stopTour();navOn('nHome');fly(VIEWS.home);select('H002');};
+$('nTour').onclick=()=>tourId>0?(stopTour(),navOn('nHome')):tour();
+$('nWide').onclick=()=>{stopTour();navOn('nWide');fly(VIEWS.wide);};
+$('nClose').onclick=()=>{stopTour();navOn('nClose');fly(VIEWS.close);};
+$('nLight').onclick=()=>applyLight(curLight==='day'?'eve':'day');
+
+// ---------- start: compile + warm-up behind the loader, then reveal
+resize(); applyLight('day'); fly(VIEWS.home,true); select('H002');
+drawP3(); drawP1(); drawP2(); drawP4(); drawP5();   // drawn now so the bars animate when the loader fades
+prog('compile',0,'تجهيز الظلال والإضاءة…');
+await new Promise(r=>requestAnimationFrame(r));
+try{ if(renderer.compileAsync) await renderer.compileAsync(scene,cam); else renderer.compile(scene,cam); }catch(e){ console.warn(e); }
+prog('compile',1,'تسخين المشهد…');
+for(let i=0;i<3;i++){ controls.update(); composer.render(0.016); prog('warm',(i+1)/3); await new Promise(r=>requestAnimationFrame(r)); }
+prog('warm',1,'جاهز');
+const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
+// replay the chart animations at reveal
+setTimeout(()=>{drawP3(); drawP1(); drawP2(); drawP4(); drawP5();},250);
+
+renderer.setAnimationLoop(()=>{
+  if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
+    cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
+  controls.update(); composer.render(); updateLead();
+});
+</script>
+</body>
+</html>
