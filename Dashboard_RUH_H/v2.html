@@ -335,7 +335,8 @@
   .vc .fi{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
   .vc:hover .fi,.vc.turn .fi{transform:rotateY(180deg)}
   .vc .ff,.vc .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;padding:8px 6px;box-sizing:border-box}
-  .vc .bk{transform:rotateY(180deg);justify-content:center;gap:8px;border-radius:14px;background:rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(40,50,70,.12)}
+  .vc .bk{transform:rotateY(180deg);justify-content:flex-start;padding-top:34px!important;gap:8px}   /* the back is the same frosted shape, seen mirrored */
+  .vc .bk > *:not(.fr){position:relative;z-index:1}
   .vc .bk h6{font-size:11px!important;margin:0!important} .vc .bk .lgd,.vc .bk .dl{display:flex!important;width:100%!important}
   .vc .bk #lgB{display:grid!important}
   .vc .tg{position:absolute;top:4px;left:8px;font-size:12px;color:#2b2f5c;opacity:.55;cursor:pointer}
@@ -1286,7 +1287,7 @@ function buildFrost(){ let html='';
     for(const dd of DG) for(const poly of dd.p){ const r=poly[0]; let q=''; for(let j=0;j<r.length;j+=2){ const [a,b]=P(r[j],r[j+1]); x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); q+=(j?'L':'M')+a.toFixed(1)+' '+b.toFixed(1); } d+=q+'Z'; }
     // Lama's drawn card: the region outline joined to a disc on its east side; fitted once to the region outline so it sits exactly under the map
     const fr2=f.parentElement.getBoundingClientRect(), top=mr.top-fr2.top, left=mr.left-fr2.left, mw=x1-x0, tall=v.id==='vc4', sc=tall?mw/1271:mw*0.000748, sx=tall?x0:x0+mw*(0.0010), sy=tall?y0:y0+mw*(0.0000), wid=Math.max(w,sx+(tall?1273:1869)*sc), hgt=Math.max(h,sy+(tall?1736:1275)*sc);
-    f.style.left=left+'px'; f.style.top=top+'px'; f.style.width=wid+'px'; f.style.height=hgt+'px'; f.style.clipPath=`url(#fc${i})`;
+    for(const g of [f,v.querySelector('.bk .frb')]) if(g){ g.style.left=left+'px'; g.style.top=top+'px'; g.style.width=wid+'px'; g.style.height=hgt+'px'; g.style.clipPath=`url(#fc${i})`; }
     html+=`<clipPath id="fc${i}"><path transform="translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${sc.toFixed(5)}) ${tall?'translate(-243.5 112.5)':'translate(983 -3898)'}" d="${tall?CARD7_D:CARD_D}" fill-rule="evenodd" clip-rule="evenodd"/></clipPath>`; });
   FDEF.innerHTML=`<defs>${html}</defs>`; }
 new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
@@ -1306,7 +1307,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   const keys={vc1:$('lgB'),vc2:$('lgZ'),vc3:$('pD').querySelector('.lgd'),vc4:$('p5dl')};
   const ttl={vc1:'البلديات',vc2:'النطاقات',vc3:'الكثافة السكانية للأحياء',vc4:'مؤشر الكثافة الاتجاهية'};
   document.querySelectorAll('#vrow .vc').forEach(v=>{ const fi=document.createElement('div'); fi.className='fi'; const ff=document.createElement('div'); ff.className='ff';
-    while(v.firstChild) ff.appendChild(v.firstChild); const bk=document.createElement('div'); bk.className='bk'; bk.innerHTML=`<h6>${ttl[v.id]}</h6>`; bk.appendChild(keys[v.id]);
+    while(v.firstChild) ff.appendChild(v.firstChild); const bk=document.createElement('div'); bk.className='bk'; bk.innerHTML=`<div class="fr frb"></div><h6>${ttl[v.id]}</h6>`; bk.appendChild(keys[v.id]);
     const tg=document.createElement('span'); tg.className='tg'; tg.textContent='↻'; ff.appendChild(tg);
     fi.append(ff,bk); v.appendChild(fi); v.addEventListener('click',e=>{ if(e.target.closest('path[data-k],button')) return; v.classList.toggle('turn'); }); });
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
