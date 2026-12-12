@@ -271,6 +271,8 @@
   #colR{right:58px!important}
   .lb4 .dot{width:5px;height:5px;border-radius:50%;flex:none;display:block}
   .win3 .h3t h2 b{color:#2f9e5a!important;text-shadow:none!important} .win3 .h3t h2 b.p{color:#1f8f9a!important} .win3 .h3t .tg{color:#084439!important}
+  .lb4 .slot{width:42px;flex:none;display:flex;align-items:center} .lb4.r .slot{justify-content:flex-start} .lb4.l .slot{justify-content:flex-end}   /* fixed slot → every text line starts at the same x */
+  .lb4.r .tx{text-align:left!important;align-items:flex-start!important} .lb4.l .tx{text-align:right!important;align-items:flex-end!important}
   #zr{writing-mode:vertical-lr;direction:rtl;width:18px;height:150px;accent-color:#084439;cursor:pointer}
   #zv{font-size:9.5px;color:#2b2f5c;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
@@ -946,7 +948,7 @@ function drawLogos(){
       const ex=edge;
       lines+=`<path d="M${ex} ${by} C ${(ex+o.px)/2} ${by}, ${(ex+o.px)/2} ${o.py}, ${o.px} ${o.py}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width=".9"/><circle cx="${o.px}" cy="${o.py}" r="2.6" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
       html+=`<div class="lb4 ${right?'r':'l'}" style="${right?'left':'right'}:${(right?edge:W-edge).toFixed(0)}px;top:${by.toFixed(0)}px" title="${nm.full}${x.depts?' — الأقسام: '+x.depts.join(' · '):''}">
-        ${hasLogo?`<div class="bd" style="width:${2*r}px;height:${2*r}px;border-color:${col}">${inner}</div>`:`<i class="dot" style="background:${col}"></i>`}
+        <div class="slot">${hasLogo?`<div class="bd" style="width:${2*r}px;height:${2*r}px;border-color:${col}">${inner}</div>`:`<i class="dot" style="background:${col}"></i>`}</div>
         <div class="tx"><b>${nm.short}</b><span class="pill">${fmt(x.beds)} سرير <i>|</i> فئة ${HCLS(x.beds)} <i>|</i> ${dist}</span></div></div>`; }); }
   lines+='</svg>';
   const leg=`<div class="leg4"><span><i style="background:#3fae5f"></i>الغالب حكومي</span><span><i style="background:#1f9aa6"></i>الغالب خاص</span><span><i style="background:#f3f4f5;border:1px solid #d6d8dd"></i>لا منشآت</span><span><b style="color:#000">12</b> الرقم الأسود = عدد المنشآت الصحية في الحي</span><span style="color:#7a7f8c">قوة اللون = عدد المنشآت في الحي</span><span style="color:#7a7f8c">فئة المستشفى: A ≥500 سرير · B 250–499 · C 100–249 · D أقل من 100</span></div>
