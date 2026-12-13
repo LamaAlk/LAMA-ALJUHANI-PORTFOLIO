@@ -335,7 +335,8 @@
   body.pv #cctl{display:none!important}
   /* page 2 = Lama's design: the four tilted cards replace the live card row */
   #p2cards{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,calc(100vh * 1404 / 1077));aspect-ratio:1404/1077;pointer-events:none;z-index:6;display:none}   /* stage keeps the slide's proportions */
-  body.pv #win:not(.intro) #p2cards{display:block} body.pv #vrow{display:none!important}
+  body.pv #win:not(.intro) #p2cards{display:block}
+  body.pv #win > *:not(#p2cards){visibility:hidden!important} body.pv #win{background:#fff}   /* page 2 shows only Lama's cards */ body.pv #vrow{display:none!important}
   #p2cards .c2{position:absolute;width:20.85%;height:auto;opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
   body.pv #p2cards .c2{opacity:1;transform:none}
   #c2dir{left:2.5%;top:46.9%;transition-delay:.05s} #c2rng{left:27.1%;top:59.6%;transition-delay:.15s} #c2den{left:53.1%;top:60.8%;transition-delay:.25s} #c2mun{left:77.3%;top:47.1%;transition-delay:.35s}
@@ -1303,7 +1304,14 @@ async function ensureSat(){ if(satMesh||satBusy) return; satBusy=true;
   const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
   const W=bb.max.x-bb.min.x, H=bb.max.z-bb.min.z, g=new THREE.PlaneGeometry(W,H,96,96).rotateX(-Math.PI/2).translate((bb.min.x+bb.max.x)/2,0.006,(bb.min.z+bb.max.z)/2);
   const P=g.attributes.position, UV=g.attributes.uv; for(let i=0;i<P.count;i++){ const [mx,my]=merc(...LL(P.getX(i),P.getZ(i)),Z); UV.setXY(i,(mx-tx0)/(tx1-tx0+1),1-(my-ty0)/(ty1-ty0+1)); }
-  satMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,toneMapped:false,fog:false})); satMesh.renderOrder=-1; satMesh.visible=satOn; scene.add(satMesh); satBusy=false; }
+  /* the region shapefile cuts the imagery: a mask drawn from the district polygons in the plane's own (linear) space */
+  const mk=document.createElement('canvas'); mk.width=2048; mk.height=Math.round(2048*H/W); const mx=mk.getContext('2d'); mx.fillStyle='#fff';
+  const MX=x=>(x-bb.min.x)/W*mk.width, MZ=z=>(z-bb.min.z)/H*mk.height;
+  for(const d of DG) for(const poly of d.p){ mx.beginPath(); for(const r of poly){ for(let j=0;j<r.length;j+=2){ const X=MX(r[j]),Y=MZ(r[j+1]); if(j) mx.lineTo(X,Y); else mx.moveTo(X,Y); } mx.closePath(); } mx.fill('evenodd'); }
+  const UV1=new Float32Array(P.count*2); for(let i=0;i<P.count;i++){ UV1[i*2]=(P.getX(i)-bb.min.x)/W; UV1[i*2+1]=1-(P.getZ(i)-bb.min.z)/H; }
+  g.setAttribute('uv1',new THREE.BufferAttribute(UV1,2));
+  const mtex=new THREE.CanvasTexture(mk); mtex.channel=1;
+  satMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,alphaMap:mtex,alphaTest:0.5,toneMapped:false,fog:false})); satMesh.renderOrder=-1; satMesh.visible=satOn; scene.add(satMesh); satBusy=false; }
 function setSat(on){ satOn=on; if(on) ensureSat(); if(satMesh) satMesh.visible=on;
   scene.traverse(o=>{ const bld=(o.isInstancedMesh&&o!==bufMesh)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||logoMeshes.includes(o)||DIS.includes(o);
     if(bld) o.visible=!on; });
