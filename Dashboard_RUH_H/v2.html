@@ -1586,6 +1586,9 @@ function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(
   let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=(12+26*Math.min(1,m*2.2))/S, ex=KT.x+ux*len, ez=KT.z+uz*len, ang=Math.atan2(uz,ux)*180/Math.PI, a=1.6/S;
     g+=`<line x1="${KT.x}" y1="${KT.z}" x2="${ex.toFixed(3)}" y2="${ez.toFixed(3)}" stroke="#5a2323" stroke-width="${(0.55/S).toFixed(3)}" stroke-linecap="round"/><path d="M0 ${-a} L${a*1.9} 0 L0 ${a}z" fill="#5a2323" transform="translate(${ex.toFixed(3)} ${ez.toFixed(3)}) rotate(${ang.toFixed(1)})"/><circle cx="${KT.x}" cy="${KT.z}" r="${(0.9/S).toFixed(3)}" fill="#1f5a2e"/>`; }
+  /* facility count in each direction (quadrant around King Salman Park) */
+  { const Qn=[0,0,0,0]; for(const f of FACF) Qn[qOf(f.x,f.z)]++; const P=[[1,-1],[-1,-1],[-1,1],[1,1]], u=1/S;
+    g+=`<g style="font-family:Alexandria,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:${(1.6*u).toFixed(3)}px;stroke-linejoin:round" text-anchor="middle">`+Qn.map((n,k)=>{ const x=KT.x+P[k][0]*30*u, y=KT.z+P[k][1]*30*u; return `<text x="${x.toFixed(3)}" y="${y.toFixed(3)}" style="font-weight:800;font-size:${(7*u).toFixed(3)}px;fill:#1d2130">${fmt(n)}</text><text x="${x.toFixed(3)}" y="${(y+5*u).toFixed(3)}" style="font-weight:600;font-size:${(3.6*u).toFixed(3)}px;fill:#3c4150">${QN[k]}</text>`; }).join('')+`</g>`; }
   $('c2dir').querySelector('.ov svg').innerHTML=g;
   p2fit(); }
 { let q=0; const again=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; p2draw(); }); };
