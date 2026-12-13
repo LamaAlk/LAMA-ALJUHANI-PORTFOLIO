@@ -836,7 +836,7 @@ let curLight='day', baseFog=0.0024;
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
   sunDir.copy(d); fitSun(true); buildEnv(L);
   sun.color.set(L.sun[0]); sun.intensity=L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity=L.hemi[2];
-  scene.background.set(L.bg); scene.fog.color.set(L.fogc||L.bg); scene.fog.density=L.fog; baseFog=L.fog; scene.environmentIntensity=L.env;
+  if(scene.background&&scene.background.isColor){ scene.background.set(L.bg); scene.fog.color.set(L.fogc||L.bg); } else { savedBg=new THREE.Color(L.bg); savedFog=new THREE.Color(L.fogc||L.bg); } scene.fog.density=L.fog; baseFog=L.fog; scene.environmentIntensity=L.env;
   $('nLight').querySelector('.tip').textContent=n==='day'?'ظلال العصر':'الغروب'; }
 // shadow camera follows the view: tight frustum near the ground → crisp long shadows between the buildings
 const sunDir=new THREE.Vector3(0,1,0), sunC=new THREE.Vector3(1e9,0,0); let sunR=0;
@@ -1486,7 +1486,14 @@ let farRes=null; const NEAR_PR=Math.min(devicePixelRatio,1.5);
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
   renderer.setPixelRatio(far?1500/Math.max(1,mapEl.clientWidth):NEAR_PR); resize(); }
 addEventListener('resize',()=>{ farRes=null; });
+/* page 1 background: Lama's soft light gradient (white top-right → light grey bottom-left) */
+const introBgTex=new THREE.TextureLoader().load('data/bg_intro.jpg'); introBgTex.colorSpace=THREE.SRGBColorSpace;
+let introBgOn=null, savedBg=null, savedFog=null;
+function introBackground(){ const on=PAGE===0; if(on===introBgOn) return; introBgOn=on;
+  if(on){ savedBg=scene.background&&scene.background.isColor?scene.background.clone():savedBg; savedFog=scene.fog.color.clone(); scene.background=introBgTex; scene.fog.color.set(0xf1f1f1); }
+  else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
+  introBackground();
   farResolution(); { const hl=holdMode&&!anim; controls.minDistance=hl?150:25; controls.maxDistance=hl?250:700; }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
