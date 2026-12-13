@@ -1385,8 +1385,8 @@ async function ensureSat(){ if(satMesh||satBusy) return; satBusy=true;
   g.setAttribute('uv1',new THREE.BufferAttribute(UV1,2));
   const mtex=new THREE.CanvasTexture(mk); mtex.channel=1;
   satMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,alphaMap:mtex,alphaTest:0.5,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6})   /* drawn clearly above the floor: no z-fighting stripes */); satMesh.renderOrder=-1; satMesh.visible=satOn; scene.add(satMesh); satBusy=false; }
-function setSat(on){ satOn=on; if(on) ensureSat(); if(satMesh) satMesh.visible=on;
-  scene.traverse(o=>{ const bld=(o.isInstancedMesh&&o!==bufMesh)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||logoMeshes.includes(o)||DIS.includes(o);
+function setSat(on,keepFac){ satOn=on; if(on) ensureSat(); if(satMesh) satMesh.visible=on;
+  scene.traverse(o=>{ const bld=(!keepFac&&o.isInstancedMesh&&o!==bufMesh&&o!==clTube)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||logoMeshes.includes(o)||DIS.includes(o);
     if(bld) o.visible=!on; });
   hlB.visible=!on&&!!sel; document.body.classList.toggle('sat',on); }
 setCards('v');
@@ -1466,7 +1466,7 @@ function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev
     later(1500,()=>{ setHold(!(FZ||FB)); if(holdMode) fly(holdView(),false,3200); else { wideLock=false; wideMode=false; lastUser=performance.now(); fly(VIEWS.home,false,3200); } }); }
   if((n===1||n===2)&&prev>=1){ W.classList.remove('intro','introT'); document.body.classList.add('swap');   // cards cross-fade: visual <-> statistics
     later(450,()=>{ setCards(n===1?'v':'s'); document.body.classList.remove('swap'); }); }
-  setSat(n===2);
+  setSat(n===2||n===1, n===1);   /* page 2: imagery under the health-facility buildings only; page 3: imagery alone */
   if(n===3) drawLogos();
   if(n===4){ document.body.classList.remove('pv','ps'); W.classList.remove('intro','introT'); viewOffT=0; setHold(false); stopTour(); clusterShow(true); } }
 function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
@@ -1588,7 +1588,7 @@ function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(
     g+=`<line x1="${KT.x}" y1="${KT.z}" x2="${ex.toFixed(3)}" y2="${ez.toFixed(3)}" stroke="#5a2323" stroke-width="${(0.55/S).toFixed(3)}" stroke-linecap="round"/><path d="M0 ${-a} L${a*1.9} 0 L0 ${a}z" fill="#5a2323" transform="translate(${ex.toFixed(3)} ${ez.toFixed(3)}) rotate(${ang.toFixed(1)})"/><circle cx="${KT.x}" cy="${KT.z}" r="${(0.9/S).toFixed(3)}" fill="#1f5a2e"/>`; }
   /* facility count in each direction (quadrant around King Salman Park) */
   { const Qn=[0,0,0,0]; for(const f of FACF) Qn[qOf(f.x,f.z)]++; const P=[[1,-1],[-1,-1],[-1,1],[1,1]], u=1/S;
-    g+=`<g style="font-family:Alexandria,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:${(1.6*u).toFixed(3)}px;stroke-linejoin:round" text-anchor="middle">`+Qn.map((n,k)=>{ const x=KT.x+P[k][0]*30*u, y=KT.z+P[k][1]*30*u; return `<text x="${x.toFixed(3)}" y="${y.toFixed(3)}" style="font-weight:800;font-size:${(7*u).toFixed(3)}px;fill:#1d2130">${fmt(n)}</text><text x="${x.toFixed(3)}" y="${(y+5*u).toFixed(3)}" style="font-weight:600;font-size:${(3.6*u).toFixed(3)}px;fill:#3c4150">${QN[k]}</text>`; }).join('')+`</g>`; }
+    g+=`<g style="font-family:Alexandria,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:${(1*u).toFixed(3)}px;stroke-linejoin:round" text-anchor="middle">`+Qn.map((n,k)=>{ const x=KT.x+P[k][0]*21*u, y=KT.z+P[k][1]*21*u; return `<text x="${x.toFixed(3)}" y="${y.toFixed(3)}" style="font-weight:800;font-size:${(4.2*u).toFixed(3)}px;fill:#1d2130">${fmt(n)}</text><text x="${x.toFixed(3)}" y="${(y+3.2*u).toFixed(3)}" style="font-weight:600;font-size:${(2.4*u).toFixed(3)}px;fill:#3c4150">${QN[k]}</text>`; }).join('')+`</g>`; }
   $('c2dir').querySelector('.ov svg').innerHTML=g;
   p2fit(); }
 { let q=0; const again=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; p2draw(); }); };
@@ -1666,7 +1666,7 @@ function introBackground(){ const mode=(PAGE===0||PAGE===1||PAGE===4)?'intro':''
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
   introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
-  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?5:hl?150:25; controls.maxDistance=cf?10:hl?250:700; }   /* held range applies once the camera has arrived */
+  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?5:hl?150:25; controls.maxDistance=cf?10:hl?250:700; controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
