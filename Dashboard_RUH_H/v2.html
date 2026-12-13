@@ -479,7 +479,7 @@
     </div>
     <div id="zlab" aria-live="polite"></div>
     <div id="clCap" aria-live="polite">
-      <div class="hd"><div class="t">استعراض العناقيد</div><div class="nav"><button id="clPrev" title="السابق">›</button><button id="clPlay" title="إيقاف / تشغيل">❚❚</button><button id="clNext" title="التالي">‹</button></div></div>
+      <div class="hd"><div class="t">استعراض العناقيد</div><div class="nav"><button id="clPrev" title="السابق">›</button><button id="clPlay" title="تشغيل الجولة / إيقافها">▶</button><button id="clNext" title="التالي">‹</button></div></div>
       <div class="n"></div><div class="d"></div>
       <div class="kp"><div><b id="clK1"></b><span>منشأة</span></div><div><b id="clK2"></b><span>حكومي</span></div><div><b id="clK3"></b><span>خاص</span></div><div><b id="clK4"></b><span>أحياء</span></div></div>
       <div class="sec">القطاع</div><div class="bar"><i id="clGov"></i><i id="clPrv"></i></div>
@@ -1611,7 +1611,7 @@ function clusterShow(on){ clOn=on; clTimers.forEach(clearTimeout); clTimers=[];
     clIdx=0; clusterStep(); }
   else { bufMesh.visible=clBufWas; clMat.color.set(0x084439); clMat.opacity=0.75; wideLock=false; ZCLIP.on.value=0; applyFilter(); } }
 function clusterGo(d){ clTimers.forEach(clearTimeout); clTimers=[]; clIdx=Math.max(0,clIdx-1+d); clusterStep(); }
-let clPaused=false;
+let clPaused=true;   /* no automatic tour: the arrows move between clusters */
 $('clPrev').onclick=()=>clusterGo(-1); $('clNext').onclick=()=>clusterGo(1);
 $('clPlay').onclick=()=>{ clPaused=!clPaused; $('clPlay').textContent=clPaused?'▶':'❚❚'; if(!clPaused) clusterGo(1); else { clTimers.forEach(clearTimeout); clTimers=[]; } };
 function clusterOffset(){ const w=mapEl.clientWidth, cx=24+300*8847/9779; return Math.max(0,(w/2-cx)/w); }   /* centre of the 600 px shape */
