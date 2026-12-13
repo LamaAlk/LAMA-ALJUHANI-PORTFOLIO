@@ -338,7 +338,7 @@
   #p2cards{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}
   /* page 5 — the 3D view cut to Lama's arch-and-skyline shape */
   body.p4 #c{-webkit-mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat;mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat}   /* 600 px tall, on the left */
-  body.p4 #glowR, body.p4 #glowL{display:none}
+  body.p4 #glowR, body.p4 #glowL, body.ps #glowR, body.ps #glowL, body.p3 #glowR, body.p3 #glowL{display:none}   /* the glow is for the map pages; the statistics stay crisp */
   /* zoom level: shown while zooming in or out */
   #zlab{position:absolute;right:84px;bottom:22px;z-index:8;padding:6px 12px;border-radius:999px;background:rgba(8,68,57,.88);color:#fff;font-size:13px;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
   #zlab.on{opacity:1;transform:none}
@@ -374,6 +374,7 @@
   #p2cards .pk .lgd,#p2cards .pk .dl,#p2cards .pk #lgB{font-size:7px!important;line-height:1.3}
   #p2cards .pk #lgB{display:grid!important;grid-template-columns:repeat(4,auto);gap:0 6px}
   #p2cards .pk i{width:5px!important;height:5px!important}
+  #p2cards .pk .mmf{display:flex!important;gap:8px;align-items:center;font-size:10px;color:#284a44;pointer-events:auto} #p2cards .pk .mmf button{font:inherit;font-size:10px;padding:2px 10px;border-radius:999px;border:1px solid #cfe0da;background:#fff;color:#084439;cursor:pointer}
   body.pv #vrow{display:none!important} body.pv #cctl{display:none!important}
   body.pv #cctlX{display:flex} #cctl h5{margin:0 0 2px;font-size:11px;font-weight:700;color:#084439}
   #cctl .ly{display:flex;flex-direction:column;gap:1px} #cctl .lr{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:6px;cursor:pointer;white-space:nowrap}
@@ -1587,7 +1588,7 @@ function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(
   addEventListener('resize',p2fit); document.querySelectorAll('#p2cards img').forEach(im=>im.addEventListener('load',p2fit));
   /* the live keys move into the cards' grey panels */
   const put=(id,el)=>{ if(el) $(id).querySelector('.pk').appendChild(el); };
-  put('c2mun',$('lgB')); put('c2den',document.querySelector('#pD .lgd')); put('c2dir',$('p5dl'));
+  put('c2mun',$('lgB')); put('c2den',document.querySelector('#pD .lgd')); put('c2dir',$('p5dl')); put('c2rng',document.querySelector('.mmf'));   /* the filter name + «عرض الكل» stay reachable on page 2 */
   setTimeout(again,300); }
 
 /* ───── page 5: cluster tour — groups of health facilities within a 10-minute walk, seen from 35 → 20 km;
