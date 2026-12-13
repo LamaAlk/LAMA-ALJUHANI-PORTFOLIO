@@ -370,6 +370,13 @@
   #p2cards .c2 > img{height:100%;width:auto;display:block}
   #c2dir{left:1.2%;top:3vh;transition-delay:.05s} #c2den{left:1.2%;bottom:2vh;transition-delay:.2s} #c2mun{right:76px;top:3vh;transition-delay:.12s} #c2rng{right:76px;bottom:2vh;transition-delay:.28s}
   #p2cards .ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+  /* each map lifted off its card as a thick slab, tilted back and a little to the right */
+  #p2cards .c2 > canvas.pan{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  #p2cards .c2.sl > img{visibility:hidden}
+  #p2cards .slw{position:absolute;inset:0;pointer-events:none;
+    filter:drop-shadow(0 1px 0 #c3c7cc) drop-shadow(0 1px 0 #b9bdc3) drop-shadow(0 1px 0 #b0b4ba) drop-shadow(0 1px 0 #a7abb1) drop-shadow(0 1px 0 #9ea2a8) drop-shadow(0 1px 0 #969aa0) drop-shadow(0 1px 0 #8e9298) drop-shadow(0 1px 0 #878b91) drop-shadow(0 12px 10px rgba(20,40,34,.22))}
+  #p2cards .sla{position:absolute;inset:0;transform:perspective(900px) rotateX(30deg) rotateY(-12deg);pointer-events:none}
+  #p2cards .sla > canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   #p2cards .ov svg{position:absolute;left:0;top:0;width:200px;height:200px;overflow:visible;transform-origin:0 0}   /* viewBox −100…100 km so clicks land inside the element */
   #p2cards .ov path[data-k]{pointer-events:visiblePainted;cursor:pointer;fill-opacity:0;stroke-opacity:0;transition:fill-opacity .2s}
   #p2cards .ov path[data-k]:hover{fill-opacity:.35}
@@ -1599,6 +1606,22 @@ function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(
   const put=(id,el)=>{ if(el) $(id).querySelector('.pk').appendChild(el); };
   put('c2mun',$('lgB')); put('c2den',document.querySelector('#pD .lgd')); put('c2dir',$('p5dl')); put('c2rng',document.querySelector('.mmf'));   /* the filter name + «عرض الكل» stay reachable on page 2 */
   setTimeout(again,300); }
+/* page-2 slabs: split each card image into its flat panel and the map itself (by the region outline projected through the card's homography),
+   then lift the map — with its live overlay — into a tilted layer whose screen-space shadows give it a thickness */
+function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelector('img'), h=P2H[c.dataset.img]; if(!h||!im.complete||!im.naturalWidth||!DG.length) return;
+  const [W,H]=h.nat, M=h.H, pr=(x,z)=>{ const w=M[6]*x+M[7]*z+M[8]; return [(M[0]*x+M[1]*z+M[2])/w,(M[3]*x+M[4]*z+M[5])/w]; };
+  const mk=()=>{ const k=document.createElement('canvas'); k.width=W; k.height=H; return k; };
+  const mask=mk(), mx=mask.getContext('2d'); mx.beginPath(); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const d of DG) for(const poly of d.p) for(const r of poly){ for(let i=0;i<r.length;i+=2){ const [u,v]=pr(r[i],r[i+1]); i?mx.lineTo(u,v):mx.moveTo(u,v); if(u<x0)x0=u; if(u>x1)x1=u; if(v<y0)y0=v; if(v>y1)y1=v; } mx.closePath(); }
+  mx.fillStyle='#000'; mx.fill('nonzero'); mx.lineWidth=16; mx.lineJoin='round'; mx.strokeStyle='#000'; mx.stroke();
+  const map=mk(), a=map.getContext('2d'); a.drawImage(im,0,0,W,H); a.globalCompositeOperation='destination-in'; a.drawImage(mask,0,0);
+  const pan=mk(), b=pan.getContext('2d'); b.drawImage(im,0,0,W,H); b.globalCompositeOperation='destination-out'; b.drawImage(mask,0,0);
+  pan.className='pan'; im.after(pan);
+  const w=document.createElement('div'); w.className='slw'; const t=document.createElement('div'); t.className='sla';
+  t.style.transformOrigin=`${(100*(x0+x1)/2/W).toFixed(1)}% ${(100*(y0+y1)/2/H).toFixed(1)}%`;
+  t.appendChild(map); t.appendChild(c.querySelector('.ov')); w.appendChild(t); pan.after(w); c.classList.add('sl'); }
+{ const go=()=>document.querySelectorAll('#p2cards .c2').forEach(c=>{ try{ p2slab(c); }catch(e){ console.warn('p2slab',e); } });
+  document.querySelectorAll('#p2cards img').forEach(im=>im.addEventListener('load',go)); setTimeout(go,500); setTimeout(go,2500); }
 
 /* ───── page 5: cluster tour — groups of health facilities within a 10-minute walk, seen from 35 → 20 km;
    only the clustered buildings stay, and the cluster lines join them roof to roof ───── */
