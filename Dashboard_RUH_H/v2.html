@@ -857,12 +857,14 @@ const clLines=new THREE.LineSegments(new THREE.BufferGeometry(),clMat); clLines.
 const FH={0:0.026,1:0.018,2:0.03,4:0.022,5:0.02};   // roof height of each category's building (km)
 for(const f of FAC){ if(f.c!==3){ f.top=FH[f.c]; continue; } let best=null, bd=0.4;   // hospitals: the roof of the nearest hospital building
   for(const c in hospInfo){ const h=hospInfo[c]; if(!h.bm) continue; const d=Math.hypot(h.pos.x-f.x,h.pos.z-f.z); if(d<bd){bd=d; best=h;} } f.top=best?bTop(best):0.04; }
-/* cluster lines: solid bars with thickness, carried about 10 m above the ground */
+/* cluster lines: solid bars with thickness, running from roof to roof */
 const clTube=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x0a5a48,emissive:0x0a5a48,emissiveIntensity:0.35,roughness:0.5}),Math.max(1,CL_E.length));
 clTube.castShadow=true; clTube.receiveShadow=false; clTube.count=0; scene.add(clTube); clLines.visible=false;
 function buildClusters(test){ const m=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0); let n=0;
-  for(const [i,j] of CL_E){ const a=FAC[i], b=FAC[j]; if(test&&!(test(a)&&test(b))) continue; const dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz); if(L<1e-4) continue;
-    q.setFromAxisAngle(up,-Math.atan2(dz,dx)); m.compose(new THREE.Vector3((a.x+b.x)/2,0.012,(a.z+b.z)/2),q,new THREE.Vector3(L,0.006,0.022)); clTube.setMatrixAt(n++,m); }
+  const X1=new THREE.Vector3(1,0,0), A=new THREE.Vector3(), B=new THREE.Vector3(), D=new THREE.Vector3();
+  for(const [i,j] of CL_E){ const a=FAC[i], b=FAC[j]; if(test&&!(test(a)&&test(b))) continue;
+    A.set(a.x,(a.top||0)+0.01,a.z); B.set(b.x,(b.top||0)+0.01,b.z); D.subVectors(B,A); const L=D.length(); if(L<1e-4) continue;   /* roof to roof, ~10 m above each roof */
+    q.setFromUnitVectors(X1,D.clone().normalize()); m.compose(A.clone().add(B).multiplyScalar(0.5),q,new THREE.Vector3(L,0.006,0.022)); clTube.setMatrixAt(n++,m); }
   clTube.count=n; clTube.instanceMatrix.needsUpdate=true; clTube.computeBoundingSphere(); }
 buildClusters(null);
 // ---------- light
