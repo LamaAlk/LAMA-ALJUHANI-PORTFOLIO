@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>عرض رأسي · منصة الرفاهية المكانية للخدمات الصحية — الرياض</title>
+<title>مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alexandria@5.1.0/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alexandria@5.1.0/500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alexandria@5.1.0/700.css">
@@ -390,8 +390,8 @@
 </head>
 <body>
 <section class="scr" id="sc1"><div id="win" class="intro introT">
-  <div id="intro"><div class="tg">لوحة متابعة ثلاثية الأبعاد</div>
-    <h2><b>منطقة الرياض</b><br>منصة الرفاهية المكانية<br>للخدمات الصحية</h2>
+  <div id="intro"><div class="tg">(لوحة معلومات ثلاثية الأبعاد)</div>
+    <h2>مؤشرات <b>الرفاهية المكانية</b><br>للخدمات الصحية<br>بأحياء منطقة الرياض</h2>
     <p>قراءة مكانية لتوزّع المستشفيات وسعتها السريرية وكثافة السكان حول كل منها، على مجسم ثلاثي الأبعاد لأحياء الرياض.</p>
     <div class="kk"><div><b id="t1">—</b><small>منشأة صحية</small></div><div><b id="t2">—</b><small>سرير</small></div><div><b id="t0">—</b><small>كم بُعد الكاميرا</small></div></div>
     <div class="go">مرّر جانبيًا للدخول إلى اللوحة ←</div></div>
@@ -1505,6 +1505,7 @@ async function exportDesign(){ const keep=PAGE, wait=ms=>new Promise(r=>setTimeo
   await go(keep); btn.style.opacity=''; }
 window.exportDesign=exportDesign; $('nExp').onclick=()=>exportDesign();
 /* ───── page 2 overlays: live layers drawn in each card image's own perspective (homographies fitted to the region outline) ───── */
+let p2lastH=0;
 const P2H={"cdvfg":{"H":[18.6806659,0.0618657441,1006.64775,1.68911611,17.5834557,1544.84189,0.00121065956,9.88053274e-05,1.0],"nat":[1822,2812]},"111":{"H":[18.6920637,0.0642753586,929.595982,1.51498925,17.6653786,1535.24618,0.00124948426,0.000115876258,1.0],"nat":[1750,2347]},"erer":{"H":[16.94856,0.0966936851,821.914727,-0.237651102,17.6809129,1534.45679,-0.000515965799,0.000118654902,1.0],"nat":[1747,2441]},"dsgfhj":{"H":[17.0953771,0.0662501665,861.885029,-0.119542845,17.6170762,1534.25354,-0.000233159036,0.000170429376,1.0],"nat":[1788,2388]}};
 function p2fit(){ document.querySelectorAll('#p2cards .c2').forEach(c=>{ const h=P2H[c.dataset.img], im=c.querySelector('img'), ov=c.querySelector('.ov'), sv=ov.querySelector('svg'); if(!h||!im.clientHeight) return;
   const [W,H]=h.nat, k=im.clientHeight/H; ov.style.width=W+'px'; ov.style.height=H+'px'; ov.style.transform=`scale(${k})`;
@@ -1548,7 +1549,7 @@ function introBackground(){ const mode=PAGE===0?'intro':(PAGE===1||PAGE===4)?'wh
   else if(mode==='white'){ scene.background=new THREE.Color(0xffffff); scene.fog.color.set(0xffffff); }
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
-  introBackground();
+  introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
   farResolution(); { const hl=holdMode&&!anim; controls.minDistance=hl?150:25; controls.maxDistance=hl?250:700; }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
