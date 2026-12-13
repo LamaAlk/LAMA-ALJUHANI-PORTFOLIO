@@ -191,6 +191,7 @@
         background:#f4f3f6;color:#fff;transition:opacity .9s ease}
   #load.out{opacity:0;pointer-events:none}
   #load .bx{background:rgba(255,255,255,.9);color:var(--navy);border-radius:10px;padding:38px 46px 30px;box-shadow:0 30px 80px rgba(40,40,120,.25);text-align:center}
+  #load .ti{display:block;height:200px;width:auto;max-width:80vw;object-fit:contain;margin:0 auto}
   #load .t{font-weight:700;font-size:clamp(20px,2.2vw,32px)} #load .t b{color:var(--ind)}
   #load .s{font-size:13px;color:var(--mut);margin-top:6px}
   #load .b{width:min(420px,64vw);height:5px;background:#e6e7f3;border-radius:5px;overflow:hidden;margin-top:30px}
@@ -285,7 +286,7 @@
       padding:16px 0!important;gap:10px!important;background:rgba(255,255,255,.55)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:1px solid rgba(255,255,255,.8);box-shadow:-4px 0 18px rgba(40,50,70,.06)!important;z-index:8!important}
   #hdr h1.ico{margin:0 0 10px!important;color:#084439;position:relative;display:flex}
   #hdr h1.brand{flex-direction:column;align-items:center;gap:2px;margin:6px 0 12px!important} #hdr h1.brand img{width:36px;height:auto;display:block} #hdr h1.brand small{font:600 7px/1.15 'Alexandria',system-ui,sans-serif;letter-spacing:.2px;color:#084439;text-align:center;direction:ltr}
-  #intro h2.ttl{margin:0;line-height:0} #intro h2.ttl img{height:100px;width:auto;max-width:none;display:block;margin-left:auto;margin-right:calc(51px - clamp(28px,5vw,90px))}   /* Lama's title artwork */
+  #intro h2.ttl{margin:0;line-height:0} #intro h2.ttl img{height:200px;width:auto;max-width:none;display:block;margin-left:auto;margin-right:calc(51px - clamp(28px,5vw,90px))}   /* Lama's title artwork */
   #nav{flex-direction:column!important;gap:6px!important;height:auto!important;margin:0!important}
   #nav a{position:relative;width:34px;height:34px!important;justify-content:center;border:0!important;border-radius:9px;color:#2b2f5c!important;padding:0!important}
   #nav a:hover{background:rgba(8,68,57,.08)} #nav a.on{background:#084439;color:#fff!important}
@@ -514,8 +515,7 @@
 </div></section>
 
 <div id="load"><div class="bx">
-  <div class="t">مؤشرات <b>الرفاهية المكانية</b> للخدمات الصحية بأحياء منطقة الرياض</div>
-  <div class="s">(لوحة معلومات ثلاثية الأبعاد)</div>
+  <img class="ti" src="data/title_lama.png?v=2" alt="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض — لوحة معلومات ثلاثية الأبعاد">
   <div class="b"><i id="lb"></i></div>
   <div class="r"><span id="lt">تحميل المكتبات…</span><span id="lp">0٪</span></div>
   <div class="err" id="lerr"></div>
