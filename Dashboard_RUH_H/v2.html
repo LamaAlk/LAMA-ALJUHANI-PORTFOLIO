@@ -666,12 +666,12 @@ const WAX=(sh,o={})=>{   // milky wax / frosted model card: light scatters insid
    float wUp=clamp(normalize(vNWN).y,0.0,1.0);
    vec3 milk=vec3(1.0,0.972,0.945)*diffuseColor.rgb;
    // subsurface bleed: a warm milky fill lifts the shadowed sides, a soft halo on the silhouettes
-   outgoingLight=outgoingLight*0.93+milk*(0.045+0.05*(1.0-wUp)+0.26*wR);   /* softer, more milky: shade lifted, rims glow */
+   outgoingLight=outgoingLight*0.88+milk*(0.07+0.09*(1.0-wUp)+0.34*wR);   /* waxy: light scatters inside, shade stays milky */   /* softer, more milky: shade lifted, rims glow */
    // frosted acrylic on a light table: the foot of every volume glows from inside
    float foot=exp(-max(vWYw,0.0)/0.014)*(1.0-wUp);
    outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.45;
    #include <opaque_fragment>`); };
-const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf7f5f1,roughness:0.62,metalness:0,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
+const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf7f3ec,roughness:0.78,metalness:0,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
 const ZCLIP={on:{value:0},map:{value:null},bb:{value:new THREE.Vector4(0,0,1,1)}};   /* cluster page: the city cut to one range */
 const blockMat=white(); blockMat.onBeforeCompile=sh=>{ WAX(sh);
@@ -910,7 +910,7 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:27,az:-140,sun:[0xffffff,5.4],hemi:[0xf4fbff,0x9fb2bf,0.24],bg:0xeeedf2,fog:0.0024,env:0.1},   /* soft white light: gentler, shorter shadows, lifted shade */
+  day:{el:27,az:-140,sun:[0xfffaf2,3.9],hemi:[0xf6f8f5,0xa9b4ad,0.18],bg:0xeeedf2,fog:0.0024,env:0.08},   /* lower light */   /* soft white light: gentler, shorter shadows, lifted shade */
   eve:{el:11,az:-118,sun:[0xffd6b6,4.3],hemi:[0xcfc9e4,0x9c96b8,0.28],bg:0xe6e1e8,fog:0.003,env:0.1}};
 let curLight='day', baseFog=0.0024;
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
@@ -1254,8 +1254,8 @@ function wideView(){ const bs=G.frame.boundingSphere, c=new THREE.Vector3(bs.cen
   const vf=THREE.MathUtils.degToRad(cam.fov), hf=2*Math.atan(Math.tan(vf/2)*cam.aspect)*0.52, f=Math.min(vf,hf);
   return view(c,200,58,0.35); }
 let wideLock=false, wideMode=false, holdMode=false;
-/* dashboard pages: the map is held between 150 and 250 km until a filter is chosen */
-function holdView(){ const bs=G.frame.boundingSphere; return view(new THREE.Vector3(bs.center.x,0,bs.center.z),200,86,0.35); }
+/* dashboard pages: the map is frozen at 100 km until a filter is chosen */
+function holdView(){ const bs=G.frame.boundingSphere; return view(new THREE.Vector3(bs.center.x,0,bs.center.z),100,86,0.35); }   /* page 2: frozen at 100 km */
 function setHold(on){ holdMode=on; if(on){ wideMode=true; wideLock=false; lastUser=performance.now()-5000; } }
 $('nWide').onclick=()=>{stopTour();navOn('nWide');wideLock=false;wideMode=true;fly(wideView());lastUser=performance.now()-5000;};   // wide view breathes between 200 and 75 km
 $('nClose').onclick=()=>{stopTour();wideLock=false; wideMode=false;navOn('nClose');fly(VIEWS.close);};
@@ -1500,7 +1500,7 @@ $('dots').addEventListener('click',e=>{ const i=e.target.closest('i'); if(i) goP
 // zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
 const ZMIN=25, ZMAX=250, zr=$('zr'), zv=$('zv'); let zDrag=false;
 const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
-function zoomTo(d,smooth){ lastUser=performance.now(); stopTour(); if(PAGE!==4){ wideLock=false; wideMode=false; } d=PAGE===4?THREE.MathUtils.clamp(d,5,10):holdMode?THREE.MathUtils.clamp(d,150,250):THREE.MathUtils.clamp(d,ZMIN,ZMAX);
+function zoomTo(d,smooth){ lastUser=performance.now(); stopTour(); if(PAGE!==4){ wideLock=false; wideMode=false; } d=PAGE===4?THREE.MathUtils.clamp(d,5,10):holdMode?100:THREE.MathUtils.clamp(d,ZMIN,ZMAX);
   const dir=cam.position.clone().sub(controls.target).normalize(), pos=controls.target.clone().addScaledVector(dir,d);
   if(smooth) fly({pos,tgt:controls.target.clone()},false,600); else { anim=null; cam.position.copy(pos); } }
 $('zIn').onclick=()=>zoomTo(cam.position.distanceTo(controls.target)*0.72,true);
@@ -1517,9 +1517,9 @@ function idleCam(now,dt){
   if(on&&now-lastSwap>6500){ lastSwap=now; autoPick(); }
   idleK+=((on?1:0)-idleK)*Math.min(1,dt*0.8); if(idleK<0.002) return;
   off.copy(cam.position).sub(controls.target); sph.setFromVector3(off);
-  const w=0.5+0.5*Math.cos(now/1000*2*Math.PI/PERIOD*(wideMode?0.7:1)), R=holdMode?185+25*w:wideMode?WNEAR+(WFAR-WNEAR)*w:NEAR+(FAR-NEAR)*(1-w);
+  const w=0.5+0.5*Math.cos(now/1000*2*Math.PI/PERIOD*(wideMode?0.7:1)), R=holdMode?100:wideMode?WNEAR+(WFAR-WNEAR)*w:NEAR+(FAR-NEAR)*(1-w);
   if(wideMode){ const bs=G.frame.boundingSphere; controls.target.lerp(new THREE.Vector3(bs.center.x,0,bs.center.z),Math.min(1,dt*0.5)*idleK); }
-  sph.theta+=dt*0.008*idleK; sph.radius+=(R-sph.radius)*Math.min(1,dt*0.3)*idleK;   /* calmer: slow turn, small in-and-out */
+  sph.theta+=(holdMode?0:dt*0.008)*idleK; sph.radius+=(R-sph.radius)*Math.min(1,dt*0.3)*idleK;   /* calmer: slow turn, small in-and-out */
   cam.position.copy(controls.target).add(off.setFromSpherical(sph));
 }
 // while the camera walks, the card moves on to another hospital that is in view, near the centre of the map
@@ -1711,7 +1711,7 @@ function introBackground(){ const mode=(PAGE===0||PAGE===1||PAGE===4)?'intro':''
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
   introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
-  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?5:hl?150:25; controls.maxDistance=cf?10:hl?250:700; controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
+  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?5:hl?100:25; controls.maxDistance=cf?10:hl?100:700; controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
