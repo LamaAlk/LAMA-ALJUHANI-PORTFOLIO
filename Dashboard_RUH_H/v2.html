@@ -1435,7 +1435,7 @@ function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev
     later(450,()=>{ setCards(n===1?'v':'s'); document.body.classList.remove('swap'); }); }
   setSat(n===2);
   if(n===3) drawLogos();
-  if(n===4){ W.classList.remove('intro','introT'); viewOffT=0; setHold(false); stopTour(); clusterShow(true); } }
+  if(n===4){ document.body.classList.remove('pv','ps'); W.classList.remove('intro','introT'); viewOffT=0; setHold(false); stopTour(); clusterShow(true); } }
 function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
   const w=mapEl.clientWidth,h=mapEl.clientHeight; if(viewOff>1e-4) cam.setViewOffset(w,h,w*viewOff,0,w,h); else if(cam.view&&cam.view.enabled) cam.clearViewOffset(); }
 const canNav=()=>performance.now()-navT>(PAGE===1?2600:1100);
