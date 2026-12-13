@@ -1509,16 +1509,16 @@ function updZoomUI(){ const d=cam.position.distanceTo(controls.target); if(!zDra
 // idle camera: slow orbit that breathes between a close and a far view; pauses while the user drives it
 let lastUser=performance.now(), lastT=performance.now(), idleK=0; const sph=new THREE.Spherical(), off=new THREE.Vector3();
 for(const ev of ['pointerdown','wheel','touchstart']) canvas.addEventListener(ev,()=>{lastUser=performance.now();},{passive:true});
-const NEAR=30, FAR=60, PERIOD=26, WNEAR=75, WFAR=200;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
+const NEAR=30, FAR=60, PERIOD=48, WNEAR=75, WFAR=200;   // closest automatic view = the framing Lama chose   // km, km, seconds per in-and-out cycle
 function idleCam(now,dt){
   if(holdMode) wideMode=true;
   const on=!paused&&!wideLock&&!anim&&tourId<=0&&now-lastUser>5000; if(!on) lastSwap=Math.max(lastSwap,now-3500);
   if(on&&now-lastSwap>6500){ lastSwap=now; autoPick(); }
   idleK+=((on?1:0)-idleK)*Math.min(1,dt*0.8); if(idleK<0.002) return;
   off.copy(cam.position).sub(controls.target); sph.setFromVector3(off);
-  const w=0.5+0.5*Math.cos(now/1000*2*Math.PI/PERIOD*(wideMode?0.7:1)), R=holdMode?150+100*w:wideMode?WNEAR+(WFAR-WNEAR)*w:NEAR+(FAR-NEAR)*(1-w);
+  const w=0.5+0.5*Math.cos(now/1000*2*Math.PI/PERIOD*(wideMode?0.7:1)), R=holdMode?185+25*w:wideMode?WNEAR+(WFAR-WNEAR)*w:NEAR+(FAR-NEAR)*(1-w);
   if(wideMode){ const bs=G.frame.boundingSphere; controls.target.lerp(new THREE.Vector3(bs.center.x,0,bs.center.z),Math.min(1,dt*0.5)*idleK); }
-  sph.theta+=dt*0.035*idleK; sph.radius+=(R-sph.radius)*Math.min(1,dt*0.6)*idleK;
+  sph.theta+=dt*0.008*idleK; sph.radius+=(R-sph.radius)*Math.min(1,dt*0.3)*idleK;   /* calmer: slow turn, small in-and-out */
   cam.position.copy(controls.target).add(off.setFromSpherical(sph));
 }
 // while the camera walks, the card moves on to another hospital that is in view, near the centre of the map
