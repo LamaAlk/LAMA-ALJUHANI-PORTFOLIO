@@ -419,7 +419,7 @@
     <div class="kk"><div><b id="t1">—</b><small>منشأة صحية</small></div><div><b id="t2">—</b><small>سرير</small></div><div><b id="t0">—</b><small>كم بُعد الكاميرا</small></div></div>
     <div class="go">مرّر جانبيًا للدخول إلى اللوحة ←</div></div>
   <div id="hdr">
-    <h1 class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg><span class="tip"><b>منطقة الرياض</b> منصة الرفاهية المكانية للخدمات الصحية</span></h1>
+    <h1 class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg><span class="tip">مؤشرات <b>الرفاهية المكانية</b> للخدمات الصحية بأحياء منطقة الرياض</span></h1>
     <nav id="nav">
       <a id="nHome" class="on"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="tip">الرئيسية</span></a>
       <a id="nTour"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg><span class="tip">جولة المستشفيات</span></a>
@@ -512,8 +512,8 @@
 </div></section>
 
 <div id="load"><div class="bx">
-  <div class="t"><b>منطقة الرياض</b> · الرفاهية المكانية للخدمات الصحية</div>
-  <div class="s">لوحة متابعة ثلاثية الأبعاد</div>
+  <div class="t">مؤشرات <b>الرفاهية المكانية</b> للخدمات الصحية بأحياء منطقة الرياض</div>
+  <div class="s">(لوحة معلومات ثلاثية الأبعاد)</div>
   <div class="b"><i id="lb"></i></div>
   <div class="r"><span id="lt">تحميل المكتبات…</span><span id="lp">0٪</span></div>
   <div class="err" id="lerr"></div>
@@ -1650,12 +1650,12 @@ const introBgTex=(()=>{ const c=document.createElement('canvas'); c.width=1600; 
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
 function introBackground(){ const mode=(PAGE===0||PAGE===1||PAGE===4)?'intro':''; if(mode===introBgOn) return; const was=introBgOn; introBgOn=mode;   /* page 1: gradient · page 2 and the clusters page: white */
   if(mode&&!was){ savedBg=scene.background&&scene.background.isColor?scene.background.clone():savedBg; savedFog=scene.fog.color.clone(); }
-  if(groundMesh) groundMesh.visible=!mode;
+  if(groundMesh) groundMesh.visible=!mode; sky.visible=!mode;   /* the sky dome would hide the background */
   if(mode==='intro'){ scene.background=introBgTex; scene.fog.color.set(0xdff3ea); }
   else if(mode==='white'){ scene.background=new THREE.Color(0xffffff); scene.fog.color.set(0xffffff); }
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
-  window.__dbg={scene,introBgTex,cam,controls}; introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
+  introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
   farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?5:hl?150:25; controls.maxDistance=cf?10:hl?250:700; }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
