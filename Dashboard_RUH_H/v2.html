@@ -791,7 +791,7 @@ for(const code of Object.keys(HI)){ const h=hospInfo[code]; if(!h||!h.bm) contin
 const bufMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI/2),bufMat,BUF.length); const bufMats=[];
 const GOVC=new THREE.Color(0x2fae6e), PRVC=new THREE.Color(0x084439);
 BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,b.y,b.z),new THREE.Quaternion(),new THREE.Vector3(b.r,1,b.r)); bufMesh.setMatrixAt(i,m); bufMats.push(m); bufMesh.setColorAt(i,b.s?PRVC:GOVC); });
-bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh);
+bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh); window.__BUF=BUF.map(b=>({x:b.x,z:b.z,r:b.r,s:b.s,code:b.code}));   /* for the vector export */
 window.__dbg={get cam(){return cam}, get controls(){return controls}, scene, G, THREE};
 // health-service clusters: facilities within a 10-minute walk (≈ 0.8 km) are joined — minimum spanning tree inside each cluster, so the network reads clean
 const WALK=0.8, CL_E=(()=>{ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
