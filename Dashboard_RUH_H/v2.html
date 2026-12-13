@@ -777,12 +777,12 @@ bufMat.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vBUv;').replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
   float bd=length(vBUv-0.5)*2.0; diffuseColor.a*=0.10+0.55*smoothstep(0.86,0.97,bd)*(1.0-smoothstep(0.97,1.0,bd));`); };
 bufMat.customProgramCacheKey=()=>'buffer';
-const BUF=[]; for(const f of FAC) if(f.c!==3) BUF.push({x:f.x,z:f.z,r:FW[f.c]*10/2,s:f.s,d:f.d,code:null});
+const BUF=[]; for(const f of FAC) if(f.c!==3) BUF.push({x:f.x,z:f.z,y:({0:0.026,1:0.018,2:0.03,4:0.022,5:0.02})[f.c]+0.003,r:FW[f.c]*10/2,s:f.s,d:f.d,code:null});   /* the disc floats just above the roof */
 for(const code of Object.keys(HI)){ const h=hospInfo[code]; if(!h||!h.bm) continue; const sc=new THREE.Vector3().setFromMatrixScale(h.bm).x*tw;
-  BUF.push({x:h.pos.x,z:h.pos.z,r:Math.max(sc,0.05)*10/2,s:HI[code].sector==='حكومي'?0:1,d:null,code}); }
+  BUF.push({x:h.pos.x,z:h.pos.z,y:bTop(h)+0.003,r:Math.max(sc,0.05)*10/2,s:HI[code].sector==='حكومي'?0:1,d:null,code}); }
 const bufMesh=new THREE.InstancedMesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI/2),bufMat,BUF.length); const bufMats=[];
 const GOVC=new THREE.Color(0x2fae6e), PRVC=new THREE.Color(0x084439);
-BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,0.007,b.z),new THREE.Quaternion(),new THREE.Vector3(b.r,1,b.r)); bufMesh.setMatrixAt(i,m); bufMats.push(m); bufMesh.setColorAt(i,b.s?PRVC:GOVC); });
+BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,b.y,b.z),new THREE.Quaternion(),new THREE.Vector3(b.r,1,b.r)); bufMesh.setMatrixAt(i,m); bufMats.push(m); bufMesh.setColorAt(i,b.s?PRVC:GOVC); });
 bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh);
 window.__dbg={get cam(){return cam}, get controls(){return controls}, scene, G, THREE};
 // health-service clusters: facilities within a 10-minute walk (≈ 0.8 km) are joined — minimum spanning tree inside each cluster, so the network reads clean
