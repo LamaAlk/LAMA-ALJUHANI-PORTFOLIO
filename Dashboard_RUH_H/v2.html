@@ -1646,14 +1646,14 @@ function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75
 addEventListener('resize',()=>{ farRes=null; });
 /* page 1 background: Lama's soft light gradient (white top-right → light grey bottom-left) */
 const introBgTex=(()=>{ const c=document.createElement('canvas'); c.width=1600; c.height=1000; const x=c.getContext('2d');
-  x.fillStyle='#0d4a35'; x.fillRect(0,0,1600,1000);   /* deep green at the back */
-  let g=x.createRadialGradient(420,520,40,420,520,900); g.addColorStop(0,'rgba(60,230,150,.95)'); g.addColorStop(.45,'rgba(30,160,105,.6)'); g.addColorStop(1,'rgba(13,74,53,0)'); x.fillStyle=g; x.fillRect(0,0,1600,1000);   /* green light glowing behind */
-  g=x.createRadialGradient(1600,500,0,1600,500,1050); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.38,'rgba(255,255,255,.92)'); g.addColorStop(.7,'rgba(240,255,248,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,1600,1000);   /* white light from the front-right */
+  x.fillStyle='#dcdedf'; x.fillRect(0,0,1600,1000);   /* soft grey at the back (no green) */
+  let g=x.createRadialGradient(420,520,40,420,520,900); g.addColorStop(0,'rgba(236,238,239,.9)'); g.addColorStop(.45,'rgba(228,230,232,.5)'); g.addColorStop(1,'rgba(220,222,223,0)'); x.fillStyle=g; x.fillRect(0,0,1600,1000);   /* green light glowing behind */
+  g=x.createRadialGradient(1600,500,0,1600,500,1050); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.38,'rgba(255,255,255,.92)'); g.addColorStop(.7,'rgba(250,250,250,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,1600,1000);   /* white light from the front-right */
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
 function introBackground(){ const mode=(PAGE===0||PAGE===1||PAGE===4)?'intro':''; if(mode===introBgOn) return; const was=introBgOn; introBgOn=mode;   /* page 1: gradient · page 2 and the clusters page: white */
   if(mode&&!was){ savedBg=scene.background&&scene.background.isColor?scene.background.clone():savedBg; savedFog=scene.fog.color.clone(); }
   if(groundMesh) groundMesh.visible=!mode; sky.visible=!mode;   /* the sky dome would hide the background */
-  if(mode==='intro'){ scene.background=introBgTex; scene.fog.color.set(0xdff3ea); }
+  if(mode==='intro'){ scene.background=introBgTex; scene.fog.color.set(0xeceeef); }
   else if(mode==='white'){ scene.background=new THREE.Color(0xffffff); scene.fog.color.set(0xffffff); }
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
