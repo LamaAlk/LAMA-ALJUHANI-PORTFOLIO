@@ -336,6 +336,10 @@
   /* page 2 = Lama's design: the four tilted cards replace the live card row */
   /* ── page 2: Lama's four card images, two on each side, with the live indicators laid on them in the images' own perspective ── */
   #p2cards{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}
+  /* page 5 — cluster tour caption */
+  #clCap{position:absolute;right:84px;top:28px;z-index:7;min-width:220px;max-width:300px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(20,40,40,.12);text-align:right;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .6s;pointer-events:none}
+  body.p4 #clCap{opacity:1;transform:none} #clCap .t{font-size:11px;color:#5b6b67} #clCap .n{font-size:20px;font-weight:700;color:#084439;margin:4px 0} #clCap .d{font-size:12px;color:#284a44} #clCap .s{font-size:10.5px;color:#5b6b67;margin-top:6px;line-height:1.6}
+  body.p4 #win:not(.intro) #p2cards, body.p4 #win:not(.intro) #vrow, body.p4 #win .col, body.p4 #cctl{display:none!important}
   /* light: a soft frontal glow from the middle of the right side, and a faint neon green from the left */
   #glowR,#glowL{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen}
   #glowR{background:radial-gradient(55% 60% at 100% 50%,rgba(255,250,240,.75) 0%,rgba(255,246,232,.32) 32%,rgba(255,255,255,0) 70%)}
@@ -458,6 +462,7 @@
       <div class="c2" id="c2mun" data-img="111"><img src="data/p2/card-ranges.svg" alt="البلديات"><div class="ov"><svg></svg></div><div class="pk"><h6>البلديات</h6></div></div>
       <div class="c2" id="c2rng" data-img="dsgfhj"><img src="data/p2/card-municipalities.svg" alt="النطاقات"><div class="ov"><svg></svg></div><div class="pk"><h6>النطاقات</h6></div></div>
     </div>
+    <div id="clCap" aria-live="polite"><div class="t">استعراض العناقيد</div><div class="n"></div><div class="d"></div><div class="s"></div></div>
     <div id="glowR" aria-hidden="true"></div><div id="glowL" aria-hidden="true"></div>
     <div id="vrow"><div class="vc" id="vc1"><h6>البلديات</h6></div><div class="vc" id="vc2"><h6>النطاقات</h6></div><div class="vc" id="vc3"></div><div class="vc" id="vc4"></div></div>
     <div id="satc">صور فضائية: Esri World Imagery</div>
@@ -475,7 +480,7 @@
     <div id="hint">اسحب للتدوير · العجلة للتقريب · انقر على أي مستشفى لعرض بياناته</div>
   </div>
 </div></section>
-<div id="dots"><button id="dPrev" aria-label="السابق">›</button><i data-p="0" title="الخريطة"></i><i data-p="1" title="البطاقات البصرية"></i><i data-p="2" title="البطاقات الإحصائية"></i><i data-p="3" title="المستشفيات الكبرى"></i><button id="dNext" aria-label="التالي">‹</button></div>
+<div id="dots"><button id="dPrev" aria-label="السابق">›</button><i data-p="0" title="الخريطة"></i><i data-p="1" title="البطاقات البصرية"></i><i data-p="2" title="البطاقات الإحصائية"></i><i data-p="3" title="المستشفيات الكبرى"></i><i data-p="4" title="استعراض العناقيد"></i><button id="dNext" aria-label="التالي">‹</button></div>
 <section class="scr" id="sc3"><div class="win3">
   <div class="h3t"><div class="tg">المستشفيات الكبرى في منطقة الرياض</div><h2>أكبر المستشفيات سعةً · <b>حكومي</b> و <b class="p">خاص</b></h2></div>
   <div class="clus"></div>
@@ -1406,10 +1411,11 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
     const tg=document.createElement('span'); tg.className='tg'; tg.textContent='↻'; ff.appendChild(tg);
     fi.append(ff,bk); v.appendChild(fi);  });
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
-function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
+function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
   document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
-  controls.enabled=n===1||n===2;
+  controls.enabled=n===1||n===2||n===4; document.body.classList.toggle('p4',n===4);
+  if(prev===4&&n!==4) clusterShow(false);
   if(n===0){ setHold(false); stopTour(); anim=null; wideLock=true; W.classList.add('intro'); viewOffT=0.17; fly(introView(),false,2400); later(1500,()=>W.classList.add('introT')); }
   if(n===1&&prev===0){ setCards('v'); W.classList.remove('introT'); viewOffT=0;
     later(950,()=>W.classList.remove('intro'));
@@ -1417,7 +1423,8 @@ function goPage(n){ n=Math.max(0,Math.min(3,n)); if(n===PAGE) return; const prev
   if((n===1||n===2)&&prev>=1){ W.classList.remove('intro','introT'); document.body.classList.add('swap');   // cards cross-fade: visual <-> statistics
     later(450,()=>{ setCards(n===1?'v':'s'); document.body.classList.remove('swap'); }); }
   setSat(n===2);
-  if(n===3) drawLogos(); }
+  if(n===3) drawLogos();
+  if(n===4){ W.classList.remove('intro','introT'); viewOffT=0; setHold(false); stopTour(); clusterShow(true); } }
 function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
   const w=mapEl.clientWidth,h=mapEl.clientHeight; if(viewOff>1e-4) cam.setViewOffset(w,h,w*viewOff,0,w,h); else if(cam.view&&cam.view.enabled) cam.clearViewOffset(); }
 const canNav=()=>performance.now()-navT>(PAGE===1?2600:1100);
@@ -1544,6 +1551,31 @@ function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(
   const put=(id,el)=>{ if(el) $(id).querySelector('.pk').appendChild(el); };
   put('c2mun',$('lgB')); put('c2den',document.querySelector('#pD .lgd')); put('c2dir',$('p5dl'));
   setTimeout(again,300); }
+
+/* ───── page 5: cluster tour — groups of health facilities within a 10-minute walk, seen from 35 → 20 km;
+   only the clustered buildings stay, and the cluster lines join them roof to roof ───── */
+const CLG=(()=>{ const par=FAC.map((_,i)=>i), f=i=>par[i]===i?i:(par[i]=f(par[i])); for(const [a,b] of CL_E){ const x=f(a), y=f(b); if(x!==y) par[x]=y; }
+  const m=new Map(); FAC.forEach((_,i)=>{ const r=f(i); (m.get(r)||m.set(r,[]).get(r)).push(i); });
+  return [...m.values()].filter(g=>g.length>=3).sort((a,b)=>b.length-a.length); })();
+const CL_IN=new Set(CLG.flat().map(i=>FAC[i]));
+let clTimers=[], clIdx=0, clBufWas=true, clOn=false;
+function clusterShow(on){ clOn=on; clTimers.forEach(clearTimeout); clTimers=[];
+  if(on){ clBufWas=bufMesh.visible; bufMesh.visible=false; wideLock=true; wideMode=false;
+    for(const c in facMesh){ facIdx[c].forEach((f,i)=>facMesh[c].setMatrixAt(i,CL_IN.has(f)?facMats[c][i]:ZERO)); facMesh[c].instanceMatrix.needsUpdate=true; facMesh[c].computeBoundingSphere(); }
+    buildClusters(f=>CL_IN.has(f)); clMat.color.set(0x0a5a48); clMat.opacity=1;
+    clIdx=0; clusterStep(); }
+  else { bufMesh.visible=clBufWas; clMat.color.set(0x084439); clMat.opacity=0.75; wideLock=false; applyFilter(); } }
+function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.length], k=clIdx%CLG.length;
+  let cx=0,cz=0; for(const i of g){ cx+=FAC[i].x; cz+=FAC[i].z; } cx/=g.length; cz/=g.length;
+  const c=new THREE.Vector3(cx,0,cz), az=-0.6+0.35*Math.sin(clIdx*1.7);
+  fly(view(c,35,60,az),false,2600); clTimers.push(setTimeout(()=>{ if(clOn) fly(view(c,20,60,az+0.25),false,5200); },2700));
+  const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d).filter(Boolean))], cats=new Map();
+  for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
+  $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
+  $('clCap').querySelector('.n').textContent=`${g.length} منشأة صحية متقاربة`;
+  $('clCap').querySelector('.d').textContent=dist.slice(0,3).join('، ')+(dist.length>3?` و${dist.length-3} أحياء أخرى`:'');
+  $('clCap').querySelector('.s').textContent=`حكومي ${gov} · خاص ${g.length-gov} — `+[...cats].sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${n} ${v}`).join(' · ');
+  clIdx++; clTimers.push(setTimeout(clusterStep,9000)); }
 /* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
 let farRes=null; const NEAR_PR=Math.min(devicePixelRatio,1.5);
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
