@@ -381,7 +381,11 @@
   #p2cards .c2.sl > img{visibility:hidden}
   #p2cards .slw{position:absolute;inset:0;pointer-events:none;
     filter:drop-shadow(0 14px 12px rgba(20,40,34,.14))}
-  #p2cards .sla{position:absolute;inset:0;transform:perspective(900px) rotateX(30deg) rotateY(-12deg);pointer-events:none}
+  #p2cards .sla{position:absolute;inset:0;transform:perspective(900px) rotateX(calc(30deg + var(--rx,0deg))) rotateY(calc(-12deg + var(--ry,0deg)));pointer-events:none;transition:transform .5s cubic-bezier(.05,.7,.1,1)}
+  #p2cards .sla.mv{transition:transform .08s linear}
+  /* tilt card: glare that follows the pointer, clipped to the map */
+  #p2cards .sla > .gl{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.45),rgba(255,255,255,0) 55%);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+  #p2cards .sla.mv > .gl{opacity:1}
   #p2cards .sla > canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   #p2cards .sla > canvas.thk{height:auto}
   #p2cards .ov svg{position:absolute;left:0;top:0;width:200px;height:200px;overflow:visible;transform-origin:0 0}   /* viewBox −100…100 km so clicks land inside the element */
@@ -1641,11 +1645,22 @@ function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelec
     for(let i=N;i>=1;i--){ const tt=i/N, a=tt>0.8?1-(tt-0.8)/0.2*0.85:1, dy=L*tt/hs, sh=Math.pow(tt,1.3)*0.75; x.globalAlpha=a; x.drawImage(wh,0,dy); x.globalAlpha=a*sh; x.drawImage(gy,0,dy); }
     x.globalAlpha=1; x.globalCompositeOperation='source-atop'; const lg=x.createLinearGradient(0,0,th.width,0); lg.addColorStop(0,'rgba(255,255,255,.55)'); lg.addColorStop(.5,'rgba(255,255,255,0)'); lg.addColorStop(1,'rgba(120,128,138,.28)'); x.fillStyle=lg; x.fillRect(0,0,th.width,th.height); x.globalCompositeOperation='source-over';
     t.appendChild(th); }
-  t.appendChild(map); t.appendChild(c.querySelector('.ov')); w.appendChild(t); pan.after(w);
+  t.appendChild(map); t.appendChild(c.querySelector('.ov'));
+  { const gl=document.createElement('span'); gl.className='gl'; try{ const q=document.createElement('canvas'); q.width=Math.ceil(W/4); q.height=Math.ceil(H/4); q.getContext('2d').drawImage(mask,0,0,q.width,q.height); const u=`url(${q.toDataURL()})`; gl.style.webkitMaskImage=u; gl.style.maskImage=u; }catch(e){} t.appendChild(gl); } w.appendChild(t); pan.after(w);
   const up=Math.max(0,y0/H-0.02); w.style.transform=`translateY(${(-100*up).toFixed(1)}%)`; c.style.setProperty('--pkt',(100*(y1/H-up)+6).toFixed(1)+'%'); c.classList.add('sl'); }
 { const k2=(c,h)=>`<span style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap"><i style="display:inline-block;width:6px!important;height:6px!important;border-radius:1px;background:${c}"></i>${h}</span>`, box=h=>`<div style="display:flex;flex-wrap:wrap;gap:1px 8px;justify-content:center;font-size:7px;line-height:1.4;color:#284a44;max-width:170px">${h}</div>`;
   $('c2rng').querySelector('.pk').insertAdjacentHTML('beforeend',box([['الشمال','#4fbf6e'],['الشرق','#93b04a'],['الوسط','#9fd8c6'],['الجنوب','#2f9e7d'],['الغرب','#a9cf8a']].map(([n,c])=>k2(c,n)).join('')));
   $('c2den').querySelector('.pk').insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:5px;font-size:7px;color:#284a44"><span>منخفضة</span><i style="display:inline-block;width:90px!important;height:6px!important;border-radius:3px;background:linear-gradient(to left,#c9ecb8,#e6f3a6,#fee08b,#fdae61,#f46d43,#d73027)"></i><span>مرتفعة</span></div>`); }
+/* tilt card (Sundry Mill style): each map tilts up to 12° toward the pointer, with a glare, and settles back flat-to-its-pose on leave */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ const TILT=12; let act=null;
+  const off=t=>{ t.classList.remove('mv'); t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); };
+  addEventListener('pointermove',e=>{ if(!document.body.classList.contains('pv')){ if(act){ off(act); act=null; } return; } let hit=null;
+    for(const c of document.querySelectorAll('#p2cards .c2.sl')){ const r=c.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){ hit=c; break; } }
+    const t=hit&&hit.querySelector('.sla'); if(act&&act!==t) off(act); act=t; if(!t) return;
+    const r=hit.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    t.classList.add('mv'); t.style.setProperty('--ry',((px-0.5)*2*TILT).toFixed(2)+'deg'); t.style.setProperty('--rx',(-(py-0.5)*2*TILT).toFixed(2)+'deg');
+    const g=t.querySelector('.gl'); if(g){ g.style.setProperty('--gx',(px*100).toFixed(1)+'%'); g.style.setProperty('--gy',(py*100).toFixed(1)+'%'); } },{passive:true});
+  document.addEventListener('pointerleave',()=>{ if(act){ off(act); act=null; } }); }
 { for(const id of ['edgeL','edgeR']){ const e=document.createElement('div'); e.id=id; $('win').appendChild(e); } }
 { const go=()=>document.querySelectorAll('#p2cards .c2').forEach(c=>{ try{ p2slab(c); }catch(e){ console.warn('p2slab',e); } });
   document.querySelectorAll('#p2cards img').forEach(im=>im.addEventListener('load',go)); setTimeout(go,500); setTimeout(go,2500); }
