@@ -1482,6 +1482,7 @@ function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev
   if((n===1||n===2)&&prev>=1){ W.classList.remove('intro','introT'); document.body.classList.add('swap');   // cards cross-fade: visual <-> statistics
     later(450,()=>{ setCards(n===1?'v':'s'); document.body.classList.remove('swap'); }); }
   setSat(n===2);
+  if(n===1&&prev>1){ setHold(!(FZ||FB)); if(holdMode) fly(holdView(),false,2400); }   /* back to page 2 from a later page: frozen at 100 km again */
   if(n===3) drawLogos();
   if(n===4){ document.body.classList.remove('pv','ps'); W.classList.remove('intro','introT'); viewOffT=0; setHold(false); stopTour(); clusterShow(true); } }
 function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
@@ -1500,7 +1501,7 @@ $('dots').addEventListener('click',e=>{ const i=e.target.closest('i'); if(i) goP
 // zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
 const ZMIN=25, ZMAX=250, zr=$('zr'), zv=$('zv'); let zDrag=false;
 const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
-function zoomTo(d,smooth){ lastUser=performance.now(); stopTour(); if(PAGE!==4){ wideLock=false; wideMode=false; } d=PAGE===4?THREE.MathUtils.clamp(d,5,10):holdMode?100:THREE.MathUtils.clamp(d,ZMIN,ZMAX);
+function zoomTo(d,smooth){ lastUser=performance.now(); stopTour(); if(PAGE!==4){ wideLock=false; wideMode=false; } d=PAGE===4?20:holdMode?100:THREE.MathUtils.clamp(d,ZMIN,ZMAX);
   const dir=cam.position.clone().sub(controls.target).normalize(), pos=controls.target.clone().addScaledVector(dir,d);
   if(smooth) fly({pos,tgt:controls.target.clone()},false,600); else { anim=null; cam.position.copy(pos); } }
 $('zIn').onclick=()=>zoomTo(cam.position.distanceTo(controls.target)*0.72,true);
@@ -1679,7 +1680,7 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   const c=new THREE.Vector3(cx,0,cz), az=-0.6+0.35*Math.sin(clIdx*1.7);
   const zc=new Map(); for(const i of g){ const z=FAC[i].d&&FAC[i].d.z; if(z) zc.set(z,(zc.get(z)||0)+1); } const zone=[...zc].sort((a,b)=>b[1]-a[1])[0]?.[0];
   zoneClip(zone);
-  fly(view(c,10,60,az),false,2600);   /* clusters: 10 km at the farthest, 5 km at the closest */
+  fly(view(c,20,60,az),false,2600);   /* clusters: 10 km at the farthest, 5 km at the closest */
   const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
   $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
@@ -1711,7 +1712,7 @@ function introBackground(){ const mode=(PAGE===0||PAGE===1||PAGE===4)?'intro':''
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
   introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
-  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?5:hl?100:25; controls.maxDistance=cf?10:hl?100:700; controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
+  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?20:hl?100:25; controls.maxDistance=cf?20:hl?100:700; bufMat.opacity=PAGE===1?0.3:1;   /* clusters frozen at 20 km; page-2 buffers 70 % transparent */ controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
