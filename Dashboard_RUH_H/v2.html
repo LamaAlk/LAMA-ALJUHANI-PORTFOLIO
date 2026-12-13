@@ -1061,6 +1061,8 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+26*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
     g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`; }
+  // facility count in each direction (quadrant around King Salman Park)
+  { const P=[[1,-1],[-1,-1],[-1,1],[1,1]], fs=+F; g+=`<g style="font-family:Alexandria,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:${(fs*.32).toFixed(2)}px;stroke-linejoin:round" text-anchor="middle">`+Q.map((q,k)=>{ const x=P[k][0]*37, y=P[k][1]*(P[k][1]<0?41:37); return `<text x="${x}" y="${y}" style="font-weight:800;font-size:${(fs*1.55).toFixed(2)}px;fill:#1d2130">${fmt(q.n)}</text><text x="${x}" y="${(y+fs*1.15).toFixed(2)}" style="font-weight:500;font-size:${(fs*.85).toFixed(2)}px;fill:#3c4150">${QN[k]}</text>`; }).join('')+`</g>`; }
   g+=`<circle r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
   bx.innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.n-a.n), top=ord[0], ntot=FACF.length||1;
