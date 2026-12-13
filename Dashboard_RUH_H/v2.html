@@ -43,6 +43,8 @@
   #intro .tg{font-size:clamp(10px,.8vw,13px);color:var(--ind)} #intro h2{margin:0;font-size:clamp(24px,2.7vw,44px);line-height:1.35;font-weight:700;color:var(--navy)} #intro h2 b{color:var(--ind)}
   #intro p{margin:0;font-size:clamp(11px,.9vw,14px);line-height:1.9;color:var(--mut);max-width:30em}
   #intro .kk{display:flex;gap:34px} #intro .kk b{display:block;font-size:clamp(20px,1.9vw,30px);color:var(--navy);font-variant-numeric:tabular-nums} #intro .kk small{font-size:clamp(9px,.7vw,11px);color:var(--mut)}
+  /* text under the title: 100 px lower, its right edge in line with the word «لوحة» in the title artwork (847/1182 of the image at 200 px tall → 188 px in from the image's right edge) */
+  #intro>p,#intro>.kk,#intro>.go{position:relative;top:100px;align-self:flex-start;width:min(440px,42vw);margin-right:calc(239px - clamp(28px,5vw,90px))}
   #intro .go{font-size:11px;color:var(--ind);animation:nudge 1.6s ease-in-out infinite} @keyframes nudge{50%{transform:translateX(-8px)}}
   #win:not(.introT) #intro{opacity:0;transform:translateY(-90px);pointer-events:none}
   #colL,#colR,#kpi,#zc,#card,#lead,#hint,#hdr,.fade,#poplab{transition:opacity .7s .25s,transform .9s cubic-bezier(.2,.8,.2,1) .2s}
