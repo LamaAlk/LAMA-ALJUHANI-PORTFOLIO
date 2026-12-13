@@ -371,7 +371,13 @@
   #c2dir{left:1.2%;top:3vh;transition-delay:.05s} #c2den{left:1.2%;bottom:2vh;transition-delay:.2s} #c2mun{right:76px;top:3vh;transition-delay:.12s} #c2rng{right:76px;bottom:2vh;transition-delay:.28s}
   #p2cards .ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
   /* each map lifted off its card as a thick slab, tilted back and a little to the right */
-  #p2cards .c2 > canvas.pan{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  #p2cards .c2 > canvas.pan{display:none}   /* the card boxes go: only the maps stay */
+  #p2cards .c2.sl .pk{top:var(--pkt,70%);height:auto;bottom:auto}
+  #p2cards .c2.sl .pk h6{font-size:12px;margin:0}
+  #edgeL,#edgeR{position:absolute;top:0;bottom:0;width:34%;z-index:5;pointer-events:none;display:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:rgba(244,246,247,.35)}
+  #edgeL{left:0;-webkit-mask-image:linear-gradient(to right,#000 35%,transparent);mask-image:linear-gradient(to right,#000 35%,transparent)}
+  #edgeR{right:46px;-webkit-mask-image:linear-gradient(to left,#000 35%,transparent);mask-image:linear-gradient(to left,#000 35%,transparent)}
+  body.pv #win:not(.intro) #edgeL,body.pv #win:not(.intro) #edgeR{display:block}
   #p2cards .c2.sl > img{visibility:hidden}
   #p2cards .slw{position:absolute;inset:0;pointer-events:none;
     filter:drop-shadow(0 1px 0 rgba(255,255,255,1.00)) drop-shadow(0 2px 0 rgba(249,252,250,0.96)) drop-shadow(0 3px 0 rgba(243,250,245,0.89)) drop-shadow(0 4px 0 rgba(237,248,241,0.82)) drop-shadow(0 5px 0 rgba(231,246,236,0.73)) drop-shadow(0 5px 0 rgba(225,244,232,0.64)) drop-shadow(0 5px 0 rgba(219,241,227,0.55)) drop-shadow(0 5px 0 rgba(214,240,224,0.44)) drop-shadow(0 5px 0 rgba(214,240,224,0.34)) drop-shadow(0 5px 0 rgba(214,240,224,0.23)) drop-shadow(0 5px 0 rgba(214,240,224,0.12)) drop-shadow(0 5px 0 rgba(214,240,224,0.00)) drop-shadow(0 14px 12px rgba(20,40,34,.16))}
@@ -1625,7 +1631,9 @@ function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelec
   pan.className='pan'; im.after(pan);
   const w=document.createElement('div'); w.className='slw'; const t=document.createElement('div'); t.className='sla';
   t.style.transformOrigin=`${(100*(x0+x1)/2/W).toFixed(1)}% ${(100*(y0+y1)/2/H).toFixed(1)}%`;
-  t.appendChild(map); t.appendChild(c.querySelector('.ov')); w.appendChild(t); pan.after(w); c.classList.add('sl'); }
+  t.appendChild(map); t.appendChild(c.querySelector('.ov')); w.appendChild(t); pan.after(w);
+  const up=Math.max(0,y0/H-0.02); w.style.transform=`translateY(${(-100*up).toFixed(1)}%)`; c.style.setProperty('--pkt',(100*(y1/H-up)+6).toFixed(1)+'%'); c.classList.add('sl'); }
+{ for(const id of ['edgeL','edgeR']){ const e=document.createElement('div'); e.id=id; $('win').appendChild(e); } }
 { const go=()=>document.querySelectorAll('#p2cards .c2').forEach(c=>{ try{ p2slab(c); }catch(e){ console.warn('p2slab',e); } });
   document.querySelectorAll('#p2cards img').forEach(im=>im.addEventListener('load',go)); setTimeout(go,500); setTimeout(go,2500); }
 
