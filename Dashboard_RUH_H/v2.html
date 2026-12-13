@@ -284,6 +284,8 @@
   #hdr{top:0!important;bottom:0!important;right:0!important;left:auto!important;width:46px!important;height:auto!important;flex-direction:column!important;align-items:center!important;
       padding:16px 0!important;gap:10px!important;background:rgba(255,255,255,.55)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-left:1px solid rgba(255,255,255,.8);box-shadow:-4px 0 18px rgba(40,50,70,.06)!important;z-index:8!important}
   #hdr h1.ico{margin:0 0 10px!important;color:#084439;position:relative;display:flex}
+  #hdr h1.brand{flex-direction:column;align-items:center;gap:2px;margin:6px 0 12px!important} #hdr h1.brand img{width:36px;height:auto;display:block} #hdr h1.brand small{font:600 6.5px/1.1 'Alexandria',system-ui,sans-serif;letter-spacing:.2px;color:#084439;white-space:nowrap;direction:ltr}
+  #intro .ilogo{width:clamp(70px,6vw,104px);height:auto;align-self:flex-start;margin-bottom:-6px}   /* Lama's logo beside the title */
   #nav{flex-direction:column!important;gap:6px!important;height:auto!important;margin:0!important}
   #nav a{position:relative;width:34px;height:34px!important;justify-content:center;border:0!important;border-radius:9px;color:#2b2f5c!important;padding:0!important}
   #nav a:hover{background:rgba(8,68,57,.08)} #nav a.on{background:#084439;color:#fff!important}
@@ -414,13 +416,13 @@
 </head>
 <body>
 <section class="scr" id="sc1"><div id="win" class="intro introT">
-  <div id="intro"><div class="tg">(لوحة معلومات ثلاثية الأبعاد)</div>
+  <div id="intro"><img class="ilogo" src="data/logo_lama.png" alt=""><div class="tg">(لوحة معلومات ثلاثية الأبعاد)</div>
     <h2>مؤشرات <b>الرفاهية المكانية</b><br>للخدمات الصحية<br>بأحياء منطقة الرياض</h2>
     <p>قراءة مكانية لتوزّع المستشفيات وسعتها السريرية وكثافة السكان حول كل منها، على مجسم ثلاثي الأبعاد لأحياء الرياض.</p>
     <div class="kk"><div><b id="t1">—</b><small>منشأة صحية</small></div><div><b id="t2">—</b><small>سرير</small></div><div><b id="t0">—</b><small>كم بُعد الكاميرا</small></div></div>
     <div class="go">مرّر جانبيًا للدخول إلى اللوحة ←</div></div>
   <div id="hdr">
-    <h1 class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/></svg><span class="tip">مؤشرات <b>الرفاهية المكانية</b> للخدمات الصحية بأحياء منطقة الرياض</span></h1>
+    <h1 class="ico brand"><img src="data/logo_lama.png" alt="" width="36"><small>Lama Aljuhani</small><span class="tip">مؤشرات <b>الرفاهية المكانية</b> للخدمات الصحية بأحياء منطقة الرياض</span></h1>
     <nav id="nav">
       <a id="nHome" class="on"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="tip">الرئيسية</span></a>
       <a id="nTour"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8H10a4 4 0 0 1 0-8h6"/></svg><span class="tip">جولة المستشفيات</span></a>
