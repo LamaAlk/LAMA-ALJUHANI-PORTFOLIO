@@ -350,7 +350,7 @@
   #p2cards .c2 > img{height:100%;width:auto;display:block}
   #c2dir{left:1.2%;top:3vh;transition-delay:.05s} #c2den{left:1.2%;bottom:2vh;transition-delay:.2s} #c2mun{right:76px;top:3vh;transition-delay:.12s} #c2rng{right:76px;bottom:2vh;transition-delay:.28s}
   #p2cards .ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-  #p2cards .ov svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;transform-origin:0 0}
+  #p2cards .ov svg{position:absolute;left:0;top:0;width:200px;height:200px;overflow:visible;transform-origin:0 0}   /* viewBox −100…100 km so clicks land inside the element */
   #p2cards .ov path[data-k]{pointer-events:visiblePainted;cursor:pointer;fill-opacity:0;stroke-opacity:0;transition:fill-opacity .2s}
   #p2cards .ov path[data-k]:hover{fill-opacity:.35}
   #p2cards .ov text{fill:#1d2130;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.12px}
@@ -457,10 +457,10 @@
       </div>
     </div>
     <div id="p2cards" aria-hidden="true">   <!-- page 2 as Lama designed it: four tilted map cards in an arc -->
-      <div class="c2" id="c2dir" data-img="cdvfg"><img src="data/p2/card-direction.svg" alt="مؤشر الكثافة الاتجاهية للخدمات الصحية"><div class="ov"><svg></svg></div><div class="pk"><h6>مؤشر الكثافة الاتجاهية</h6></div></div>
-      <div class="c2" id="c2den" data-img="erer"><img src="data/p2/card-density.svg" alt="الكثافة السكانية"><div class="ov"><svg></svg></div><div class="pk"><h6>الكثافة السكانية للأحياء</h6></div></div>
-      <div class="c2" id="c2mun" data-img="111"><img src="data/p2/card-ranges.svg" alt="البلديات"><div class="ov"><svg></svg></div><div class="pk"><h6>البلديات</h6></div></div>
-      <div class="c2" id="c2rng" data-img="dsgfhj"><img src="data/p2/card-municipalities.svg" alt="النطاقات"><div class="ov"><svg></svg></div><div class="pk"><h6>النطاقات</h6></div></div>
+      <div class="c2" id="c2dir" data-img="cdvfg"><img src="data/p2/card-direction.svg" alt="مؤشر الكثافة الاتجاهية للخدمات الصحية"><div class="ov"><svg viewBox="-100 -100 200 200"></svg></div><div class="pk"><h6>مؤشر الكثافة الاتجاهية</h6></div></div>
+      <div class="c2" id="c2den" data-img="erer"><img src="data/p2/card-density.svg" alt="الكثافة السكانية"><div class="ov"><svg viewBox="-100 -100 200 200"></svg></div><div class="pk"><h6>الكثافة السكانية للأحياء</h6></div></div>
+      <div class="c2" id="c2mun" data-img="111"><img src="data/p2/card-ranges.svg" alt="البلديات"><div class="ov"><svg viewBox="-100 -100 200 200"></svg></div><div class="pk"><h6>البلديات</h6></div></div>
+      <div class="c2" id="c2rng" data-img="dsgfhj"><img src="data/p2/card-municipalities.svg" alt="النطاقات"><div class="ov"><svg viewBox="-100 -100 200 200"></svg></div><div class="pk"><h6>النطاقات</h6></div></div>
     </div>
     <div id="clCap" aria-live="polite"><div class="t">استعراض العناقيد</div><div class="n"></div><div class="d"></div><div class="s"></div></div>
     <div id="glowR" aria-hidden="true"></div><div id="glowL" aria-hidden="true"></div>
@@ -854,7 +854,7 @@ const SM=Math.min(4096,renderer.capabilities.maxTextureSize); sun.shadow.mapSize
 Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:500});
 sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.025; scene.add(sun,sun.target);
 const LIGHTS={
-  day:{el:20,az:-140,sun:[0xfff2e2,4.6],hemi:[0xeeeefc,0xb9b4cc,0.32],bg:0xeeedf2,fog:0.0024,env:0.12},
+  day:{el:20,az:-140,sun:[0xffffff,6.2],hemi:[0xeefcf4,0x7fa892,0.13],bg:0xeeedf2,fog:0.0024,env:0.05},   /* white front light, deep shadows */
   eve:{el:11,az:-118,sun:[0xffd6b6,4.3],hemi:[0xcfc9e4,0x9c96b8,0.28],bg:0xe6e1e8,fog:0.003,env:0.1}};
 let curLight='day', baseFog=0.0024;
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
@@ -901,7 +901,7 @@ const ease=t=>t*t*t*(t*(6*t-15)+10);   // smootherstep: soft start, soft landing
 const composer=new EffectComposer(renderer,{frameBufferType:THREE.HalfFloatType,multisampling:0});
 composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
-Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:1.8,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x6c6890)});
+Object.assign(n8ao.configuration,{aoRadius:0.12,distanceFalloff:0.6,intensity:2.6,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x6c6890)});
 composer.addPass(n8ao);
 composer.addPass(new EffectPass(cam,new BloomEffect({intensity:0.45,luminanceThreshold:0.9,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
@@ -1525,22 +1525,23 @@ let p2lastH=0;
 const P2H={"cdvfg":{"H":[18.6806659,0.0618657441,1006.64775,1.68911611,17.5834557,1544.84189,0.00121065956,9.88053274e-05,1.0],"nat":[1822,2812]},"111":{"H":[18.6920637,0.0642753586,929.595982,1.51498925,17.6653786,1535.24618,0.00124948426,0.000115876258,1.0],"nat":[1750,2347]},"erer":{"H":[16.94856,0.0966936851,821.914727,-0.237651102,17.6809129,1534.45679,-0.000515965799,0.000118654902,1.0],"nat":[1747,2441]},"dsgfhj":{"H":[17.0953771,0.0662501665,861.885029,-0.119542845,17.6170762,1534.25354,-0.000233159036,0.000170429376,1.0],"nat":[1788,2388]}};
 function p2fit(){ document.querySelectorAll('#p2cards .c2').forEach(c=>{ const h=P2H[c.dataset.img], im=c.querySelector('img'), ov=c.querySelector('.ov'), sv=ov.querySelector('svg'); if(!h||!im.clientHeight) return;
   const [W,H]=h.nat, k=im.clientHeight/H; ov.style.width=W+'px'; ov.style.height=H+'px'; ov.style.transform=`scale(${k})`;
-  const m=h.H; sv.style.transform=`matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,${m[8]})`; }); }
+  const H0=h.H, m=[H0[0],H0[1],H0[2]-100*(H0[0]+H0[1]),H0[3],H0[4],H0[5]-100*(H0[3]+H0[4]),H0[6],H0[7],H0[8]-100*(H0[6]+H0[7])]; sv.style.transform=`matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,${m[8]})`; }); }
 function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(id); return e?e.innerHTML:''; };
   const S=P5S();
   /* municipalities and ranges: the live, clickable maps (transparent fills; the card image carries the colour) */
-  $('c2mun').querySelector('.ov svg').innerHTML=`<g transform="${T}">${cl('mmB')}</g>`;
-  $('c2rng').querySelector('.ov svg').innerHTML=`<g transform="${T}">${cl('mmZ')}</g>`;
+  const noText=h=>h.replace(/<text[\s\S]*?<\/text>/g,'');
+  $('c2mun').querySelector('.ov svg').innerHTML=`<g transform="${T}">${noText(cl('mmB'))}</g>`;
+  $('c2rng').querySelector('.ov svg').innerHTML=`<g transform="${T}">${noText(cl('mmZ'))}</g>`;
   /* population density: the heat layer */
-  $('c2den').querySelector('.ov svg').innerHTML=`<g transform="${T}" style="mix-blend-mode:multiply;opacity:.9">${cl('mmD')}</g>`;
+  $('c2den').querySelector('.ov svg').innerHTML=`<g transform="${T}" style="mix-blend-mode:multiply;opacity:.9">${cl('mmD').replace(/<text[\s\S]*?<\/text>/g,'')}</g>`;
   $('c2den').querySelectorAll('.ov [data-k]').forEach(p=>p.removeAttribute('data-k'));
   /* direction of the health-service distribution: buffers, crowd dots and the resultant arrow from King Salman Park */
   const crowd=n=>n<=0?'#ffffff':'#'+new THREE.Color(0xc4c7cd).lerp(new THREE.Color(0xd7262e),Math.min(1,n/8)).getHexString();
   let g=FACF.map(f=>`<circle cx="${f.x.toFixed(3)}" cy="${f.z.toFixed(3)}" r="0.8" fill="${crowd(f.nb||0)}" fill-opacity=".16"/>`).join('');
   g+=[...FACF].sort((a,b)=>(a.nb||0)-(b.nb||0)).map(f=>`<circle cx="${f.x.toFixed(3)}" cy="${f.z.toFixed(3)}" r="0.32" fill="${crowd(f.nb||0)}" stroke="#6b6f7a" stroke-width="${(f.nb||0)<=0?'.07':'0'}"/>`).join('');
   let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
-  if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=(12+26*Math.min(1,m*2.2))/S, ex=KT.x+ux*len, ez=KT.z+uz*len, ang=Math.atan2(uz,ux)*180/Math.PI, a=3.4/S;
-    g+=`<line x1="${KT.x}" y1="${KT.z}" x2="${ex.toFixed(3)}" y2="${ez.toFixed(3)}" stroke="#5a2323" stroke-width="${(2/S).toFixed(3)}" stroke-linecap="round"/><path d="M0 ${-a} L${a*1.9} 0 L0 ${a}z" fill="#5a2323" transform="translate(${ex.toFixed(3)} ${ez.toFixed(3)}) rotate(${ang.toFixed(1)})"/><circle cx="${KT.x}" cy="${KT.z}" r="${(1.6/S).toFixed(3)}" fill="#1f5a2e"/>`; }
+  if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=(12+26*Math.min(1,m*2.2))/S, ex=KT.x+ux*len, ez=KT.z+uz*len, ang=Math.atan2(uz,ux)*180/Math.PI, a=1.6/S;
+    g+=`<line x1="${KT.x}" y1="${KT.z}" x2="${ex.toFixed(3)}" y2="${ez.toFixed(3)}" stroke="#5a2323" stroke-width="${(0.55/S).toFixed(3)}" stroke-linecap="round"/><path d="M0 ${-a} L${a*1.9} 0 L0 ${a}z" fill="#5a2323" transform="translate(${ex.toFixed(3)} ${ez.toFixed(3)}) rotate(${ang.toFixed(1)})"/><circle cx="${KT.x}" cy="${KT.z}" r="${(0.9/S).toFixed(3)}" fill="#1f5a2e"/>`; }
   $('c2dir').querySelector('.ov svg').innerHTML=g;
   p2fit(); }
 { let q=0; const again=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; p2draw(); }); };
@@ -1582,11 +1583,15 @@ function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75
   renderer.setPixelRatio(far?1500/Math.max(1,mapEl.clientWidth):NEAR_PR); resize(); }
 addEventListener('resize',()=>{ farRes=null; });
 /* page 1 background: Lama's soft light gradient (white top-right → light grey bottom-left) */
-const introBgTex=new THREE.TextureLoader().load('data/bg_intro.jpg'); introBgTex.colorSpace=THREE.SRGBColorSpace;
-function introBackground(){ const mode=PAGE===0?'intro':(PAGE===1||PAGE===4)?'white':''; if(mode===introBgOn) return; const was=introBgOn; introBgOn=mode;   /* page 1: gradient · page 2 and the clusters page: white */
+const introBgTex=(()=>{ const c=document.createElement('canvas'); c.width=1600; c.height=1000; const x=c.getContext('2d');
+  x.fillStyle='#0d4a35'; x.fillRect(0,0,1600,1000);   /* deep green at the back */
+  let g=x.createRadialGradient(420,520,40,420,520,900); g.addColorStop(0,'rgba(60,230,150,.95)'); g.addColorStop(.45,'rgba(30,160,105,.6)'); g.addColorStop(1,'rgba(13,74,53,0)'); x.fillStyle=g; x.fillRect(0,0,1600,1000);   /* green light glowing behind */
+  g=x.createRadialGradient(1600,500,0,1600,500,1050); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.38,'rgba(255,255,255,.92)'); g.addColorStop(.7,'rgba(240,255,248,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,1600,1000);   /* white light from the front-right */
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; })();
+function introBackground(){ const mode=(PAGE===0||PAGE===1||PAGE===4)?'intro':''; if(mode===introBgOn) return; const was=introBgOn; introBgOn=mode;   /* page 1: gradient · page 2 and the clusters page: white */
   if(mode&&!was){ savedBg=scene.background&&scene.background.isColor?scene.background.clone():savedBg; savedFog=scene.fog.color.clone(); }
   if(groundMesh) groundMesh.visible=!mode;
-  if(mode==='intro'){ scene.background=introBgTex; scene.fog.color.set(0xf1f1f1); }
+  if(mode==='intro'){ scene.background=introBgTex; scene.fog.color.set(0xdff3ea); }
   else if(mode==='white'){ scene.background=new THREE.Color(0xffffff); scene.fog.color.set(0xffffff); }
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
