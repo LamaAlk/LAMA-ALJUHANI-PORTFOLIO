@@ -325,7 +325,7 @@
     background:linear-gradient(160deg,rgba(150,168,192,.55),rgba(226,231,238,.35));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}   /* Lama's SVG card, frosted */
   .vc > *:not(.fr){position:relative;z-index:1}
   body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image, body.pv #vrow .vc svg circle{opacity:var(--mo,.6);mix-blend-mode:var(--mb,normal)}   /* «vivid light» — the browser's closest blend is hard-light */
-  body.pv #vrow .vc .fr{mix-blend-mode:var(--sb,normal);background:rgba(255,255,255,var(--fw,0))!important;backdrop-filter:blur(var(--fb,20px))!important;-webkit-backdrop-filter:blur(var(--fb,20px))!important}
+  body.pv #vrow .vc .fr{mix-blend-mode:var(--sb,normal);background:linear-gradient(to bottom,rgba(255,255,255,var(--fw,.95)),rgba(255,255,255,0))!important;-webkit-mask-image:linear-gradient(to bottom,#000,transparent);mask-image:linear-gradient(to bottom,#000,transparent);backdrop-filter:blur(var(--fb,20px))!important;-webkit-backdrop-filter:blur(var(--fb,20px))!important}
   /* card controls (page 2): colour opacity, blend, frost whiteness, blur */
   /* layers panel (page 2): the four maps and their four frosted shapes, each with its own opacity, blend and blur */
   #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;flex-direction:column;gap:6px;width:230px;box-sizing:border-box;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
@@ -1313,8 +1313,8 @@ function buildFrost(){ let html='';
   let lo=-1e9; document.querySelectorAll('#vrow .vc .ff .fr').forEach(f=>{ const r=f.getBoundingClientRect(); if(r.height) lo=Math.max(lo,r.bottom); });
   if(lo>-1e9){ const want=cur+(innerHeight-20-lo); if(Math.abs(want-cur)>0.5) R.style.setProperty('--vdy',want.toFixed(1)+'px'); } }
 new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
-{ const K='ruhLayers2', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
-  const DEF={m:{op:60,mb:'normal',on:1},s:{op:0,mb:'normal',fb:20,on:1}};
+{ const K='ruhLayers3', CARDS=[['vc1','البلديات'],['vc2','النطاقات'],['vc3','الكثافة السكانية'],['vc4','الكثافة الاتجاهية']];
+  const DEF={m:{op:60,mb:'normal',on:1},s:{op:95,mb:'normal',fb:20,on:1}};
   let st={}; try{ st=JSON.parse(localStorage.getItem(K)||'{}'); }catch(e){}
   const L=[]; for(const [id,nm] of CARDS) L.push({id,k:'m',nm:'خريطة '+nm}); for(const [id,nm] of CARDS) L.push({id,k:'s',nm:'شكل '+nm});   /* layer stack: the maps on top, every frosted shape behind them */
   for(const l of L){ l.v=Object.assign({},DEF[l.k],st[l.id+l.k]||{}); }
