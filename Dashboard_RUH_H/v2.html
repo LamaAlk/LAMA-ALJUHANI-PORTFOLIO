@@ -958,7 +958,7 @@ const ease=t=>t*t*t*(t*(6*t-15)+10);   // smootherstep: soft start, soft landing
 const composer=new EffectComposer(renderer,{frameBufferType:THREE.HalfFloatType,multisampling:0});
 composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
-Object.assign(n8ao.configuration,{aoRadius:0.16,distanceFalloff:0.8,intensity:1.9,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:true,gammaCorrection:false,color:new THREE.Color(0x6c6890)});
+Object.assign(n8ao.configuration,{aoRadius:0.16,distanceFalloff:0.8,intensity:1.9,aoSamples:16,denoiseSamples:8,denoiseRadius:10,halfRes:false,gammaCorrection:false,color:new THREE.Color(0x6c6890)});
 composer.addPass(n8ao);
 composer.addPass(new EffectPass(cam,new BloomEffect({intensity:0.45,luminanceThreshold:0.9,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75}),new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
@@ -1698,9 +1698,9 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
 { const mark=()=>{ window.__zu=performance.now(); }; canvas.addEventListener('wheel',mark,{passive:true}); canvas.addEventListener('pointerdown',mark);
   document.querySelectorAll('#zIn,#zOut,#zr').forEach(e=>{ e.addEventListener('input',mark); e.addEventListener('click',mark); }); }
 /* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
-let farRes=null; const NEAR_PR=Math.min(devicePixelRatio,1.5);
+let farRes=null; const NEAR_PR=Math.min(2,Math.max(devicePixelRatio,1.5));   /* full quality at every distance (slight supersampling smooths the fine blocks) */
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
-  renderer.setPixelRatio(far?1500/Math.max(1,mapEl.clientWidth):NEAR_PR); resize(); }
+  renderer.setPixelRatio(NEAR_PR); n8ao.configuration.intensity=far?1.1:1.9; resize(); }   /* far views: gentler occlusion, no gritty speckle */
 addEventListener('resize',()=>{ farRes=null; });
 /* page 1 background: Lama's soft light gradient (white top-right → light grey bottom-left) */
 const introBgTex=(()=>{ const t=new THREE.TextureLoader().load(D+'bg_light.jpg'); t.colorSpace=THREE.SRGBColorSpace; return t; })();   /* Lama's light background image */
