@@ -336,7 +336,7 @@
   /* page 2 = Lama's design: the four tilted cards replace the live card row */
   #p2cards{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,calc(100vh * 1404 / 1077));aspect-ratio:1404/1077;pointer-events:none;z-index:6;display:none}   /* stage keeps the slide's proportions */
   body.pv #win:not(.intro) #p2cards{display:block}
-  body.pv #win > *:not(#p2cards){visibility:hidden!important} body.pv #win{background:#fff}   /* page 2 shows only Lama's cards */ body.pv #vrow{display:none!important}
+  body.pv #win:not(.intro) > *:not(#p2cards){visibility:hidden!important} body.pv #win:not(.intro){background:#fff}   /* page 2 shows only Lama's cards */ body.pv #vrow{display:none!important}
   #p2cards .c2{position:absolute;width:20.85%;height:auto;opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
   body.pv #p2cards .c2{opacity:1;transform:none}
   #c2dir{left:2.5%;top:46.9%;transition-delay:.05s} #c2rng{left:27.1%;top:59.6%;transition-delay:.15s} #c2den{left:53.1%;top:60.8%;transition-delay:.25s} #c2mun{left:77.3%;top:47.1%;transition-delay:.35s}
