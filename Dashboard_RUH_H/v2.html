@@ -334,28 +334,24 @@
   #cctl{position:fixed;left:16px;top:16px;z-index:60;display:none;flex-direction:column;gap:6px;width:230px;box-sizing:border-box;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 4px 18px rgba(20,40,40,.12);font-size:10px;color:#284a44}
   body.pv #cctl{display:none!important}
   /* page 2 = Lama's design: the four tilted cards replace the live card row */
-  #p2cards{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,calc(100vh * 1404 / 1077));aspect-ratio:1404/1077;pointer-events:none;z-index:6;display:none}   /* stage keeps the slide's proportions */
-  #p2cards{display:none!important}
-  /* ── page 2 = Lama's design: four tilted cards in an arc over the live 3D map ── */
-  body.pv #vrow{inset:auto!important;left:50%!important;bottom:0!important;top:auto!important;right:auto!important;transform:translateX(-50%);width:min(100%,calc(100vh * 1404 / 1077));aspect-ratio:1404/1077;perspective:1300px}
-  body.pv #vrow .vc{width:20.85%!important;height:auto!important;aspect-ratio:292/430;padding:0!important;margin:0!important;transform-style:preserve-3d;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)!important}
-  body.pv #vrow #vc4{left:2.5%!important;top:46.9%!important;transform:rotateY(24deg)!important}   /* 1st from the left: direction of the health-service distribution */
-  body.pv #vrow #vc1{left:27.1%!important;top:59.6%!important;transform:rotateY(14deg)!important}
-  body.pv #vrow #vc3{left:53.1%!important;top:60.8%!important;transform:rotateY(-14deg)!important}  /* population density, heat gradient */
-  body.pv #vrow #vc2{left:77.3%!important;top:47.1%!important;transform:rotateY(-24deg)!important}  /* 1st from the right: ranges filter with the services on it */
-  body.pv #win.intro #vrow .vc{opacity:0}
-  body.pv #vrow .vc .ff{padding:0!important;justify-content:flex-start!important}
-  body.pv #vrow .vc .ff::before{content:'';position:absolute;left:0;right:0;top:0;height:36%;background:#efefef;border-radius:12px 12px 4px 4px;box-shadow:0 10px 30px rgba(30,40,40,.08);z-index:0}   /* the grey panel */
-  body.pv #vrow .vc .fr, body.pv #cctl{display:none!important}
-  body.pv #vrow .vc .ff h6, body.pv #vrow .vc .ff h3{position:absolute!important;top:5%;left:0;right:0;z-index:3;font-size:11px!important;color:#284a44!important}
-  body.pv #vrow .vc .kf{top:13%!important;left:6%!important;width:88%!important}
-  body.pv #vrow .vc .blk, body.pv #vrow .vc #pD, body.pv #vrow .vc #p5{position:absolute!important;left:0;right:0;top:24%;bottom:0;display:block!important}
-  body.pv #vrow .vc .blk svg, body.pv #vrow .vc #pD svg, body.pv #vrow .vc #p5 .dn .ch{width:100%!important;height:100%!important;max-height:none!important}
-  body.pv #vrow .vc #p5 .dn{height:100%!important;top:0!important}
-  body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image{opacity:1!important}
-  #p2cards .c2{position:absolute;width:20.85%;height:auto;opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
-  body.pv #p2cards .c2{opacity:1;transform:none}
-  #c2dir{left:2.5%;top:46.9%;transition-delay:.05s} #c2rng{left:27.1%;top:59.6%;transition-delay:.15s} #c2den{left:53.1%;top:60.8%;transition-delay:.25s} #c2mun{left:77.3%;top:47.1%;transition-delay:.35s}
+  /* ── page 2: Lama's four card images, two on each side, with the live indicators laid on them in the images' own perspective ── */
+  #p2cards{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}
+  body.pv #win:not(.intro) #p2cards{display:block!important}
+  #p2cards .c2{position:absolute;height:46vh;opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+  body.pv #win:not(.intro) #p2cards .c2{opacity:1;transform:none}
+  #p2cards .c2 > img{height:100%;width:auto;display:block}
+  #c2dir{left:1.2%;top:3vh;transition-delay:.05s} #c2den{left:1.2%;bottom:2vh;transition-delay:.2s} #c2mun{right:76px;top:3vh;transition-delay:.12s} #c2rng{right:76px;bottom:2vh;transition-delay:.28s}
+  #p2cards .ov{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+  #p2cards .ov svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;transform-origin:0 0}
+  #p2cards .ov path[data-k]{pointer-events:visiblePainted;cursor:pointer;fill-opacity:0;stroke-opacity:0;transition:fill-opacity .2s}
+  #p2cards .ov path[data-k]:hover{fill-opacity:.35}
+  #p2cards .ov text{fill:#1d2130;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:.12px}
+  #p2cards .pk{position:absolute;left:8%;right:8%;top:3%;height:24%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;pointer-events:none}
+  #p2cards .pk h6{margin:4px 0 0;font-size:11px;font-weight:700;color:#284a44}
+  #p2cards .pk .lgd,#p2cards .pk .dl,#p2cards .pk #lgB{font-size:7px!important;line-height:1.3}
+  #p2cards .pk #lgB{display:grid!important;grid-template-columns:repeat(4,auto);gap:0 6px}
+  #p2cards .pk i{width:5px!important;height:5px!important}
+  body.pv #vrow{display:none!important} body.pv #cctl{display:none!important}
   body.pv #cctlX{display:flex} #cctl h5{margin:0 0 2px;font-size:11px;font-weight:700;color:#084439}
   #cctl .ly{display:flex;flex-direction:column;gap:1px} #cctl .lr{display:flex;align-items:center;gap:5px;padding:2px 5px;border-radius:6px;cursor:pointer;white-space:nowrap}
   #cctl .lsep{margin:4px 5px 1px;padding-top:4px;border-top:1px dashed rgba(8,68,57,.2);font-size:9px;opacity:.6} #cctl .lr:hover{background:rgba(8,68,57,.06)} #cctl .lr.on{background:rgba(8,68,57,.14);font-weight:600}
@@ -453,10 +449,10 @@
       </div>
     </div>
     <div id="p2cards" aria-hidden="true">   <!-- page 2 as Lama designed it: four tilted map cards in an arc -->
-      <img class="c2" id="c2dir" src="data/p2/card-direction.svg" alt="مؤشر الكثافة الاتجاهية">
-      <img class="c2" id="c2rng" src="data/p2/card-ranges.svg" alt="النطاقات">
-      <img class="c2" id="c2den" src="data/p2/card-density.svg" alt="الكثافة">
-      <img class="c2" id="c2mun" src="data/p2/card-municipalities.svg" alt="البلديات">
+      <div class="c2" id="c2dir" data-img="cdvfg"><img src="data/p2/card-direction.svg" alt="مؤشر الكثافة الاتجاهية للخدمات الصحية"><div class="ov"><svg></svg></div><div class="pk"><h6>مؤشر الكثافة الاتجاهية</h6></div></div>
+      <div class="c2" id="c2den" data-img="erer"><img src="data/p2/card-density.svg" alt="الكثافة السكانية"><div class="ov"><svg></svg></div><div class="pk"><h6>الكثافة السكانية للأحياء</h6></div></div>
+      <div class="c2" id="c2mun" data-img="111"><img src="data/p2/card-ranges.svg" alt="البلديات"><div class="ov"><svg></svg></div><div class="pk"><h6>البلديات</h6></div></div>
+      <div class="c2" id="c2rng" data-img="dsgfhj"><img src="data/p2/card-municipalities.svg" alt="النطاقات"><div class="ov"><svg></svg></div><div class="pk"><h6>النطاقات</h6></div></div>
     </div>
     <div id="vrow"><div class="vc" id="vc1"><h6>البلديات</h6></div><div class="vc" id="vc2"><h6>النطاقات</h6></div><div class="vc" id="vc3"></div><div class="vc" id="vc4"></div></div>
     <div id="satc">صور فضائية: Esri World Imagery</div>
@@ -550,6 +546,7 @@ renderer.toneMapping=THREE.NoToneMapping;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const MAPC=new THREE.Color(0xeef0f7); scene.background=MAPC.clone();
+let introBgOn=null, savedBg=null, savedFog=null;   /* page backgrounds (gradient / white) */
 scene.fog=new THREE.FogExp2(0xeef0f7,0.0085);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(1500,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{top:{value:new THREE.Color(0xd9dbea)},hor:{value:new THREE.Color(0xf5f2ee)}},
@@ -853,7 +850,7 @@ let curLight='day', baseFog=0.0024;
 function applyLight(n){ const L=LIGHTS[n]; curLight=n; const d=new THREE.Vector3().setFromSphericalCoords(1,THREE.MathUtils.degToRad(90-L.el),THREE.MathUtils.degToRad(L.az));
   sunDir.copy(d); fitSun(true); buildEnv(L);
   sun.color.set(L.sun[0]); sun.intensity=L.sun[1]; hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity=L.hemi[2];
-  if(scene.background&&scene.background.isColor){ scene.background.set(L.bg); scene.fog.color.set(L.fogc||L.bg); } else { savedBg=new THREE.Color(L.bg); savedFog=new THREE.Color(L.fogc||L.bg); } scene.fog.density=L.fog; baseFog=L.fog; scene.environmentIntensity=L.env;
+  if(!introBgOn&&scene.background&&scene.background.isColor){ scene.background.set(L.bg); scene.fog.color.set(L.fogc||L.bg); } else { savedBg=new THREE.Color(L.bg); savedFog=new THREE.Color(L.fogc||L.bg); } scene.fog.density=L.fog; baseFog=L.fog; scene.environmentIntensity=L.env;
   $('nLight').querySelector('.tip').textContent=n==='day'?'ظلال العصر':'الغروب'; }
 // shadow camera follows the view: tight frustum near the ground → crisp long shadows between the buildings
 const sunDir=new THREE.Vector3(0,1,0), sunC=new THREE.Vector3(1e9,0,0); let sunR=0;
@@ -1507,6 +1504,36 @@ async function exportDesign(){ const keep=PAGE, wait=ms=>new Promise(r=>setTimeo
   for(const [n,t] of files){ dsDownload(n,t); await wait(700); }
   await go(keep); btn.style.opacity=''; }
 window.exportDesign=exportDesign; $('nExp').onclick=()=>exportDesign();
+/* ───── page 2 overlays: live layers drawn in each card image's own perspective (homographies fitted to the region outline) ───── */
+const P2H={"cdvfg":{"H":[18.6806659,0.0618657441,1006.64775,1.68911611,17.5834557,1544.84189,0.00121065956,9.88053274e-05,1.0],"nat":[1822,2812]},"111":{"H":[18.6920637,0.0642753586,929.595982,1.51498925,17.6653786,1535.24618,0.00124948426,0.000115876258,1.0],"nat":[1750,2347]},"erer":{"H":[16.94856,0.0966936851,821.914727,-0.237651102,17.6809129,1534.45679,-0.000515965799,0.000118654902,1.0],"nat":[1747,2441]},"dsgfhj":{"H":[17.0953771,0.0662501665,861.885029,-0.119542845,17.6170762,1534.25354,-0.000233159036,0.000170429376,1.0],"nat":[1788,2388]}};
+function p2fit(){ document.querySelectorAll('#p2cards .c2').forEach(c=>{ const h=P2H[c.dataset.img], im=c.querySelector('img'), ov=c.querySelector('.ov'), sv=ov.querySelector('svg'); if(!h||!im.clientHeight) return;
+  const [W,H]=h.nat, k=im.clientHeight/H; ov.style.width=W+'px'; ov.style.height=H+'px'; ov.style.transform=`scale(${k})`;
+  const m=h.H; sv.style.transform=`matrix3d(${m[0]},${m[3]},0,${m[6]},${m[1]},${m[4]},0,${m[7]},0,0,1,0,${m[2]},${m[5]},0,${m[8]})`; }); }
+function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(id); return e?e.innerHTML:''; };
+  const S=P5S();
+  /* municipalities and ranges: the live, clickable maps (transparent fills; the card image carries the colour) */
+  $('c2mun').querySelector('.ov svg').innerHTML=`<g transform="${T}">${cl('mmB')}</g>`;
+  $('c2rng').querySelector('.ov svg').innerHTML=`<g transform="${T}">${cl('mmZ')}</g>`;
+  /* population density: the heat layer */
+  $('c2den').querySelector('.ov svg').innerHTML=`<g transform="${T}" style="mix-blend-mode:multiply;opacity:.9">${cl('mmD')}</g>`;
+  $('c2den').querySelectorAll('.ov [data-k]').forEach(p=>p.removeAttribute('data-k'));
+  /* direction of the health-service distribution: buffers, crowd dots and the resultant arrow from King Salman Park */
+  const crowd=n=>n<=0?'#ffffff':'#'+new THREE.Color(0xc4c7cd).lerp(new THREE.Color(0xd7262e),Math.min(1,n/8)).getHexString();
+  let g=FACF.map(f=>`<circle cx="${f.x.toFixed(3)}" cy="${f.z.toFixed(3)}" r="0.8" fill="${crowd(f.nb||0)}" fill-opacity=".16"/>`).join('');
+  g+=[...FACF].sort((a,b)=>(a.nb||0)-(b.nb||0)).map(f=>`<circle cx="${f.x.toFixed(3)}" cy="${f.z.toFixed(3)}" r="0.32" fill="${crowd(f.nb||0)}" stroke="#6b6f7a" stroke-width="${(f.nb||0)<=0?'.07':'0'}"/>`).join('');
+  let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
+  if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=(12+26*Math.min(1,m*2.2))/S, ex=KT.x+ux*len, ez=KT.z+uz*len, ang=Math.atan2(uz,ux)*180/Math.PI, a=3.4/S;
+    g+=`<line x1="${KT.x}" y1="${KT.z}" x2="${ex.toFixed(3)}" y2="${ez.toFixed(3)}" stroke="#5a2323" stroke-width="${(2/S).toFixed(3)}" stroke-linecap="round"/><path d="M0 ${-a} L${a*1.9} 0 L0 ${a}z" fill="#5a2323" transform="translate(${ex.toFixed(3)} ${ez.toFixed(3)}) rotate(${ang.toFixed(1)})"/><circle cx="${KT.x}" cy="${KT.z}" r="${(1.6/S).toFixed(3)}" fill="#1f5a2e"/>`; }
+  $('c2dir').querySelector('.ov svg').innerHTML=g;
+  p2fit(); }
+{ let q=0; const again=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; p2draw(); }); };
+  const mo=new MutationObserver(again); for(const id of ['mmB','mmZ','mmD']) if($(id)) mo.observe($(id),{childList:true});
+  const p5=document.querySelector('#p5 .ch'); if(p5) mo.observe(p5,{childList:true});
+  addEventListener('resize',p2fit); document.querySelectorAll('#p2cards img').forEach(im=>im.addEventListener('load',p2fit));
+  /* the live keys move into the cards' grey panels */
+  const put=(id,el)=>{ if(el) $(id).querySelector('.pk').appendChild(el); };
+  put('c2mun',$('lgB')); put('c2den',document.querySelector('#pD .lgd')); put('c2dir',$('p5dl'));
+  setTimeout(again,300); }
 /* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
 let farRes=null; const NEAR_PR=Math.min(devicePixelRatio,1.5);
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
@@ -1514,10 +1541,11 @@ function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75
 addEventListener('resize',()=>{ farRes=null; });
 /* page 1 background: Lama's soft light gradient (white top-right → light grey bottom-left) */
 const introBgTex=new THREE.TextureLoader().load('data/bg_intro.jpg'); introBgTex.colorSpace=THREE.SRGBColorSpace;
-let introBgOn=null, savedBg=null, savedFog=null;
-function introBackground(){ const on=PAGE===0; if(on===introBgOn) return; introBgOn=on;
-  if(groundMesh) groundMesh.visible=!on;   /* the floor would hide the gradient */
-  if(on){ savedBg=scene.background&&scene.background.isColor?scene.background.clone():savedBg; savedFog=scene.fog.color.clone(); scene.background=introBgTex; scene.fog.color.set(0xf1f1f1); }
+function introBackground(){ const mode=PAGE===0?'intro':(PAGE===1||PAGE===4)?'white':''; if(mode===introBgOn) return; const was=introBgOn; introBgOn=mode;   /* page 1: gradient · page 2 and the clusters page: white */
+  if(mode&&!was){ savedBg=scene.background&&scene.background.isColor?scene.background.clone():savedBg; savedFog=scene.fog.color.clone(); }
+  if(groundMesh) groundMesh.visible=!mode;
+  if(mode==='intro'){ scene.background=introBgTex; scene.fog.color.set(0xf1f1f1); }
+  else if(mode==='white'){ scene.background=new THREE.Color(0xffffff); scene.fog.color.set(0xffffff); }
   else { scene.background=(savedBg||MAPC).clone(); if(savedFog) scene.fog.color.copy(savedFog); } }
 renderer.setAnimationLoop(()=>{
   introBackground();
