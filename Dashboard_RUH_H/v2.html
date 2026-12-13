@@ -631,7 +631,13 @@ const WAX=(sh,o={})=>{   // milky wax / frosted model card: light scatters insid
    #include <opaque_fragment>`); };
 const white=(o={})=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:0xf7f5f1,roughness:0.62,metalness:0,flatShading:true},o)); m.onBeforeCompile=sh=>WAX(sh); return m;};
 const tW=await tex('facade_Transmission.jpg'); tW.wrapS=tW.wrapT=THREE.RepeatWrapping; tW.anisotropy=8;
-const blockMat=white();
+const ZCLIP={on:{value:0},map:{value:null},bb:{value:new THREE.Vector4(0,0,1,1)}};   /* cluster page: the city cut to one range */
+const blockMat=white(); blockMat.onBeforeCompile=sh=>{ WAX(sh);
+  Object.assign(sh.uniforms,{zcOn:ZCLIP.on,zcMap:ZCLIP.map,zcBB:ZCLIP.bb});
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vZW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvZW=(modelMatrix*vec4(transformed,1.0)).xz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vZW; uniform float zcOn; uniform sampler2D zcMap; uniform vec4 zcBB;')
+    .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(zcOn>0.5){ vec2 zu=(vZW-zcBB.xy)/zcBB.zw; if(zu.x<0.0||zu.y<0.0||zu.x>1.0||zu.y>1.0||texture2D(zcMap,vec2(zu.x,1.0-zu.y)).r<0.5) discard; }'); };
+blockMat.customProgramCacheKey=()=>'blocks-zclip';
 blockMat.onBeforeCompile=sh=>{ WAX(sh);   // residential blocks: solid boxes at 50 % opacity  // faint window rhythm on the block facades (triplanar, 170 m tile)
   sh.uniforms.tWin={value:tW}; sh.uniforms.tile={value:0.17};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP; varying vec3 vWN;')
@@ -844,8 +850,13 @@ const clLines=new THREE.LineSegments(new THREE.BufferGeometry(),clMat); clLines.
 const FH={0:0.026,1:0.018,2:0.03,4:0.022,5:0.02};   // roof height of each category's building (km)
 for(const f of FAC){ if(f.c!==3){ f.top=FH[f.c]; continue; } let best=null, bd=0.4;   // hospitals: the roof of the nearest hospital building
   for(const c in hospInfo){ const h=hospInfo[c]; if(!h.bm) continue; const d=Math.hypot(h.pos.x-f.x,h.pos.z-f.z); if(d<bd){bd=d; best=h;} } f.top=best?bTop(best):0.04; }
-function buildClusters(test){ const P=[]; for(const [i,j] of CL_E){ const a=FAC[i], b=FAC[j]; if(test&&!(test(a)&&test(b))) continue; P.push(a.x,a.top+0.004,a.z,b.x,b.top+0.004,b.z); }  /* roof to roof */
-  clLines.geometry.dispose(); clLines.geometry=new THREE.BufferGeometry(); clLines.geometry.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); }
+/* cluster lines: solid bars with thickness, carried about 10 m above the ground */
+const clTube=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x0a5a48,emissive:0x0a5a48,emissiveIntensity:0.35,roughness:0.5}),Math.max(1,CL_E.length));
+clTube.castShadow=true; clTube.receiveShadow=false; clTube.count=0; scene.add(clTube); clLines.visible=false;
+function buildClusters(test){ const m=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0); let n=0;
+  for(const [i,j] of CL_E){ const a=FAC[i], b=FAC[j]; if(test&&!(test(a)&&test(b))) continue; const dx=b.x-a.x, dz=b.z-a.z, L=Math.hypot(dx,dz); if(L<1e-4) continue;
+    q.setFromAxisAngle(up,-Math.atan2(dz,dx)); m.compose(new THREE.Vector3((a.x+b.x)/2,0.012,(a.z+b.z)/2),q,new THREE.Vector3(L,0.006,0.022)); clTube.setMatrixAt(n++,m); }
+  clTube.count=n; clTube.instanceMatrix.needsUpdate=true; clTube.computeBoundingSphere(); }
 buildClusters(null);
 // ---------- light
 const hemi=new THREE.HemisphereLight(0xf3f4ff,0xd5d8ea,1.15); scene.add(hemi);
@@ -1560,16 +1571,25 @@ const CLG=(()=>{ const par=FAC.map((_,i)=>i), f=i=>par[i]===i?i:(par[i]=f(par[i]
   return [...m.values()].filter(g=>g.length>=3).sort((a,b)=>b.length-a.length); })();
 const CL_IN=new Set(CLG.flat().map(i=>FAC[i]));
 let clTimers=[], clIdx=0, clBufWas=true, clOn=false;
+const ZMASK={};
+function zoneClip(zone){ if(!zone){ ZCLIP.on.value=0; return; }
+  if(!ZMASK[zone]){ const W=MMB.x1-MMB.x0, H=MMB.z1-MMB.z0, c=document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*H/W); const x=c.getContext('2d'); x.fillStyle='#fff';
+    const X=v=>(v-MMB.x0)/W*c.width, Z=v=>(v-MMB.z0)/H*c.height;
+    for(const d of DG){ if(d.z!==zone) continue; for(const poly of d.p){ x.beginPath(); for(const r of poly){ for(let j=0;j<r.length;j+=2){ if(j) x.lineTo(X(r[j]),Z(r[j+1])); else x.moveTo(X(r[j]),Z(r[j+1])); } x.closePath(); } x.fill('evenodd'); } }
+    ZMASK[zone]=new THREE.CanvasTexture(c); }
+  ZCLIP.map.value=ZMASK[zone]; ZCLIP.bb.value.set(MMB.x0,MMB.z0,MMB.x1-MMB.x0,MMB.z1-MMB.z0); ZCLIP.on.value=1; }
 function clusterShow(on){ clOn=on; clTimers.forEach(clearTimeout); clTimers=[];
   if(on){ clBufWas=bufMesh.visible; bufMesh.visible=false; wideLock=true; wideMode=false;
     for(const c in facMesh){ facIdx[c].forEach((f,i)=>facMesh[c].setMatrixAt(i,CL_IN.has(f)?facMats[c][i]:ZERO)); facMesh[c].instanceMatrix.needsUpdate=true; facMesh[c].computeBoundingSphere(); }
     buildClusters(f=>CL_IN.has(f)); clMat.color.set(0x0a5a48); clMat.opacity=1;
     clIdx=0; clusterStep(); }
-  else { bufMesh.visible=clBufWas; clMat.color.set(0x084439); clMat.opacity=0.75; wideLock=false; applyFilter(); } }
+  else { bufMesh.visible=clBufWas; clMat.color.set(0x084439); clMat.opacity=0.75; wideLock=false; ZCLIP.on.value=0; applyFilter(); } }
 function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.length], k=clIdx%CLG.length;
   let cx=0,cz=0; for(const i of g){ cx+=FAC[i].x; cz+=FAC[i].z; } cx/=g.length; cz/=g.length;
   const c=new THREE.Vector3(cx,0,cz), az=-0.6+0.35*Math.sin(clIdx*1.7);
-  fly(view(c,35,60,az),false,2600); clTimers.push(setTimeout(()=>{ if(clOn) fly(view(c,20,60,az+0.25),false,5200); },2700));
+  const zc=new Map(); for(const i of g){ const z=FAC[i].d&&FAC[i].d.z; if(z) zc.set(z,(zc.get(z)||0)+1); } const zone=[...zc].sort((a,b)=>b[1]-a[1])[0]?.[0];
+  zoneClip(zone);
+  fly(view(c,25,60,az),false,2600); clTimers.push(setTimeout(()=>{ if(clOn) fly(view(c,15,60,az+0.25),false,5200); },2700));
   const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
   $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
