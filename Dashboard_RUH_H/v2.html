@@ -339,7 +339,7 @@
   /* light: a soft frontal glow from the middle of the right side, and a faint neon green from the left */
   #glowR,#glowL{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen}
   #glowR{background:radial-gradient(55% 60% at 100% 50%,rgba(255,250,240,.75) 0%,rgba(255,246,232,.32) 32%,rgba(255,255,255,0) 70%)}
-  #glowL{background:radial-gradient(42% 58% at 0% 50%,rgba(57,255,156,.22) 0%,rgba(57,255,156,.08) 40%,rgba(57,255,156,0) 72%)}
+  #glowL{background:radial-gradient(42% 58% at 0% 50%,rgba(57,255,156,.14) 0%,rgba(57,255,156,.05) 40%,rgba(57,255,156,0) 72%)}
   body.pv #win:not(.intro) #p2cards{display:block!important}
   #p2cards .c2{position:absolute;height:46vh;opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
   body.pv #win:not(.intro) #p2cards .c2{opacity:1;transform:none}
@@ -872,7 +872,7 @@ const cam=new THREE.PerspectiveCamera(26,1,0.05,3000);
 /* screen-anchored lights (they turn with the camera): a frontal glow from the middle of the right side, a faint neon green from the left */
 { scene.add(cam);
   const rightGlow=new THREE.DirectionalLight(0xfff6ea,0.9); rightGlow.position.set(1,0.15,0.55); rightGlow.target.position.set(0,0,-1); cam.add(rightGlow,rightGlow.target);
-  const leftNeon=new THREE.DirectionalLight(0x39ff9c,0.42); leftNeon.position.set(-1,0.1,0.35); leftNeon.target.position.set(0,0,-1); cam.add(leftNeon,leftNeon.target); }
+  const leftNeon=new THREE.DirectionalLight(0x39ff9c,0.12); leftNeon.position.set(-1,0.1,0.35); leftNeon.target.position.set(0,0,-1); cam.add(leftNeon,leftNeon.target); }
 const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; controls.dampingFactor=0.07;
 controls.maxPolarAngle=THREE.MathUtils.degToRad(32); controls.minDistance=25;   // closest zoom: 25 km
 controls.maxDistance=700;
