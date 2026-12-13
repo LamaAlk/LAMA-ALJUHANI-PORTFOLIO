@@ -919,11 +919,11 @@ const controls=new OrbitControls(cam,canvas); controls.enableDamping=true; contr
 controls.maxPolarAngle=THREE.MathUtils.degToRad(32); controls.minDistance=25;   // closest zoom: 25 km
 controls.maxDistance=700;
 const KAFD=S.kafd_inst.reduce((a,x)=>a.add(new THREE.Vector3(x.m[12],0,x.m[14])),new THREE.Vector3()).divideScalar(S.kafd_inst.length);
-function view(tgt,dist,el,az){ el=PAGE===4?50:dist<50?60:86;   /* cluster page: 50° */ const t=tgt.clone();   // v2: always seen from above
+function view(tgt,dist,el,az){ el=window.__pg===4?50:dist<50?60:86;   /* cluster page: 50° */ const t=tgt.clone();   // v2: always seen from above
   const p=t.clone().add(new THREE.Vector3().setFromSphericalCoords(dist,THREE.MathUtils.degToRad(90-el),az)); return {pos:p,tgt:t};}
 // KAFD is a no-zoom zone (its towers are approximate): the camera is never allowed within NOZ km of it
 const NOZ=12, KAFD3=new THREE.Vector3(KAFD.x,0.2,KAFD.z);
-function guardKAFD(){ if(PAGE===4) return; const d=cam.position.distanceTo(KAFD3); if(d<NOZ){ cam.position.sub(KAFD3).setLength(NOZ).add(KAFD3); if(cam.position.y<1.2) cam.position.y=1.2; } }
+function guardKAFD(){ if(window.__pg===4) return; const d=cam.position.distanceTo(KAFD3); if(d<NOZ){ cam.position.sub(KAFD3).setLength(NOZ).add(KAFD3); if(cam.position.y<1.2) cam.position.y=1.2; } }
 const HOME_T=(()=>{const v=new THREE.Vector3(); let n=0; for(const c in HI){const h=hospInfo[c]; if(h){v.x+=h.pos.x; v.z+=h.pos.z; n++;}} return v.divideScalar(n);})();
 const VIEWS={home:view(HOME_T,26,30,0.45),
   wide:(()=>{const c=S.cams.CAM_A_Wide_FullMap; return {pos:new THREE.Vector3(...c.pos).multiplyScalar(0.62),tgt:new THREE.Vector3(...c.focus)}})(),
@@ -1345,7 +1345,7 @@ $('mmR').onclick=()=>{ FZ=FB=null; applyFilter(); };
 drawMini();
 // tilt follows distance: oblique (≈30° elevation) only when close (25–30 km), turning towards a top-down view the further out the camera is
 const _ts=new THREE.Spherical(), _to=new THREE.Vector3();
-function tiltByDistance(){ _to.copy(cam.position).sub(controls.target); _ts.setFromVector3(_to); const elT=PAGE===4?50:THREE.MathUtils.lerp(60,86,THREE.MathUtils.smoothstep(_ts.radius,45,55)); _ts.phi+=(THREE.MathUtils.degToRad(90-elT)-_ts.phi)*0.1;   // closer than 50 km: 60°, otherwise top-down
+function tiltByDistance(){ _to.copy(cam.position).sub(controls.target); _ts.setFromVector3(_to); const elT=window.__pg===4?50:THREE.MathUtils.lerp(60,86,THREE.MathUtils.smoothstep(_ts.radius,45,55)); _ts.phi+=(THREE.MathUtils.degToRad(90-elT)-_ts.phi)*0.1;   // closer than 50 km: 60°, otherwise top-down
   _ts.makeSafe(); cam.position.copy(controls.target).add(_to.setFromSpherical(_ts)); cam.lookAt(controls.target); }
 // ---------- horizontal deck: 0 = far fixed view + title, 1 = camera closes in and the cards arrive, 2 = white data page
 let PAGE=0, viewOff=0.17, viewOffT=0.17, introV=null, navT=0; wideLock=true;
@@ -1448,7 +1448,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
     const tg=document.createElement('span'); tg.className='tg'; tg.textContent='↻'; ff.appendChild(tg);
     fi.append(ff,bk); v.appendChild(fi);  });
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
-function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
+function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; window.__pg=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
   document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
   controls.enabled=n===1||n===2||n===4; document.body.classList.toggle('p4',n===4);
