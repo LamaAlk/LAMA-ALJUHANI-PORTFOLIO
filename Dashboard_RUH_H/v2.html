@@ -335,8 +335,24 @@
   body.pv #cctl{display:none!important}
   /* page 2 = Lama's design: the four tilted cards replace the live card row */
   #p2cards{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,calc(100vh * 1404 / 1077));aspect-ratio:1404/1077;pointer-events:none;z-index:6;display:none}   /* stage keeps the slide's proportions */
-  body.pv #win:not(.intro) #p2cards{display:block}
-  body.pv #win:not(.intro) > *:not(#p2cards){visibility:hidden!important} body.pv #win:not(.intro) #p2cards{visibility:visible!important} body.pv #win:not(.intro){background:#fff}   /* page 2 shows only Lama's cards */ body.pv #vrow{display:none!important}
+  #p2cards{display:none!important}
+  /* ── page 2 = Lama's design: four tilted cards in an arc over the live 3D map ── */
+  body.pv #vrow{inset:auto!important;left:50%!important;bottom:0!important;top:auto!important;right:auto!important;transform:translateX(-50%);width:min(100%,calc(100vh * 1404 / 1077));aspect-ratio:1404/1077;perspective:1300px}
+  body.pv #vrow .vc{width:20.85%!important;height:auto!important;aspect-ratio:292/430;padding:0!important;margin:0!important;transform-style:preserve-3d;transition:opacity .6s ease,transform .8s cubic-bezier(.2,.8,.2,1)!important}
+  body.pv #vrow #vc4{left:2.5%!important;top:46.9%!important;transform:rotateY(24deg)!important}   /* 1st from the left: direction of the health-service distribution */
+  body.pv #vrow #vc1{left:27.1%!important;top:59.6%!important;transform:rotateY(14deg)!important}
+  body.pv #vrow #vc3{left:53.1%!important;top:60.8%!important;transform:rotateY(-14deg)!important}  /* population density, heat gradient */
+  body.pv #vrow #vc2{left:77.3%!important;top:47.1%!important;transform:rotateY(-24deg)!important}  /* 1st from the right: ranges filter with the services on it */
+  body.pv #win.intro #vrow .vc{opacity:0}
+  body.pv #vrow .vc .ff{padding:0!important;justify-content:flex-start!important}
+  body.pv #vrow .vc .ff::before{content:'';position:absolute;left:0;right:0;top:0;height:36%;background:#efefef;border-radius:12px 12px 4px 4px;box-shadow:0 10px 30px rgba(30,40,40,.08);z-index:0}   /* the grey panel */
+  body.pv #vrow .vc .fr, body.pv #cctl{display:none!important}
+  body.pv #vrow .vc .ff h6, body.pv #vrow .vc .ff h3{position:absolute!important;top:5%;left:0;right:0;z-index:3;font-size:11px!important;color:#284a44!important}
+  body.pv #vrow .vc .kf{top:13%!important;left:6%!important;width:88%!important}
+  body.pv #vrow .vc .blk, body.pv #vrow .vc #pD, body.pv #vrow .vc #p5{position:absolute!important;left:0;right:0;top:24%;bottom:0;display:block!important}
+  body.pv #vrow .vc .blk svg, body.pv #vrow .vc #pD svg, body.pv #vrow .vc #p5 .dn .ch{width:100%!important;height:100%!important;max-height:none!important}
+  body.pv #vrow .vc #p5 .dn{height:100%!important;top:0!important}
+  body.pv #vrow .vc svg path:not([fill="none"]):not([fill="transparent"]), body.pv #vrow .vc svg image{opacity:1!important}
   #p2cards .c2{position:absolute;width:20.85%;height:auto;opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
   body.pv #p2cards .c2{opacity:1;transform:none}
   #c2dir{left:2.5%;top:46.9%;transition-delay:.05s} #c2rng{left:27.1%;top:59.6%;transition-delay:.15s} #c2den{left:53.1%;top:60.8%;transition-delay:.25s} #c2mun{left:77.3%;top:47.1%;transition-delay:.35s}
@@ -1244,6 +1260,8 @@ function drawMini(){
       return `<path d="${MMP[i]}" data-k="${key}" data-v="${d[key]}" fill="${col}" stroke="${col}" stroke-width="${(W/400).toFixed(2)}" fill-rule="evenodd" opacity="${any&&!on?0.28:1}"><title>${d[key]} · ${d.n}</title></path>`; }).join('');
     // outline of the active group in purple
     if(act) h+=DG.map((d,i)=>d[key]===act?`<path d="${MMP[i]}" fill="none" stroke="#084439" stroke-width="${(W/160).toFixed(2)}" style="pointer-events:none"/>`:'').join('');
+    if(key==='z'){ const r=(W/230).toFixed(2), sw2=(W/900).toFixed(2);   /* health services spread over the ranges */
+      h+='<g style="pointer-events:none">'+FAC.map(f=>{ const on=!FZ||(f.d&&inF(f.d)); return `<circle cx="${(f.x-MMB.x0).toFixed(2)}" cy="${(f.z-MMB.z0).toFixed(2)}" r="${r}" fill="${f.s===0?'#10ff8e':'#2f9f7c'}" stroke="#ffffff" stroke-width="${sw2}" opacity="${on?0.95:0.15}"/>`; }).join('')+'</g>'; }
     const groups=key==='b'?[...new Set(DG.map(d=>d.b))]:ZONES;
     h+=groups.map(g=>{ const [cx,cz]=groupCentre(key,g); const big=key==='z'||['بلدية الشمال','بلدية الروضة','بلدية السلي','بلدية العريجاء','بلدية الحائر','بلدية البطحاء'].includes(g);
       return big?`<text x="${cx.toFixed(2)}" y="${cz.toFixed(2)}" text-anchor="middle" style="font-size:${key==='z'?fs*1.15:fs*0.8}px">${g.replace(/^(بلدية|نطاق) /,'')}</text>`:''; }).join('');
