@@ -339,7 +339,7 @@
   /* page 5 — cluster tour caption */
   #clCap{position:absolute;right:84px;top:28px;z-index:7;min-width:220px;max-width:300px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(20,40,40,.12);text-align:right;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .6s;pointer-events:none}
   body.p4 #clCap{opacity:1;transform:none} #clCap .t{font-size:11px;color:#5b6b67} #clCap .n{font-size:20px;font-weight:700;color:#084439;margin:4px 0} #clCap .d{font-size:12px;color:#284a44} #clCap .s{font-size:10.5px;color:#5b6b67;margin-top:6px;line-height:1.6}
-  body.p4 #win:not(.intro) #p2cards, body.p4 #win:not(.intro) #vrow, body.p4 #win .col, body.p4 #cctl{display:none!important}
+  body.p4 #win:not(.intro) #p2cards, body.p4 #win:not(.intro) #vrow, body.p4 #win .col, body.p4 #cctl, body.p4 #kpi, body.p4 #card, body.p4 #node, body.p4 #ln, body.p4 #lnEnd{display:none!important}
   /* light: a soft frontal glow from the middle of the right side, and a faint neon green from the left */
   #glowR,#glowL{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen}
   #glowR{background:radial-gradient(55% 60% at 100% 50%,rgba(255,250,240,.75) 0%,rgba(255,246,232,.32) 32%,rgba(255,255,255,0) 70%)}
@@ -1570,7 +1570,7 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   let cx=0,cz=0; for(const i of g){ cx+=FAC[i].x; cz+=FAC[i].z; } cx/=g.length; cz/=g.length;
   const c=new THREE.Vector3(cx,0,cz), az=-0.6+0.35*Math.sin(clIdx*1.7);
   fly(view(c,35,60,az),false,2600); clTimers.push(setTimeout(()=>{ if(clOn) fly(view(c,20,60,az+0.25),false,5200); },2700));
-  const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d).filter(Boolean))], cats=new Map();
+  const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
   $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
   $('clCap').querySelector('.n').textContent=`${g.length} منشأة صحية متقاربة`;
