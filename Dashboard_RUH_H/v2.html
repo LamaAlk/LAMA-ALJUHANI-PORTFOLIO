@@ -879,12 +879,13 @@ BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,b
 bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh); window.__BUF=BUF.map(b=>({x:b.x,z:b.z,r:b.r,s:b.s,code:b.code}));   /* for the vector export */
 window.__dbg={get cam(){return cam}, get controls(){return controls}, scene, G, THREE};
 // health-service clusters: facilities within a 10-minute walk (≈ 0.8 km) are joined — minimum spanning tree inside each cluster, so the network reads clean
-const WALK=0.8, CL_E=(()=>{ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
+const WALK=0.3, CL_MAX=4, CL_E=(()=>{   /* a cluster: at most 4 health facilities inside one block (≈300 m) of the same district */ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
   FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/WALK),Math.floor(f.z/WALK)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
   FAC.forEach((f,i)=>{ const cx=Math.floor(f.x/WALK), cz=Math.floor(f.z/WALK);
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const j of cell.get(key(cx+a,cz+b))||[]) if(j>i){ const d=Math.hypot(FAC[j].x-f.x,FAC[j].z-f.z); if(d<=WALK&&d>0.005) E.push([d,i,j]); } });
   E.sort((a,b)=>a[0]-b[0]); const P=FAC.map((_,i)=>i), fd=i=>{while(P[i]!==i){P[i]=P[P[i]];i=P[i];} return i;}, out=[];
-  for(const [d,i,j] of E){ const a=fd(i), b=fd(j); if(a!==b){ P[a]=b; out.push([i,j]); } }
+  const SZ=FAC.map(()=>1);
+  for(const [d,i,j] of E){ if(FAC[i].d!==FAC[j].d) continue; const a=fd(i), b=fd(j); if(a!==b&&SZ[a]+SZ[b]<=CL_MAX){ P[a]=b; SZ[b]+=SZ[a]; out.push([i,j]); } }
   const size={}; FAC.forEach((_,i)=>{const r=fd(i); size[r]=(size[r]||0)+1;}); FAC.forEach((f,i)=>f.cl=size[fd(i)]);
   return out; })();
 const clMat=new THREE.LineBasicMaterial({color:0x084439,transparent:true,opacity:0.75,depthWrite:false});
@@ -1094,7 +1095,7 @@ function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d
   const sec=(title,sub,list,val,txt,col)=>{ const top=list.filter(o=>val(o)>0).sort((a,b)=>val(b)-val(a)).slice(0,3), mx=top.length?val(top[0]):1;
     return `<div class="ws"><h6>${title}<small>${sub}</small></h6>${top.length?top.map(o=>`<div class="wr" data-d="${DG.indexOf(o.d)}"><span>${o.d.n}</span><i style="width:${(100*val(o)/mx).toFixed(0)}%;background:linear-gradient(to left,${col},${col}66)"></i><b>${txt(o)}</b></div>`).join(''):'<div class="wr"><span style="color:#8a8fae">لا توجد بيانات</span></div>'}</div>`; };
   $('pW').querySelector('.wl').innerHTML=
-    sec('رفاهية الوصول','منشآت داخل عناقيد 10 دقائق مشي',L,o=>o.cl,o=>fmt(o.cl)+' منشأة',C.gov)+
+    sec('رفاهية الوصول','منشآت داخل عناقيد (٤ كحد أقصى في مربع سكني واحد)',L,o=>o.cl,o=>fmt(o.cl)+' منشأة',C.gov)+
     sec('رفاهية التكامل','كثرة الخدمات × تنوعها',L,o=>o.n*o.cats.size/6,o=>`${fmt(o.n)} · ${o.cats.size} أصناف`,C.org)+
     sec('رفاهية السعة','أسرّة لكل 1,000 نسمة',L.filter(o=>o.d.pop),o=>o.beds/o.d.pop*1000,o=>(o.beds/o.d.pop*1000).toFixed(1)+' سرير',C.prv); }
 $('pW').addEventListener('click',e=>{ const r=e.target.closest('.wr[data-d]'); if(!r) return; const d=DG[+r.dataset.d];
@@ -1652,7 +1653,7 @@ function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelec
    only the clustered buildings stay, and the cluster lines join them roof to roof ───── */
 const CLG=(()=>{ const par=FAC.map((_,i)=>i), f=i=>par[i]===i?i:(par[i]=f(par[i])); for(const [a,b] of CL_E){ const x=f(a), y=f(b); if(x!==y) par[x]=y; }
   const m=new Map(); FAC.forEach((_,i)=>{ const r=f(i); (m.get(r)||m.set(r,[]).get(r)).push(i); });
-  return [...m.values()].filter(g=>g.length>=3).sort((a,b)=>b.length-a.length); })();
+  return [...m.values()].filter(g=>g.length>=2).sort((a,b)=>b.length-a.length); })();
 const CL_IN=new Set(CLG.flat().map(i=>FAC[i]));
 let clTimers=[], clIdx=0, clBufWas=true, clOn=false;
 const ZMASK={};
@@ -1690,7 +1691,7 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   $('clCats').innerHTML=cs.slice(0,6).map(([n,v])=>`<div><span>${n}</span><i style="width:${(100*v/cm).toFixed(0)}%"></i><b>${v}</b></div>`).join('');
   const top=[...g].sort((a,b)=>(FAC[b].c===3)-(FAC[a].c===3)||(FAC[b].b||0)-(FAC[a].b||0)).slice(0,16);
   $('clList').innerHTML=top.map(i=>`<span title="${FAC[i].n}">${FAC[i].n} <em>· ${FCATS[FAC[i].c]}</em></span>`).join('');
-  $('clCap').querySelector('.s').textContent='العنقود: منشآت يفصل بينها أقل من 10 دقائق مشي (800 م)، والخطوط تصل بينها من سطح إلى سطح';
+  $('clCap').querySelector('.s').textContent='العنقود: حتى ٤ منشآت صحية داخل مربع سكني واحد من الحي (≈300 م)، والخطوط تصل بينها من سطح إلى سطح';
   viewOffT=clusterOffset(); clIdx++; if(!clPaused) clTimers.push(setTimeout(clusterStep,9000)); }
 /* user zoom input (wheel on the map, zoom buttons/slider) → the zoom-level label may show */
 { const mark=()=>{ window.__zu=performance.now(); }; canvas.addEventListener('wheel',mark,{passive:true}); canvas.addEventListener('pointerdown',mark);
