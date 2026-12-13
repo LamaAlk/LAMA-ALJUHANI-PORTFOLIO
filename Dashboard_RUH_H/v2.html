@@ -374,15 +374,16 @@
   #p2cards .c2 > canvas.pan{display:none}   /* the card boxes go: only the maps stay */
   #p2cards .c2.sl .pk{top:var(--pkt,70%);height:auto;bottom:auto}
   #p2cards .c2.sl .pk h6{font-size:12px;margin:0}
-  #edgeL,#edgeR{position:absolute;top:0;bottom:0;width:34%;z-index:5;pointer-events:none;display:none;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:rgba(244,246,247,.35)}
+  #edgeL,#edgeR{position:absolute;top:0;bottom:0;width:34%;z-index:5;pointer-events:none;display:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(244,246,247,.35)}
   #edgeL{left:0;-webkit-mask-image:linear-gradient(to right,#000 35%,transparent);mask-image:linear-gradient(to right,#000 35%,transparent)}
   #edgeR{right:46px;-webkit-mask-image:linear-gradient(to left,#000 35%,transparent);mask-image:linear-gradient(to left,#000 35%,transparent)}
   body.pv #win:not(.intro) #edgeL,body.pv #win:not(.intro) #edgeR{display:block}
   #p2cards .c2.sl > img{visibility:hidden}
   #p2cards .slw{position:absolute;inset:0;pointer-events:none;
-    filter:drop-shadow(0 1px 0 rgba(255,255,255,1.00)) drop-shadow(0 2px 0 rgba(249,252,250,0.96)) drop-shadow(0 3px 0 rgba(243,250,245,0.89)) drop-shadow(0 4px 0 rgba(237,248,241,0.82)) drop-shadow(0 5px 0 rgba(231,246,236,0.73)) drop-shadow(0 5px 0 rgba(225,244,232,0.64)) drop-shadow(0 5px 0 rgba(219,241,227,0.55)) drop-shadow(0 5px 0 rgba(214,240,224,0.44)) drop-shadow(0 5px 0 rgba(214,240,224,0.34)) drop-shadow(0 5px 0 rgba(214,240,224,0.23)) drop-shadow(0 5px 0 rgba(214,240,224,0.12)) drop-shadow(0 5px 0 rgba(214,240,224,0.00)) drop-shadow(0 14px 12px rgba(20,40,34,.16))}
+    filter:drop-shadow(0 14px 12px rgba(20,40,34,.14))}
   #p2cards .sla{position:absolute;inset:0;transform:perspective(900px) rotateX(30deg) rotateY(-12deg);pointer-events:none}
   #p2cards .sla > canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  #p2cards .sla > canvas.thk{height:auto}
   #p2cards .ov svg{position:absolute;left:0;top:0;width:200px;height:200px;overflow:visible;transform-origin:0 0}   /* viewBox −100…100 km so clicks land inside the element */
   #p2cards .ov path[data-k]{pointer-events:visiblePainted;cursor:pointer;fill-opacity:0;stroke-opacity:0;transition:fill-opacity .2s}
   #p2cards .ov path[data-k]:hover{fill-opacity:.35}
@@ -1631,6 +1632,12 @@ function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelec
   pan.className='pan'; im.after(pan);
   const w=document.createElement('div'); w.className='slw'; const t=document.createElement('div'); t.className='sla';
   t.style.transformOrigin=`${(100*(x0+x1)/2/W).toFixed(1)}% ${(100*(y0+y1)/2/H).toFixed(1)}%`;
+  /* thickness: ~50 screen px of the silhouette stacked under the map, white → light green → transparent; drawn once, in the slab's own plane */
+  { const hs=2, k=(im.clientHeight||400)/H, L=Math.round(50/(k*0.87)), N=40, th=document.createElement('canvas'); th.width=Math.ceil(W/hs); th.height=Math.ceil((H+L)/hs); th.className='thk';
+    const sil=(col)=>{ const q=document.createElement('canvas'); q.width=th.width; q.height=Math.ceil(H/hs); const x=q.getContext('2d'); x.drawImage(mask,0,0,q.width,q.height); x.globalCompositeOperation='source-in'; x.fillStyle=col; x.fillRect(0,0,q.width,q.height); return q; };
+    const wh=sil('#ffffff'), gr=sil('#cfeedd'), x=th.getContext('2d');
+    for(let i=N;i>=1;i--){ const tt=i/N, a=Math.pow(1-tt,1.15), dy=L*tt/hs; x.globalAlpha=a*(1-Math.min(1,tt*1.7)); x.drawImage(wh,0,dy); x.globalAlpha=a*Math.min(1,tt*1.7); x.drawImage(gr,0,dy); }
+    t.appendChild(th); }
   t.appendChild(map); t.appendChild(c.querySelector('.ov')); w.appendChild(t); pan.after(w);
   const up=Math.max(0,y0/H-0.02); w.style.transform=`translateY(${(-100*up).toFixed(1)}%)`; c.style.setProperty('--pkt',(100*(y1/H-up)+6).toFixed(1)+'%'); c.classList.add('sl'); }
 { for(const id of ['edgeL','edgeR']){ const e=document.createElement('div'); e.id=id; $('win').appendChild(e); } }
