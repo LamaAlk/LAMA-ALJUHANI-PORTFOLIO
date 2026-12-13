@@ -384,6 +384,7 @@
       <a id="nClose"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg><span class="tip">المنظر القريب</span></a>
       <a id="nLight"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="tip">الساعة الزرقاء</span></a>
       <a id="nBuf" class="bon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 2.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg><span class="tip">إخفاء البفر</span></a>
+      <a id="nExp"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 4h3M16 4h3"/></svg><span class="tip">تصدير صفحات تعديل نمط التصميم</span></a>
       <a id="nStop"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg><span class="tip">إيقاف الحركة</span></a>
     </nav>
     <div id="usr">
@@ -1132,7 +1133,7 @@ canvas.addEventListener('pointermove',e=>{const now=performance.now(); if(now-la
 
 // ---------- nav
 document.body.appendChild($('hdr')); $('hdr').insertBefore($('zc'),$('usr')); $('hdr').insertBefore($('dots'),$('usr'));   // one fixed rail for all pages
-const navOn=id=>document.querySelectorAll('#nav a:not(#nStop):not(#nBuf)').forEach(a=>a.classList.toggle('on',a.id===id));
+const navOn=id=>document.querySelectorAll('#nav a:not(#nStop):not(#nBuf):not(#nExp)').forEach(a=>a.classList.toggle('on',a.id===id));
 let tourId=0;
 function stopTour(){ if(tourId>0){tourId=-tourId; navOn('');} }
 async function tour(){ wideLock=false; wideMode=false;
@@ -1422,6 +1423,51 @@ function autoPick(){
   c.sort((a,b)=>a[1]-b[1]); const pick=c[Math.floor(Math.random()*Math.min(4,c.length))][0];
   recent.push(pick); if(recent.length>8) recent.shift(); select(pick);
 }
+
+/* ───── «صفحة تعديل نمط التصميم»: static SVG pages for Lama's design studio ─────
+   1-3: text positions and colours (no backgrounds), 4: buffer / cluster colours, 5: page-2 cards (maps + shapes + texts).
+   Every element carries an id and data-sel so the edited file can be read back and applied to the site. */
+const XE=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function dsSel(el){ const parts=[]; let e=el; while(e&&e!==document.body){ if(e.id){ parts.unshift('#'+CSS.escape(e.id)); break; } const p=e.parentElement; if(!p) break; const same=[...p.children].filter(c=>c.tagName===e.tagName); parts.unshift(e.tagName.toLowerCase()+(same.length>1?`:nth-of-type(${same.indexOf(e)+1})`:'')); e=p; } return parts.join(' > '); }
+function dsVis(el){ for(let e=el;e&&e!==document.documentElement;e=e.parentElement){ const c=getComputedStyle(e); if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.05) return false; } return true; }
+function dsTexts(pfx){ const out=[]; const skip='#cctl,#nav,.tip,title,script,style,#load,defs';
+  document.querySelectorAll('body *').forEach(el=>{ if(el.closest(skip)) return; const own=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim(); if(!own) return;
+    const r=el.getBoundingClientRect(); if(r.width<1||r.height<1||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight||!dsVis(el)) return;
+    const c=getComputedStyle(el), sv=el instanceof SVGElement, fs=sv?(r.height*0.8):parseFloat(c.fontSize), col=sv?(el.getAttribute('fill')||c.fill):c.color;
+    const id=`${pfx}-t${String(out.length+1).padStart(3,'0')}`;
+    out.push(`<text id="${id}" data-sel="${XE(dsSel(el))}" x="${r.right.toFixed(1)}" y="${(r.top+r.height/2+fs*0.35).toFixed(1)}" text-anchor="end" direction="rtl" font-family="${XE(c.fontFamily.split(',')[0].replace(/["']/g,''))}" font-size="${fs.toFixed(1)}" font-weight="${c.fontWeight}" fill="${XE(col)}"${+c.opacity<1?` opacity="${c.opacity}"`:''}>${XE(own)}</text>`); });
+  return out; }
+function dsSvg(title,body,meta){ const W=innerWidth,H=innerHeight;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n<title>${XE(title)}</title>\n<metadata id="ds-meta">${XE(JSON.stringify(meta))}</metadata>\n<rect id="frame" x="0.5" y="0.5" width="${W-1}" height="${H-1}" fill="none" stroke="#c9cdd2" stroke-width="1"/>\n${body}\n</svg>`; }
+function dsDownload(name,txt){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'image/svg+xml;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+function dsBuffers(){ const hx=c=>'#'+new THREE.Color(c).getHexString(); const rows=[];
+  const item=(id,label,fill,fo,stroke,so,sw,x,y,r)=>`<g id="${id}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" fill-opacity="${fo}" stroke="${stroke}" stroke-opacity="${so}" stroke-width="${sw}"/><text x="${x}" y="${y+r+22}" text-anchor="middle" font-family="Alexandria" font-size="13" fill="#284a44">${XE(label)}</text></g>`;
+  rows.push(`<text id="h-buf" x="${innerWidth-60}" y="70" text-anchor="end" font-family="Alexandria" font-size="20" font-weight="700" fill="#084439">ألوان البفر والعناقيد</text>`);
+  rows.push(item('buf-gov','بفر حكومي',hx(GOVC),0.10,hx(GOVC),0.65,6,innerWidth-200,220,90));
+  rows.push(item('buf-prv','بفر خاص',hx(PRVC),0.10,hx(PRVC),0.65,6,innerWidth-460,220,90));
+  rows.push(`<g id="cluster-line"><line x1="${innerWidth-720}" y1="220" x2="${innerWidth-900}" y2="220" stroke="#${clMat.color.getHexString()}" stroke-opacity="${clMat.opacity}" stroke-width="4"/><text x="${innerWidth-810}" y="262" text-anchor="middle" font-family="Alexandria" font-size="13" fill="#284a44">خط العناقيد (10 دقائق مشي)</text></g>`);
+  rows.push(`<text id="h-cat" x="${innerWidth-60}" y="420" text-anchor="end" font-family="Alexandria" font-size="16" font-weight="700" fill="#084439">ألوان أصناف المنشآت</text>`);
+  FCATS.forEach((n,i)=>{ const x=innerWidth-110-i*150; rows.push(`<g id="cat-${i}" data-cat="${XE(n)}"><rect x="${x-26}" y="460" width="52" height="52" rx="8" fill="${hx(catColor(n))}"/><text x="${x}" y="536" text-anchor="middle" font-family="Alexandria" font-size="12" fill="#284a44">${XE(n)}</text></g>`); });
+  return rows; }
+function dsCards(){ const out=[]; document.querySelectorAll('#vrow .vc').forEach((v,i)=>{ const m=v.querySelector('#mmB,#mmZ,#mmD,#p5 .ch svg,#p5 .ch'), f=v.querySelector('.ff .fr'), cp=document.querySelector(`#fc${i} path`); if(!m||!f) return;
+    const sv=m.tagName.toLowerCase()==='svg'?m:m.querySelector('svg'); const fr=f.getBoundingClientRect(), mr=sv.getBoundingClientRect(), c=getComputedStyle(f);
+    let g=`<g id="card-${v.id}">`;
+    if(cp) g+=`<g id="shape-${v.id}" transform="translate(${fr.left.toFixed(1)} ${fr.top.toFixed(1)})"><path d="${cp.getAttribute('d')}" transform="${cp.getAttribute('transform')}" fill="#ffffff" fill-opacity="${(parseFloat(getComputedStyle(v).getPropertyValue('--fw'))||0.95)}" fill-rule="evenodd"/></g>`;
+    const cl=sv.cloneNode(true); cl.setAttribute('id',`map-${v.id}`); cl.setAttribute('x',mr.left.toFixed(1)); cl.setAttribute('y',mr.top.toFixed(1)); cl.setAttribute('width',mr.width.toFixed(1)); cl.setAttribute('height',mr.height.toFixed(1)); cl.removeAttribute('style'); cl.removeAttribute('class');
+    cl.querySelectorAll('title').forEach(t=>t.remove());
+    g+=new XMLSerializer().serializeToString(cl).replace(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/,'')+`</g>`; out.push(g); });
+  return out; }
+async function exportDesign(){ const keep=PAGE, wait=ms=>new Promise(r=>setTimeout(r,ms)), files=[];
+  const btn=$('nExp'); btn.style.opacity='.4';
+  const go=async n=>{ if(PAGE!==n){ goPage(n); await wait(n===1?6500:4200); } };
+  await go(0); files.push(['design-style-1-intro.svg',dsSvg('تعديل نمط التصميم · 1 · صفحة العنوان',dsTexts('p1').join('\n'),{page:0,kind:'texts',W:innerWidth,H:innerHeight})]);
+  await go(2); files.push(['design-style-2-statistics.svg',dsSvg('تعديل نمط التصميم · 2 · البطاقات الإحصائية',dsTexts('p3').join('\n'),{page:2,kind:'texts',W:innerWidth,H:innerHeight})]);
+  await go(3); files.push(['design-style-3-logos.svg',dsSvg('تعديل نمط التصميم · 3 · صفحة الشعارات',dsTexts('p4').join('\n'),{page:3,kind:'texts',W:innerWidth,H:innerHeight})]);
+  files.push(['design-style-4-buffers.svg',dsSvg('تعديل نمط التصميم · 4 · ألوان البفر',dsBuffers().join('\n'),{kind:'buffers'})]);
+  await go(1); files.push(['design-style-5-cards.svg',dsSvg('تعديل نمط التصميم · 5 · بطاقات الصفحة الثانية',`<g id="cards">${dsCards().join('\n')}</g>\n<g id="texts">${dsTexts('p2').join('\n')}</g>`,{page:1,kind:'cards',W:innerWidth,H:innerHeight})]);
+  for(const [n,t] of files){ dsDownload(n,t); await wait(700); }
+  await go(keep); btn.style.opacity=''; }
+window.exportDesign=exportDesign; $('nExp').onclick=()=>exportDesign();
 /* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
 let farRes=null; const NEAR_PR=Math.min(devicePixelRatio,1.5);
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
