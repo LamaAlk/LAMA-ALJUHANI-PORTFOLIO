@@ -1329,7 +1329,7 @@ async function ensureSat(){ if(satMesh||satBusy) return; satBusy=true;
   const UV1=new Float32Array(P.count*2); for(let i=0;i<P.count;i++){ UV1[i*2]=(P.getX(i)-bb.min.x)/W; UV1[i*2+1]=1-(P.getZ(i)-bb.min.z)/H; }
   g.setAttribute('uv1',new THREE.BufferAttribute(UV1,2));
   const mtex=new THREE.CanvasTexture(mk); mtex.channel=1;
-  satMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,alphaMap:mtex,alphaTest:0.5,toneMapped:false,fog:false})); satMesh.renderOrder=-1; satMesh.visible=satOn; scene.add(satMesh); satBusy=false; }
+  satMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,alphaMap:mtex,alphaTest:0.5,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6})   /* drawn clearly above the floor: no z-fighting stripes */); satMesh.renderOrder=-1; satMesh.visible=satOn; scene.add(satMesh); satBusy=false; }
 function setSat(on){ satOn=on; if(on) ensureSat(); if(satMesh) satMesh.visible=on;
   scene.traverse(o=>{ const bld=(o.isInstancedMesh&&o!==bufMesh)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||logoMeshes.includes(o)||DIS.includes(o);
     if(bld) o.visible=!on; });
