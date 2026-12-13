@@ -337,14 +337,23 @@
   /* ── page 2: Lama's four card images, two on each side, with the live indicators laid on them in the images' own perspective ── */
   #p2cards{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}
   /* page 5 — the 3D view cut to Lama's arch-and-skyline shape */
-  body.p4 #c{-webkit-mask:url(data/cluster_mask.svg) center/contain no-repeat;mask:url(data/cluster_mask.svg) center/contain no-repeat}
+  body.p4 #c{-webkit-mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat;mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat}   /* 600 px tall, on the left */
   body.p4 #glowR, body.p4 #glowL{display:none}
   /* zoom level: shown while zooming in or out */
   #zlab{position:absolute;right:84px;bottom:22px;z-index:8;padding:6px 12px;border-radius:999px;background:rgba(8,68,57,.88);color:#fff;font-size:13px;font-weight:700;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
   #zlab.on{opacity:1;transform:none}
   /* page 5 — cluster tour caption */
-  #clCap{position:absolute;right:84px;top:28px;z-index:7;min-width:110px;max-width:150px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(20,40,40,.12);text-align:right;opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .6s;pointer-events:none}
-  body.p4 #clCap{opacity:1;transform:none} #clCap .t{font-size:6px;color:#5b6b67} #clCap .n{font-size:10px;font-weight:700;color:#084439;margin:2px 0} #clCap .d{font-size:6.5px;color:#284a44} #clCap .s{font-size:5.5px;color:#5b6b67;margin-top:3px;line-height:1.6}   /* half size */
+  #clCap{position:absolute;left:600px;right:92px;top:50%;height:600px;max-height:calc(100vh - 40px);transform:translateY(calc(-50% - 10px));z-index:7;padding:18px 20px;border-radius:16px;box-sizing:border-box;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 36px rgba(20,40,40,.12);text-align:right;opacity:0;transition:opacity .5s,transform .6s;pointer-events:none;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  body.p4 #clCap{opacity:1;transform:translateY(-50%);pointer-events:auto}
+  #clCap .hd{display:flex;justify-content:space-between;align-items:center} #clCap .t{font-size:12px;color:#5b6b67;font-weight:600}
+  #clCap .nav{display:flex;gap:6px;direction:ltr} #clCap .nav button{width:28px;height:28px;border-radius:8px;border:1px solid #cfe0da;background:#fff;color:#084439;font-size:14px;cursor:pointer}
+  #clCap .n{font-size:24px;font-weight:800;color:#084439;line-height:1.2} #clCap .d{font-size:12.5px;color:#284a44;line-height:1.6}
+  #clCap .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px} #clCap .kp div{background:#f2f7f5;border-radius:10px;padding:8px;text-align:center} #clCap .kp b{display:block;font-size:18px;color:#084439} #clCap .kp span{font-size:10.5px;color:#5b6b67}
+  #clCap .sec{font-size:11px;font-weight:700;color:#5b6b67;margin-top:4px}
+  #clCap .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eef2f1} #clCap .bar i{display:block;height:100%} #clGov{background:#10ff8e} #clPrv{background:#2f9f7c}
+  #clCats div{display:grid;grid-template-columns:110px 1fr 32px;align-items:center;gap:8px;font-size:11.5px;color:#284a44;margin:2px 0} #clCats i{display:block;height:7px;border-radius:4px;background:linear-gradient(90deg,#2f9f7c,#10ff8e)} #clCats b{font-size:11px;color:#084439;text-align:left}
+  #clList{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;font-size:11px;color:#284a44;overflow:hidden;flex:1;align-content:start} #clList span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #clList em{font-style:normal;color:#8a9a96;font-size:10px}
+  #clCap .s{font-size:10.5px;color:#8a9a96}
   body.p4 #win:not(.intro) #p2cards, body.p4 #win:not(.intro) #vrow, body.p4 #win .col, body.p4 #cctl, body.p4 #kpi, body.p4 #card, body.p4 #node, body.p4 #ln, body.p4 #lnEnd{display:none!important}
   /* light: a soft frontal glow from the middle of the right side, and a faint neon green from the left */
   #glowR,#glowL{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen}
@@ -469,7 +478,15 @@
       <div class="c2" id="c2rng" data-img="dsgfhj"><img src="data/p2/card-municipalities.svg" alt="النطاقات"><div class="ov"><svg viewBox="-100 -100 200 200"></svg></div><div class="pk"><h6>النطاقات</h6></div></div>
     </div>
     <div id="zlab" aria-live="polite"></div>
-    <div id="clCap" aria-live="polite"><div class="t">استعراض العناقيد</div><div class="n"></div><div class="d"></div><div class="s"></div></div>
+    <div id="clCap" aria-live="polite">
+      <div class="hd"><div class="t">استعراض العناقيد</div><div class="nav"><button id="clPrev" title="السابق">›</button><button id="clPlay" title="إيقاف / تشغيل">❚❚</button><button id="clNext" title="التالي">‹</button></div></div>
+      <div class="n"></div><div class="d"></div>
+      <div class="kp"><div><b id="clK1"></b><span>منشأة</span></div><div><b id="clK2"></b><span>حكومي</span></div><div><b id="clK3"></b><span>خاص</span></div><div><b id="clK4"></b><span>أحياء</span></div></div>
+      <div class="sec">القطاع</div><div class="bar"><i id="clGov"></i><i id="clPrv"></i></div>
+      <div class="sec">الأصناف</div><div id="clCats"></div>
+      <div class="sec">أبرز المنشآت في العنقود</div><div id="clList"></div>
+      <div class="s"></div>
+    </div>
     <div id="glowR" aria-hidden="true"></div><div id="glowL" aria-hidden="true"></div>
     <div id="vrow"><div class="vc" id="vc1"><h6>البلديات</h6></div><div class="vc" id="vc2"><h6>النطاقات</h6></div><div class="vc" id="vc3"></div><div class="vc" id="vc4"></div></div>
     <div id="satc">صور فضائية: Esri World Imagery</div>
@@ -1435,7 +1452,7 @@ function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev
   const W=$('win'); document.body.classList.toggle('p3',n===3);
   document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
   controls.enabled=n===1||n===2||n===4; document.body.classList.toggle('p4',n===4);
-  if(prev===4&&n!==4) clusterShow(false);
+  if(prev===4&&n!==4){ clusterShow(false); viewOffT=0; }
   if(n===0){ setHold(false); stopTour(); anim=null; wideLock=true; W.classList.add('intro'); viewOffT=0.17; fly(introView(),false,2400); later(1500,()=>W.classList.add('introT')); }
   if(n===1&&prev===0){ setCards('v'); W.classList.remove('introT'); viewOffT=0;
     later(950,()=>W.classList.remove('intro'));
@@ -1593,6 +1610,11 @@ function clusterShow(on){ clOn=on; clTimers.forEach(clearTimeout); clTimers=[];
     buildClusters(f=>CL_IN.has(f)); clMat.color.set(0x0a5a48); clMat.opacity=1;
     clIdx=0; clusterStep(); }
   else { bufMesh.visible=clBufWas; clMat.color.set(0x084439); clMat.opacity=0.75; wideLock=false; ZCLIP.on.value=0; applyFilter(); } }
+function clusterGo(d){ clTimers.forEach(clearTimeout); clTimers=[]; clIdx=Math.max(0,clIdx-1+d); clusterStep(); }
+let clPaused=false;
+$('clPrev').onclick=()=>clusterGo(-1); $('clNext').onclick=()=>clusterGo(1);
+$('clPlay').onclick=()=>{ clPaused=!clPaused; $('clPlay').textContent=clPaused?'▶':'❚❚'; if(!clPaused) clusterGo(1); else { clTimers.forEach(clearTimeout); clTimers=[]; } };
+function clusterOffset(){ const w=mapEl.clientWidth, cx=24+300*8847/9779; return Math.max(0,(w/2-cx)/w); }   /* centre of the 600 px shape */
 function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.length], k=clIdx%CLG.length;
   let cx=0,cz=0; for(const i of g){ cx+=FAC[i].x; cz+=FAC[i].z; } cx/=g.length; cz/=g.length;
   const c=new THREE.Vector3(cx,0,cz), az=-0.6+0.35*Math.sin(clIdx*1.7);
@@ -1602,10 +1624,16 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
   $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
-  $('clCap').querySelector('.n').textContent=`${g.length} منشأة صحية متقاربة`;
-  $('clCap').querySelector('.d').textContent=dist.slice(0,3).join('، ')+(dist.length>3?` و${dist.length-3} أحياء أخرى`:'');
-  $('clCap').querySelector('.s').textContent=`حكومي ${gov} · خاص ${g.length-gov} — `+[...cats].sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${n} ${v}`).join(' · ');
-  clIdx++; clTimers.push(setTimeout(clusterStep,9000)); }
+  $('clCap').querySelector('.n').textContent=`عنقود ${k+1} · ${g.length} منشأة صحية متقاربة`;
+  $('clCap').querySelector('.d').textContent=(zone?zone+' — ':'')+dist.slice(0,4).join('، ')+(dist.length>4?` و${dist.length-4} أحياء أخرى`:'');
+  $('clK1').textContent=g.length; $('clK2').textContent=gov; $('clK3').textContent=g.length-gov; $('clK4').textContent=dist.length;
+  $('clGov').style.width=(100*gov/g.length)+'%'; $('clPrv').style.width=(100*(g.length-gov)/g.length)+'%';
+  const cs=[...cats].sort((a,b)=>b[1]-a[1]), cm=cs[0]?cs[0][1]:1;
+  $('clCats').innerHTML=cs.slice(0,6).map(([n,v])=>`<div><span>${n}</span><i style="width:${(100*v/cm).toFixed(0)}%"></i><b>${v}</b></div>`).join('');
+  const top=[...g].sort((a,b)=>(FAC[b].c===3)-(FAC[a].c===3)||(FAC[b].b||0)-(FAC[a].b||0)).slice(0,16);
+  $('clList').innerHTML=top.map(i=>`<span title="${FAC[i].n}">${FAC[i].n} <em>· ${FCATS[FAC[i].c]}</em></span>`).join('');
+  $('clCap').querySelector('.s').textContent='العنقود: منشآت يفصل بينها أقل من 10 دقائق مشي (800 م)، والخطوط تصل بينها من سطح إلى سطح';
+  viewOffT=clusterOffset(); clIdx++; if(!clPaused) clTimers.push(setTimeout(clusterStep,9000)); }
 /* user zoom input (wheel on the map, zoom buttons/slider) → the zoom-level label may show */
 { const mark=()=>{ window.__zu=performance.now(); }; canvas.addEventListener('wheel',mark,{passive:true}); canvas.addEventListener('pointerdown',mark);
   document.querySelectorAll('#zIn,#zOut,#zr').forEach(e=>{ e.addEventListener('input',mark); e.addEventListener('click',mark); }); }
