@@ -1601,7 +1601,7 @@ function p2draw(){ const T=`translate(${MMB.x0} ${MMB.z0})`, cl=id=>{ const e=$(
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=(12+26*Math.min(1,m*2.2))/S, ex=KT.x+ux*len, ez=KT.z+uz*len, ang=Math.atan2(uz,ux)*180/Math.PI, a=1.6/S;
     g+=`<line x1="${KT.x}" y1="${KT.z}" x2="${ex.toFixed(3)}" y2="${ez.toFixed(3)}" stroke="#5a2323" stroke-width="${(0.55/S).toFixed(3)}" stroke-linecap="round"/><path d="M0 ${-a} L${a*1.9} 0 L0 ${a}z" fill="#5a2323" transform="translate(${ex.toFixed(3)} ${ez.toFixed(3)}) rotate(${ang.toFixed(1)})"/><circle cx="${KT.x}" cy="${KT.z}" r="${(0.9/S).toFixed(3)}" fill="#1f5a2e"/>`; }
   /* N–S / W–E axes through King Salman Park, on the slab */
-  { const u=1/S, A=44*u, ah=1.4*u, st=(0.35*u).toFixed(3), fs=(3.4*u).toFixed(3), K=KT;
+  { const u=1/S, A=33*u, ah=1.4*u, st=(0.35*u).toFixed(3), fs=(3.4*u).toFixed(3), K=KT;
     g+=`<g stroke="#1d2130" stroke-width="${st}" fill="#1d2130"><line x1="${K.x-A}" y1="${K.z}" x2="${K.x+A}" y2="${K.z}"/><line x1="${K.x}" y1="${K.z-A}" x2="${K.x}" y2="${K.z+A}"/>
       <path stroke="none" d="M${K.x+A+ah*1.6} ${K.z}l${-ah*1.6} ${-ah}v${2*ah}zM${K.x-A-ah*1.6} ${K.z}l${ah*1.6} ${-ah}v${2*ah}zM${K.x} ${K.z-A-ah*1.6}l${-ah} ${ah*1.6}h${2*ah}zM${K.x} ${K.z+A+ah*1.6}l${-ah} ${-ah*1.6}h${2*ah}z"/></g>
       <g style="font:600 ${fs}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="${K.x}" y="${K.z-A-3.4*u}">N</text><text x="${K.x}" y="${K.z+A+6*u}">S</text><text x="${K.x+A+4.6*u}" y="${K.z+1.2*u}">E</text><text x="${K.x-A-4.6*u}" y="${K.z+1.2*u}">W</text></g>`; }
@@ -1640,6 +1640,9 @@ function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelec
     t.appendChild(th); }
   t.appendChild(map); t.appendChild(c.querySelector('.ov')); w.appendChild(t); pan.after(w);
   const up=Math.max(0,y0/H-0.02); w.style.transform=`translateY(${(-100*up).toFixed(1)}%)`; c.style.setProperty('--pkt',(100*(y1/H-up)+6).toFixed(1)+'%'); c.classList.add('sl'); }
+{ const k2=(c,h)=>`<span style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap"><i style="display:inline-block;width:6px!important;height:6px!important;border-radius:1px;background:${c}"></i>${h}</span>`, box=h=>`<div style="display:flex;flex-wrap:wrap;gap:1px 8px;justify-content:center;font-size:7px;line-height:1.4;color:#284a44;max-width:170px">${h}</div>`;
+  $('c2rng').querySelector('.pk').insertAdjacentHTML('beforeend',box([['الشمال','#4fbf6e'],['الشرق','#93b04a'],['الوسط','#9fd8c6'],['الجنوب','#2f9e7d'],['الغرب','#a9cf8a']].map(([n,c])=>k2(c,n)).join('')));
+  $('c2den').querySelector('.pk').insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:5px;font-size:7px;color:#284a44"><span>منخفضة</span><i style="display:inline-block;width:90px!important;height:6px!important;border-radius:3px;background:linear-gradient(to left,#c9ecb8,#e6f3a6,#fee08b,#fdae61,#f46d43,#d73027)"></i><span>مرتفعة</span></div>`); }
 { for(const id of ['edgeL','edgeR']){ const e=document.createElement('div'); e.id=id; $('win').appendChild(e); } }
 { const go=()=>document.querySelectorAll('#p2cards .c2').forEach(c=>{ try{ p2slab(c); }catch(e){ console.warn('p2slab',e); } });
   document.querySelectorAll('#p2cards img').forEach(im=>im.addEventListener('load',go)); setTimeout(go,500); setTimeout(go,2500); }
