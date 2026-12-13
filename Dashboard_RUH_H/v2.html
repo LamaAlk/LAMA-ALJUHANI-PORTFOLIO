@@ -350,6 +350,8 @@
   /* page 5 — cluster tour caption */
   #clCap{position:absolute;left:600px;right:92px;top:50%;height:600px;max-height:calc(100vh - 40px);transform:translateY(calc(-50% - 10px));z-index:7;padding:18px 20px;border-radius:16px;box-sizing:border-box;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 36px rgba(20,40,40,.12);text-align:right;opacity:0;transition:opacity .5s,transform .6s;pointer-events:none;display:flex;flex-direction:column;gap:8px;overflow:hidden}
   body.p4 #clCap{opacity:1;transform:translateY(-50%);pointer-events:auto}
+  #clCap{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}   /* the panel is part of the page: no box */
+  body.p4, body.p4 #win, body.p4 #map{background:#fff!important}
   #clCap .hd{display:flex;justify-content:space-between;align-items:center} #clCap .t{font-size:12px;color:#5b6b67;font-weight:600}
   #clCap .nav{display:flex;gap:6px;direction:ltr} #clCap .nav button{width:28px;height:28px;border-radius:8px;border:1px solid #cfe0da;background:#fff;color:#084439;font-size:14px;cursor:pointer}
   #clCap .n{font-size:24px;font-weight:800;color:#084439;line-height:1.2} #clCap .d{font-size:12.5px;color:#284a44;line-height:1.6}
@@ -527,7 +529,7 @@
     <div id="hint">اسحب للتدوير · العجلة للتقريب · انقر على أي مستشفى لعرض بياناته</div>
   </div>
 </div></section>
-<div id="dots"><button id="dPrev" aria-label="السابق">›</button><i data-p="0" title="الخريطة"></i><i data-p="1" title="البطاقات البصرية"></i><i data-p="2" title="البطاقات الإحصائية"></i><i data-p="3" title="المستشفيات الكبرى"></i><i data-p="4" title="استعراض العناقيد"></i><button id="dNext" aria-label="التالي">‹</button></div>
+<div id="dots"><button id="dPrev" aria-label="السابق">›</button><i data-p="0" title="الخريطة"></i><i data-p="1" title="البطاقات البصرية"></i><i data-p="2" title="البطاقات الإحصائية"></i><i data-p="4" title="استعراض العناقيد"></i><i data-p="3" title="المستشفيات الكبرى"></i><button id="dNext" aria-label="التالي">‹</button></div>
 <section class="scr" id="sc3"><div class="win3">
   <div class="h3t"><div class="tg">المستشفيات الكبرى في منطقة الرياض</div><h2>أكبر المستشفيات سعةً · <b>حكومي</b> و <b class="p">خاص</b></h2></div>
   <div class="clus"></div>
@@ -1474,6 +1476,8 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
     const tg=document.createElement('span'); tg.className='tg'; tg.textContent='↻'; ff.appendChild(tg);
     fi.append(ff,bk); v.appendChild(fi);  });
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
+const ORDER=[0,1,2,4,3];   /* clusters come before the last page */
+function goStep(d){ const i=ORDER.indexOf(PAGE)+d; if(i>=0&&i<ORDER.length) goPage(ORDER[i]); }
 function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; window.__pg=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
   document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
@@ -1496,12 +1500,12 @@ addEventListener('wheel',e=>{ const side=Math.abs(e.deltaX)>Math.abs(e.deltaY)*1
   const DASH=PAGE===1||PAGE===2, onMap=DASH&&e.target===canvas, onPanel=DASH&&e.target.closest&&e.target.closest('.pn');
   if(!side&&onMap) return;   // over the 3D map the wheel zooms; elsewhere it moves between pages
   if(!canNav()||Math.abs(side?e.deltaX:e.deltaY)<12) return;
-  const d=side?(e.deltaX<0?1:-1):(e.deltaY>0?1:-1); goPage(PAGE+d); },{passive:true});
-addEventListener('keydown',e=>{ if(!canNav()) return; if(e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='PageDown') goPage(PAGE+1); if(e.key==='ArrowUp'||e.key==='ArrowRight'||e.key==='PageUp') goPage(PAGE-1); });
+  const d=side?(e.deltaX<0?1:-1):(e.deltaY>0?1:-1); goStep(d); },{passive:true});
+addEventListener('keydown',e=>{ if(!canNav()) return; if(e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='PageDown') goStep(1); if(e.key==='ArrowUp'||e.key==='ArrowRight'||e.key==='PageUp') goStep(-1); });
 let tx0=null; addEventListener('touchstart',e=>{tx0=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
 addEventListener('touchend',e=>{ if(!tx0) return; const dx=e.changedTouches[0].clientX-tx0[0], dy=e.changedTouches[0].clientY-tx0[1]; tx0=null;
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&canNav()) goPage(PAGE+(dx>0?1:-1)); else if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.5&&canNav()&&!(PAGE>=1&&e.target===canvas)) goPage(PAGE+(dy<0?1:-1)); },{passive:true});
-$('dots').addEventListener('click',e=>{ const i=e.target.closest('i'); if(i) goPage(+i.dataset.p); if(e.target.id==='dNext') goPage(PAGE+1); if(e.target.id==='dPrev') goPage(PAGE-1); });
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&canNav()) goStep(dx>0?1:-1); else if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(dx)*1.5&&canNav()&&!(PAGE>=1&&e.target===canvas)) goStep(dy<0?1:-1); },{passive:true});
+$('dots').addEventListener('click',e=>{ const i=e.target.closest('i'); if(i) goPage(+i.dataset.p); if(e.target.id==='dNext') goStep(1); if(e.target.id==='dPrev') goStep(-1); });
 // zoom control: buttons + range slider (log scale between the closest allowed and a city-wide distance)
 const ZMIN=25, ZMAX=250, zr=$('zr'), zv=$('zv'); let zDrag=false;
 const d2v=d=>Math.round(1000*Math.log(d/ZMIN)/Math.log(ZMAX/ZMIN)), v2d=v=>ZMIN*Math.pow(ZMAX/ZMIN,v/1000);
