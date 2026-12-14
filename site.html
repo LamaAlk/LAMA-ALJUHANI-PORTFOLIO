@@ -696,6 +696,28 @@ html body #page-3d .al-fin{ padding-block:var(--s-9) }
 .lg>span{font-size:var(--fs-sm); font-weight:var(--fw-medium); color:var(--ds-accent); font-family:var(--en)}
 .lg img{width:100%; height:100%; object-fit:contain; display:block}
 @media (max-width:900px){ .ds-work-head{display:none} .ds-work-row{grid-template-columns:1fr; gap:var(--s-4)} .ds-contr{padding-inline-start:60px} }
+
+/* About: bio, experience, certificates */
+.ds-kicker{font-size:var(--fs-sm); color:var(--ds-accent)}
+.ds-about-head{max-width:820px}
+.ds-bio{display:grid; gap:var(--s-3)}
+.ds-bio p{font-size:var(--fs-md); color:var(--ds-ink); line-height:var(--lh-body)}
+.ds-h2{margin:0; font-size:var(--fs-lg); font-weight:var(--fw-medium); color:var(--ds-head)}
+.ds-exp{display:grid; gap:var(--s-4)}
+.ds-role{display:grid; gap:var(--s-3); padding:var(--s-5); border-radius:var(--r-lg); background:var(--ds-surface)}
+.ds-role-head{display:grid; gap:var(--s-1)}
+.ds-role-head b{font-size:var(--fs-lg); font-weight:var(--fw-medium); color:var(--ds-head)}
+.ds-role-head span{font-size:var(--fs-md); color:var(--ds-ink)}
+.ds-role-head small{font-size:var(--fs-xs); color:var(--ds-muted); font-variant-numeric:tabular-nums}
+.ds-role p{font-size:var(--fs-md); color:var(--ds-ink); max-width:72em}
+.ds-cert{display:grid; gap:var(--s-5)}
+.ds-cert-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s-4)}
+.ds-cbox{display:grid; gap:var(--s-3); align-content:start; padding:var(--s-5); border-radius:var(--r-lg); background:var(--ds-surface)}
+.ds-cbox b{font-size:var(--fs-md); font-weight:var(--fw-medium); color:var(--ds-head)}
+.ds-cbox ul{margin:0; padding:0; list-style:none; display:grid; gap:var(--s-2)}
+.ds-cbox li{font-size:var(--fs-sm); line-height:var(--lh-ui); color:var(--ds-ink); padding-inline-start:var(--s-4); position:relative}
+.ds-cbox li::before{content:""; position:absolute; inset-inline-start:0; top:.55em; width:6px; height:6px; border-radius:50%; background:var(--ds-accent)}
+@media (max-width:900px){ .ds-cert-grid{grid-template-columns:1fr} }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -823,11 +845,26 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 </section><section class="page" id="page-web" data-page="web" aria-label="Web Project" hidden><!-- لا فصول بعد: تُضاف هنا خانات <div class="chapter-slot" data-chapter="…"> --></section><section class="page" id="page-about" data-page="about" aria-label="About Me" hidden>
 <div class="ds-page ds-about" id="ds-about">
   <header class="ds-about-head">
-    <h1><span class="ds-en">I turn a city's data into decisions people can see.</span><span class="ds-ar">أحوّل بيانات المدن إلى قرارات يمكن رؤيتها.</span></h1>
-    <p><span class="ds-en">Three places, each one a layer of what I do.</span><span class="ds-ar">ثلاثة مواقع، وكل موقع طبقة مما أفعله.</span></p>
+    <span class="ds-kicker"><span class="ds-en">Lama Alkalbi · GIS Specialist · 4 years GIS experience</span><span class="ds-ar">لمى الكلبي · أخصائية نظم معلومات جغرافية · ٤ سنوات خبرة في GIS</span></span>
+    <h1><span class="ds-en">About me</span><span class="ds-ar">نبذة عني</span></h1>
+    <div class="ds-bio">
+      <p><span class="ds-en">Experience in analyzing spatial operational processes to enable GIS solutions and manage geospatial data, with a precise understanding of business requirements and data characteristics. This enables defining the purpose and scope of GIS involvement, identifying the required technical capabilities, and transforming repetitive operational processes into automated workflows.</span><span class="ds-ar">خبرة في تحليل العمليات التشغيلية المكانية لتمكين حلول نظم المعلومات الجغرافية وإدارة البيانات الجيومكانية، مع فهم دقيق لمتطلبات العمل وخصائص البيانات. وهو ما يتيح تحديد الغرض من تدخل نظم المعلومات الجغرافية ونطاقه، وتحديد القدرات التقنية المطلوبة، وتحويل العمليات التشغيلية المتكررة إلى مسارات عمل آلية.</span></p>
+      <p><span class="ds-en">As a freelancer, I work as an Industrial Designer and 3D Modeler, with advanced skills in 2D illustration and 3D modeling. I previously won a 3D design competition for the Saudi Cup equestrian trophy, which involved sculpting the horse’s head, demonstrating my advanced capabilities in 3D modeling, sculpting, and rendering.</span><span class="ds-ar">وأعمل بشكل مستقل مصمّمةً صناعية ومصمّمة نماذج ثلاثية الأبعاد، بمهارات متقدمة في الرسم ثنائي الأبعاد والنمذجة ثلاثية الأبعاد. فزت سابقاً بمسابقة تصميم ثلاثي الأبعاد لكأس السعودية للفروسية، وتضمّن العمل نحت رأس الحصان، بما يبرهن على قدراتي المتقدمة في النمذجة والنحت والريندر.</span></p>
+      <p><span class="ds-en">Graduated with a Bachelor’s Degree in Geographic Information Systems (GIS) from Taibah University, Madinah, in 2021.</span><span class="ds-ar">حاصلة على بكالوريوس نظم المعلومات الجغرافية من جامعة طيبة بالمدينة المنورة عام ٢٠٢١.</span></p>
+    </div>
   </header>
 
-  <div class="ds-stops" id="ds-stops"></div>
+  <section class="ds-exp" aria-label="Professional experience">
+    <h2 class="ds-h2"><span class="ds-en">Professional experience</span><span class="ds-ar">الخبرة المهنية</span></h2>
+    <article class="ds-role">
+      <div class="ds-role-head"><b><span class="ds-en">GIS Specialist</span><span class="ds-ar">أخصائية نظم معلومات جغرافية</span></b><span><span class="ds-en">NEOM (SMP), Tabuk</span><span class="ds-ar">نيوم (SMP)، تبوك</span></span><small><span class="ds-en">Nov 2024 – Nov 2026 · 2 years</span><span class="ds-ar">نوفمبر ٢٠٢٤ – نوفمبر ٢٠٢٦ · سنتان</span></small></div>
+      <p><span class="ds-en">Analyzing spatial operational processes to enable GIS solutions and manage geospatial data, with a precise understanding of business requirements and data characteristics. This enables defining the purpose and scope of GIS involvement, identifying the required technical capabilities, and transforming repetitive operational processes into automated workflows.</span><span class="ds-ar">تحليل العمليات التشغيلية المكانية لتمكين حلول نظم المعلومات الجغرافية وإدارة البيانات الجيومكانية، مع فهم دقيق لمتطلبات العمل وخصائص البيانات؛ بما يتيح تحديد الغرض من تدخل نظم المعلومات الجغرافية ونطاقه، وتحديد القدرات التقنية المطلوبة، وتحويل العمليات التشغيلية المتكررة إلى مسارات عمل آلية.</span></p>
+    </article>
+    <article class="ds-role">
+      <div class="ds-role-head"><b><span class="ds-en">GIS Specialist</span><span class="ds-ar">أخصائية نظم معلومات جغرافية</span></b><span><span class="ds-en">Madinah Regional Municipality, Madinah</span><span class="ds-ar">أمانة منطقة المدينة المنورة، المدينة المنورة</span></span><small><span class="ds-en">Jul 2022 – Jan 2024 · about 2 years</span><span class="ds-ar">يوليو ٢٠٢٢ – يناير ٢٠٢٤ · نحو سنتين</span></small></div>
+      <p><span class="ds-en">Digital Transformation Sector – Geospatial Data Department (currently the Geospatial Data Center). Worked on the first Digital Transformation Project to migrate the Municipality’s spatial data system to the Esri platform at Madinah Region Municipality, under the leadership of Eng. Fahad Al-Bulaihshi.</span><span class="ds-ar">قطاع التحول الرقمي – إدارة البيانات الجيومكانية (حالياً مركز البيانات الجيومكانية). عملت على أول مشروع للتحول الرقمي لنقل منظومة البيانات المكانية في أمانة منطقة المدينة المنورة إلى منصة Esri، بقيادة المهندس فهد البليهشي.</span></p>
+    </article>
+  </section>
 
   <section class="ds-work" id="ds-work" aria-label="Employers and contractors">
     <div class="ds-work-head"><span><span class="ds-en">Where I worked</span><span class="ds-ar">الجهات التي عملت فيها</span></span><span><span class="ds-en">Through</span><span class="ds-ar">الشركات المتعاقد معها</span></span></div>
@@ -847,12 +884,6 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
     </div>
   </section>
 
-  <div class="ds-about-foot">
-    <div class="ds-cta">
-      <a class="p" href="mailto:lama.alkalbi@outlook.sa"><span class="ds-en">Say hello</span><span class="ds-ar">تواصلوا معي</span></a>
-      <a href="#highlights"><span class="ds-en">Achievements</span><span class="ds-ar">الإنجازات</span></a>
-    </div>
-  </div>
 </div>
 <div class="ds-page ds-hl ds-hl-about" id="ds-tools" aria-label="Skills and tools">
   <div class="ds-cols">
@@ -909,7 +940,41 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
     <div><b><span class="ds-en">Technical data meets decisions</span><span class="ds-ar">البيانات التقنية تلتقي بالقرار</span></b><span class="ds-en">I connect CAD and GIS data to strategic choices.</span><span class="ds-ar">أربط بيانات CAD وGIS بالقرارات الاستراتيجية.</span></div>
   </div>
 
-  <p class="ds-learn"><span class="ds-en">Training: Esri (data management, spatial analysis, mapping, Python), Python and SQL at Tuwaiq Academy, Power BI and ITIL through the Ministry of Communications and Information Technology, GEO STEPS Academy for Python in GIS.</span><span class="ds-ar">التدريب: إيسري (إدارة البيانات، التحليل المكاني، الخرائط، بايثون)، بايثون وSQL في أكاديمية طويق، Power BI وITIL عبر وزارة الاتصالات وتقنية المعلومات، وأكاديمية GEO STEPS لبايثون في نظم المعلومات الجغرافية.</span></p>
+  <section class="ds-cert" aria-label="Professional development and training">
+    <h2 class="ds-h2"><span class="ds-en">Professional development and training</span><span class="ds-ar">التطوير المهني والتدريب</span></h2>
+    <div class="ds-cert-grid">
+      <div class="ds-cbox"><b><span class="ds-en">Ministry of Communications and Information Technology</span><span class="ds-ar">وزارة الاتصالات وتقنية المعلومات</span></b><ul>
+        <li><span class="ds-en">Data Analysis and Visualization Using Power BI</span><span class="ds-ar">تحليل البيانات وتصويرها باستخدام Power BI</span></li>
+        <li><span class="ds-en">Data Analysis Using Microsoft Power BI</span><span class="ds-ar">تحليل البيانات باستخدام Microsoft Power BI</span></li>
+        <li><span class="ds-en">Business Analysis Essentials</span><span class="ds-ar">أساسيات تحليل الأعمال</span></li>
+        <li><span class="ds-en">Risk Management</span><span class="ds-ar">إدارة المخاطر</span></li>
+        <li><span class="ds-en">ITIL – IT Service Management</span><span class="ds-ar">ITIL – إدارة خدمات تقنية المعلومات</span></li></ul></div>
+      <div class="ds-cbox"><b>Esri</b><ul>
+        <li><span class="ds-en">Data Management</span><span class="ds-ar">إدارة البيانات</span></li>
+        <li><span class="ds-en">Spatial Analysis</span><span class="ds-ar">التحليل المكاني</span></li>
+        <li><span class="ds-en">Mapping and Visualisation</span><span class="ds-ar">الخرائط والتصوير البصري</span></li>
+        <li><span class="ds-en">Using GIS to Solve Problems</span><span class="ds-ar">استخدام GIS لحل المشكلات</span></li>
+        <li><span class="ds-en">Putting Your GIS Skills to Work</span><span class="ds-ar">توظيف مهارات GIS في العمل</span></li>
+        <li>Python</li></ul></div>
+      <div class="ds-cbox"><b><span class="ds-en">Tuwaiq Academy</span><span class="ds-ar">أكاديمية طويق</span></b><ul>
+        <li>Python 101 · 102 · 103 · 104</li>
+        <li><span class="ds-en">Python: Data Analysis and Processing with Pandas</span><span class="ds-ar">بايثون: تحليل البيانات ومعالجتها بمكتبة Pandas</span></li>
+        <li><span class="ds-en">Python: Data Visualization with Matplotlib</span><span class="ds-ar">بايثون: تصوير البيانات بمكتبة Matplotlib</span></li>
+        <li>SQL 101 · 102</li></ul></div>
+      <div class="ds-cbox"><b><span class="ds-en">Monsha’at</span><span class="ds-ar">منشآت</span></b><ul>
+        <li><span class="ds-en">Operational Planning and Developing Work Plans</span><span class="ds-ar">التخطيط التشغيلي وتطوير خطط العمل</span></li></ul></div>
+      <div class="ds-cbox"><b><span class="ds-en">GEO STEPS Academy</span><span class="ds-ar">أكاديمية GEO STEPS</span></b><ul>
+        <li><span class="ds-en">Using Python in Geographic Information Systems (GIS)</span><span class="ds-ar">استخدام بايثون في نظم المعلومات الجغرافية</span></li></ul></div>
+      <div class="ds-cbox"><b><span class="ds-en">Edraak</span><span class="ds-ar">إدراك</span></b><ul>
+        <li><span class="ds-en">Introduction to Using Python</span><span class="ds-ar">مقدمة في استخدام بايثون</span></li></ul></div>
+    </div>
+  </section>
+  <div class="ds-about-foot">
+    <div class="ds-cta">
+      <a class="p" href="mailto:lama.alkalbi@outlook.sa"><span class="ds-en">Say hello</span><span class="ds-ar">تواصلوا معي</span></a>
+      <a href="#highlights"><span class="ds-en">Achievements</span><span class="ds-ar">الإنجازات</span></a>
+    </div>
+  </div>
 </div>
 </section><section class="page" id="page-highlights" data-page="highlights" aria-label="Highlights" hidden>
 <div class="ds-page ds-hl" id="ds-hl">
