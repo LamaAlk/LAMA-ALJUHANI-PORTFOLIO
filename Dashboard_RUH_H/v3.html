@@ -358,6 +358,11 @@
   html.poster #sc1{display:none!important} html.poster #dots, html.poster #hdr{display:none!important}
   html.poster #sc3{position:static!important;transform:none!important;height:auto!important}
   #poster{display:none}
+  html.poster #load{display:none!important}
+  html.poster .slot .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#f4f7f6,#eaf2ef);color:#5b6b67;font:500 12px Alexandria,sans-serif;z-index:1;transition:opacity .6s}
+  html.poster .slot .wait i{width:34px;height:34px;border-radius:50%;border:3px solid #d5e6e0;border-top-color:#084439;animation:spinW 1s linear infinite} @keyframes spinW{to{transform:rotate(360deg)}}
+  html.poster #poster.ready .slot .wait{opacity:0;pointer-events:none}
+  html.poster .slot > img.snap:not([src]){visibility:hidden}
   html.poster #poster{display:block;direction:rtl;--vh:calc(var(--bh,860px) / 100)}
   html.poster .band{position:relative;height:var(--bh,860px);overflow:hidden;background:#fff}
   html.poster .slot{position:absolute;overflow:hidden}
@@ -570,6 +575,21 @@
   <div id="tip3"></div>
 </div></section>
 
+<script>
+/* POSTER (v3): build the long page right away so the texts and cards are readable while the 3D map is still loading */
+(function(){ const H=document.documentElement; if(H.dataset.poster!=='1'&&!/[?&]poster\b/.test(location.search)) return; H.classList.add('poster');
+  const $=id=>document.getElementById(id), EMB=window.parent!==window;
+  const bh=Math.max(720,Math.round((()=>{ try{ return EMB?parent.innerHeight:innerHeight; }catch(_){ return innerHeight; } })()));
+  const P=document.createElement('main'); P.id='poster'; P.style.setProperty('--bh',bh+'px');
+  const slot='<div class="slot"><img class="snap" alt=""><div class="wait"><i></i><span>جارِ تحميل الخريطة ثلاثية الأبعاد…</span></div></div>';
+  P.innerHTML='<section class="band b1" data-p="0">'+slot+'</section><section class="band b2" data-p="1">'+slot+'<div class="sts"></div></section><section class="band b3" data-p="4">'+slot+'</section><section class="band b4" data-p="3"></section>';
+  document.body.prepend(P); const B=P.querySelectorAll('.band');
+  B[0].appendChild($('intro')); B[1].appendChild($('p2cards')); B[2].appendChild($('clCap')); B[3].appendChild(document.querySelector('.win3'));
+  for(const id of ['p3','p4','p1','pW']) B[1].querySelector('.sts').appendChild($(id));
+  document.body.classList.add('pv');
+  const tell=()=>{ if(EMB){ try{ parent.postMessage({lxDash:'height',h:P.scrollHeight},'*'); }catch(_){ } } }; tell(); new ResizeObserver(tell).observe(P);
+})();
+</script>
 <div id="load"><div class="bx">
   <img class="ti" src="data/title_lama.png?v=2" alt="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض — لوحة معلومات ثلاثية الأبعاد">
   <div class="b"><i id="lb"></i></div>
@@ -1352,16 +1372,9 @@ let posterSnap=null;
 async function posterInit(){ window.__poster=true;
   const H=document.documentElement; H.classList.add('poster');
   const bh=Math.max(720,Math.round((EMBED?(()=>{ try{ return parent.innerHeight; }catch(_){ return innerHeight; } })():innerHeight)));
-  const P=document.createElement('main'); P.id='poster'; P.style.setProperty('--bh',bh+'px');
-  P.innerHTML='<section class="band b1" data-p="0"><div class="slot"><img class="snap" alt=""></div></section>'+
-    '<section class="band b2" data-p="1"><div class="slot"><img class="snap" alt=""></div><div class="sts"></div></section>'+
-    '<section class="band b3" data-p="4"><div class="slot"><img class="snap" alt=""></div></section>'+
-    '<section class="band b4" data-p="3"></section>';
-  document.body.prepend(P);
+  const P=$('poster'); void bh;
   const B=[...P.querySelectorAll('.band')], slot=b=>b.querySelector('.slot');
-  B[0].appendChild($('intro')); B[1].appendChild($('p2cards')); B[2].appendChild($('clCap')); B[3].appendChild(document.querySelector('.win3'));
-  for(const id of ['p3','p4','p1','pW']) B[1].querySelector('.sts').appendChild($(id));
-  document.body.classList.add('pv'); controls.enableZoom=false;
+  controls.enableZoom=false;
   const put=b=>{ slot(b).appendChild(mapEl); resize(); };
   const snap=b=>{ composer.render(0.016); const im=slot(b).querySelector('img.snap'); try{ im.src=renderer.domElement.toDataURL('image/jpeg',0.86); }catch(_){ } };
   const setBuf=p=>{ bufMesh.visible=window.__bufOn!==false&&p!==1&&p!==4; };
@@ -1377,8 +1390,7 @@ async function posterInit(){ window.__poster=true;
     for(const b of B){ if(b.dataset.p==='3') continue; const r=b.getBoundingClientRect(); let top=r.top; if(EMBED){ try{ top+=frameElement.getBoundingClientRect().top; }catch(_){ } } const d=Math.abs(top+Math.min(r.height,vh)/2-vh/2); if(d<bd){ bd=d; best=b; } }
     if(best&&best!==cur){ posterSnap=cur; const nb=best; requestAnimationFrame(()=>{ put(nb); goPage(+nb.dataset.p); viewOffT=0; }); cur=nb; } };
   addEventListener('scroll',pick,{passive:true}); if(EMBED){ try{ parent.addEventListener('scroll',pick,{passive:true}); }catch(_){ } }
-  const tell=()=>{ if(EMBED){ try{ parent.postMessage({lxDash:'height',h:P.scrollHeight},'*'); }catch(_){ } } };
-  tell(); new ResizeObserver(tell).observe(P);
+  P.classList.add('ready');
 }
 const LD=$('load'); if(POSTER){ setTimeout(async()=>{ try{ await posterInit(); }catch(e){ console.error('poster',e); } LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); },0); } else { LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); }
 // replay the chart animations at reveal
