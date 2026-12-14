@@ -392,10 +392,11 @@
   html.d4 #d4 .d4B{clip-path:inset(-400px 0 -80px 0)}   /* the map keys stay inside the strip */
   html.d4 #d4 #p2cards #lgB{grid-template-columns:repeat(3,auto)!important}
   html.d4 #d4t{position:absolute;left:0;right:0;top:0;height:var(--tp,0px);display:flex;align-items:center;justify-content:center;background:transparent;padding:0 4%;box-sizing:border-box}
-  html.d4 #d4t img{max-height:72%;max-width:100%;width:auto;height:auto;display:block}
+  html.d4 #d4t .tt{text-align:center} html.d4 #d4t h1{margin:0;font:700 clamp(18px,2.4vw,46px)/1.35 Alexandria,sans-serif;color:#084439} html.d4 #d4t p{margin:.35em 0 0;font:500 clamp(11px,1vw,20px)/1.4 Alexandria,sans-serif;color:#5b6b67}
+  html.d4 #d4, html.d4 #d4 .d4C, html.d4 #d4t{border:0!important;box-shadow:none!important;outline:0!important}   /* no frames anywhere */
   html.d4 #d4 .d4h{display:none!important}   /* no header bar: the title sits on its own above the board */
   html.d4 #d4t .d4th{position:absolute;top:14px;left:18px;margin:0}
-  html.d4.dk #d4t{background:#05090b} html.d4.dk #d4t img{filter:invert(1) hue-rotate(180deg) drop-shadow(0 0 10px rgba(57,255,176,.45))}
+  html.d4.dk #d4t{background:#05090b} html.d4.dk #d4t h1{color:#39ffb0;text-shadow:0 0 14px rgba(57,255,176,.5)} html.d4.dk #d4t p{color:#9fd8c6}
   html.d4 .d4th{margin-inline-start:auto;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid #cfe0da;background:#fff;cursor:pointer;font-size:14px;line-height:1}
   html.d4 .d4th span{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#084439} html.d4:not(.dk) .d4th span:first-child{background:#084439;color:#fff}
   html.d4.dk .d4th{background:#0b1513;border-color:#1f5a4b} html.d4.dk .d4th span:last-child{background:#39ffb0;color:#04110d;box-shadow:0 0 12px #39ffb0}
@@ -404,12 +405,12 @@
   html.d4.dk #d4, html.d4.dk #d4p2{color:#cfeee4}
   html.d4.dk .d4h{border-bottom-color:#12302a} html.d4.dk .d4h h1{color:#39ffb0!important;text-shadow:0 0 10px rgba(57,255,176,.55)}
   html.d4.dk #d4 :is(.pn h3,.d4box h4,.pk h6,.d4cl h4,.d4sq .ttl,#d4p2 h2){color:#39ffb0!important;text-shadow:0 0 8px rgba(57,255,176,.5)}
-  html.d4.dk #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:rgba(8,20,18,.35)!important;box-shadow:inset 0 0 0 1px rgba(57,255,176,.18),0 0 18px -6px rgba(57,255,176,.35)!important}
+  html.d4.dk #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:rgba(8,20,18,.35)!important;box-shadow:none!important}
   html.d4.dk #d4 :is(b,strong,.n,small,span,div,label,td,th,p){color:inherit}
-  html.d4.dk #d4 :is(.tiles > div,.kp > div,#clCap .kp div){background:rgba(57,255,176,.06)!important;box-shadow:inset 0 0 0 1px rgba(57,255,176,.22)}
+  html.d4.dk #d4 :is(.tiles > div,.kp > div,#clCap .kp div){background:rgba(57,255,176,.06)!important;box-shadow:none!important}
   html.d4.dk #d4 :is(.tiles b,.kp b,.gg b){color:#eafff6!important;text-shadow:0 0 8px rgba(57,255,176,.45)}
   html.d4.dk #d4 svg text, html.d4.dk #d4p2 svg text{fill:#bfe9db}
-  html.d4.dk #d4 :is(#clCap,.d4cl .d4box,.d4cl > div){background:rgba(8,20,18,.72)!important;color:#cfeee4!important;box-shadow:inset 0 0 0 1px rgba(57,255,176,.22)!important} html.d4.dk #d4 #clCap :is(.n,.d,.t,h4,b){color:#dffff2!important}
+  html.d4.dk #d4 :is(#clCap,.d4cl .d4box,.d4cl > div){background:rgba(8,20,18,.72)!important;color:#cfeee4!important;box-shadow:none!important} html.d4.dk #d4 #clCap :is(.n,.d,.t,h4,b){color:#dffff2!important}
   html.d4.dk #d4 select, html.d4.dk #d4 button:not(.d4th){background:#0b1513!important;color:#cfeee4!important;border-color:#1f5a4b!important}
   html.d4.dk #d4 .d4sq .ttl, html.d4.dk #d4 .d4sq .rng{background:rgba(5,12,11,.85)!important;color:#39ffb0!important}
   html.d4.dk #d4p2 :is(.lb4 .tx b,.lb4 .tx,.col4,.leg4,.leg3,.h3t .tg){color:#cfeee4!important} html.d4.dk #d4p2 .lb4 .bd{background:#0b1513!important}   /* no date, day or clock in the header */
@@ -1506,7 +1507,7 @@ function d4Place(){ if(!d4Labs.length) return; const w=mapEl.clientWidth, h=mapE
     if(vis) L.el.style.transform=`translate(${((_pv.x+1)/2*w).toFixed(1)}px,${((1-_pv.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`; } }
 async function d4Init(){ window.__poster=true; const D=$('d4');
   { const P2=document.createElement('section'); P2.id='d4p2'; document.body.appendChild(P2); P2.appendChild(document.querySelector('.win3'));
-    const TB=document.createElement('header'); TB.id='d4t'; TB.innerHTML='<img src="data/title_lama.png?v=2" alt="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض — لوحة معلومات ثلاثية الأبعاد">'; document.body.appendChild(TB);
+    const TB=document.createElement('header'); TB.id='d4t'; TB.innerHTML='<div class="tt"><h1>مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض</h1><p>لوحة معلومات ثلاثية الأبعاد</p></div>'; document.body.appendChild(TB);
     /* 1920-wide design scaled to the screen: 300 px title band, the one-screen board, then the large hospitals at 1080 px */
     const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, k=W/1920, tp=Math.round(300*k), dh=vh, h2=Math.round(1080*k), T=tp+dh+h2;
       const st=document.documentElement.style; st.setProperty('--tp',tp+'px'); st.setProperty('--dh',dh+'px'); st.setProperty('--h2',h2+'px'); document.body.style.height=T+'px';
@@ -1542,7 +1543,8 @@ var TH={bg:null};
    up to a lighter tone that meets the shapefile surface (top); the surface itself keeps its colours */
 function d4Grad(mesh,bot,top){ const g=mesh.geometry, P=g.attributes.position; if(!P) return; g.computeBoundingBox(); const y0=g.boundingBox.min.y, y1=g.boundingBox.max.y, n=P.count;
   const C=g.attributes.color&&g.attributes.color.count===n?g.attributes.color:new THREE.BufferAttribute(new Float32Array(n*3),3), c=new THREE.Color();
-  for(let i=0;i<n;i++){ const t=Math.pow((P.getY(i)-y0)/Math.max(1e-6,y1-y0),0.8); c.copy(bot).lerp(top,t); C.setXYZ(i,c.r,c.g,c.b); }
+  const mid=bot.clone().lerp(new THREE.Color(0x9fb3ad),0.22);
+  for(let i=0;i<n;i++){ const t=(P.getY(i)-y0)/Math.max(1e-6,y1-y0); if(t<0.88) c.copy(bot).lerp(mid,t/0.88); else c.copy(mid).lerp(top,(t-0.88)/0.12); C.setXYZ(i,c.r,c.g,c.b); }   /* whole side recoloured: background → a lighter tone of it, meeting the surface only at the rim */
   g.setAttribute('color',C); C.needsUpdate=true; }
 function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark;
   if(!TH.bg){ TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.gc=groundMesh.material.color.clone(); }
