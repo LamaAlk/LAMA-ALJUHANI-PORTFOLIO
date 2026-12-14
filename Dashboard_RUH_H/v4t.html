@@ -972,9 +972,9 @@ function glassPatch(mat){
 // wax / frosted-acrylic look: warm cream base + soft light bleeding at grazing angles (cheap subsurface)
 const NEON={value:0}, UT={value:0};   /* dark neon theme switch + clock for its shaders */
 const WAX=(sh,o={},role=0)=>{ sh.uniforms.uNeon=NEON; sh.uniforms.uTime=UT;   // milky wax / frosted model card: light scatters inside, shaded faces stay soft and luminous, edges glow faintly
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; varying float vWYw; varying vec3 vNW;')
-    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWN=normalize(mat3(modelMatrix)*objectNormal); vWYw=(modelMatrix*vec4(transformed,1.0)).y;\nvec4 nW4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nnW4=instanceMatrix*nW4;\n#endif\nvNW=(modelMatrix*nW4).xyz;');
-  sh.fragmentShader='#define NROLE '+role+'\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; varying float vWYw; varying vec3 vNW; uniform float uNeon; uniform float uTime;')
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; varying float vWYw; varying vec3 vNW; varying float vNT;')
+    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWN=normalize(mat3(modelMatrix)*objectNormal); vWYw=(modelMatrix*vec4(transformed,1.0)).y;\nvec4 nW4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nnW4=instanceMatrix*nW4;\n#endif\nvNW=(modelMatrix*nW4).xyz; vNT=step(0.0006,vNW.y);');
+  sh.fragmentShader='#define NROLE '+role+'\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; varying float vWYw; varying vec3 vNW; varying float vNT; uniform float uNeon; uniform float uTime;')
    .replace('#include <opaque_fragment>',
   `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.0);
    float wUp=clamp(normalize(vNWN).y,0.0,1.0);
@@ -999,9 +999,10 @@ const WAX=(sh,o={},role=0)=>{ sh.uniforms.uNeon=NEON; sh.uniforms.uTime=UT;   //
    #elif NROLE==2
      vec3 nc=mix(vec3(0.03,0.16,0.19),nC,0.4+0.5*wR)*(0.8+0.5*nL)+nC*wUp*0.3;
    #else
-     float nh=clamp(nY/0.05,0.0,1.0);
+     float nh=clamp(nY/0.05,0.0,1.0), nt=clamp(vNT,0.0,1.0);
      float nw=smoothstep(0.8,0.97,fract(nY/0.0042))*(1.0-wUp)*step(0.003,nY);
-     vec3 nc=vec3(0.012,0.035,0.048)*(0.5+0.8*nL)+nC*(0.022+0.075*nh)*(1.0-wUp)+nC*wR*0.26+vec3(0.012,0.042,0.055)*wUp+nC*nw*0.12+nC*nSw*0.3*(0.4+0.6*nh);
+     vec3 nWh=mix(vec3(0.015,0.06,0.075),vec3(0.86,0.93,0.96),smoothstep(0.0,1.0,nt));   /* foot: deep teal -> roof: white */
+     vec3 nc=nWh*(0.78+0.3*nL)*(0.86+0.14*wUp)+nC*wR*0.14*(1.0-nt)+nC*nw*0.08*(1.0-nt)+nC*nSw*0.22*(0.4+0.6*nh);
    #endif
      outgoingLight=nc;
    }
@@ -1868,7 +1869,7 @@ function d4Count(){ for(const id of ['d4n1','d4n2','d4n3']){ const el=$(id); if(
 function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark; NEON.value=dark?1:0;
   if(!TH.bg){ TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.gc=groundMesh.material.color.clone(); TH.bi=BLOOM.intensity; TH.bt=BLOOM.luminanceMaterial?BLOOM.luminanceMaterial.threshold:0.9; }
   const bg=dark?new THREE.Color(NBG):TH.bg; scene.background=bg.clone(); scene.fog.color.copy(dark?bg:TH.fog);
-  BLOOM.intensity=dark?1.5:TH.bi; if(BLOOM.luminanceMaterial) BLOOM.luminanceMaterial.threshold=dark?0.5:TH.bt;
+  BLOOM.intensity=dark?1.5:TH.bi; if(BLOOM.luminanceMaterial) BLOOM.luminanceMaterial.threshold=dark?0.88:TH.bt;
   groundMesh.material.vertexColors=false; groundMesh.material.color.copy(dark?bg:TH.gc); groundMesh.material.needsUpdate=true;
   if(dark) neonBuild(); for(const o of NX.beams.concat(NX.rings)) o.visible=dark;
   if(D4C.disc){ const rim=D4C.disc.children[0], rm=rim.material, cap=D4C.disc.children[1].material;
