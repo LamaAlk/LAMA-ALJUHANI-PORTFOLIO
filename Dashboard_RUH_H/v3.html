@@ -353,6 +353,38 @@
   #clCap{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}   /* the panel is part of the page: no box */
   body.p4, body.p4 #win, body.p4 #map{background:#fff!important}
 
+
+  /* ===================== DASHBOARD LAYOUT (v4): one screen — header, left column, 3D clusters in the middle, charts below, right column ===================== */
+  #d4{display:none}
+  html.d4, html.d4 body{height:100%;overflow:hidden;background:#f4f7f6}
+  html.d4 #sc1, html.d4 #sc3, html.d4 #dots, html.d4 #hdr, html.d4 #load{display:none!important}
+  html.d4 #d4{display:grid;position:fixed;inset:0;direction:rtl;grid-template-columns:minmax(250px,23%) 1fr minmax(250px,23%);grid-template-rows:62px 1fr minmax(210px,31%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
+  html.d4 .d4h{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 6px;border-bottom:1px solid #dfe9e5}
+  html.d4 .d4h img{height:40px;width:auto} html.d4 .d4h h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;color:#084439;letter-spacing:.2px}
+  html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
+  html.d4 .d4L, html.d4 .d4R{grid-row:2/4;display:flex;flex-direction:column;gap:12px;min-height:0}
+  html.d4 .d4L{grid-column:1} html.d4 .d4R{grid-column:3}
+  html.d4 .d4C{grid-column:2;grid-row:2;position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 30px -18px rgba(8,68,57,.35)}
+  html.d4 .d4B{grid-column:2;grid-row:3;display:flex;gap:12px;min-height:0}
+  html.d4 .d4box,html.d4 .pn{background:#fff!important;border-radius:12px!important;box-shadow:0 8px 24px -18px rgba(8,68,57,.45)!important;border:0!important}
+  html.d4 .d4box{padding:12px 14px} html.d4 .d4box h4{margin:0 0 10px;font-size:12.5px;color:#084439;display:flex;align-items:center;gap:8px} html.d4 .d4box h4::before{content:'';width:4px;height:14px;border-radius:2px;background:#10c97a}
+  html.d4 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px} html.d4 .tiles div{background:#f2f7f5;border-radius:9px;padding:9px 10px} html.d4 .tiles small{display:block;font-size:10.5px;color:#5b6b67} html.d4 .tiles b{font-size:20px;color:#084439;font-variant-numeric:tabular-nums}
+  html.d4 .gg{display:flex;justify-content:space-around} html.d4 .gg figure{margin:0;text-align:center;font-size:10.5px;color:#5b6b67} html.d4 .gg svg{display:block;width:112px;height:70px;margin:0 auto 2px} html.d4 .gg b{display:block;font-size:17px;color:#084439}
+  html.d4 .d4L .pn, html.d4 .d4R .pn, html.d4 .d4B .pn{position:relative!important;inset:auto!important;flex:1 1 0!important;min-height:0;display:flex!important;width:auto!important}
+  html.d4 .slot{position:absolute;inset:0} html.d4 .slot > #map{position:absolute!important;inset:0!important;background:#fff}
+  html.d4 #map :is(.fade,#frost,#frostX,#glowR,#glowL,#vrow,#kpi,#hint,#zc,#zlab,#satc,#cctl,#poplab,#node,#ln,#lnEnd,.col,#p2cards){display:none!important}
+  html.d4 #c{-webkit-mask:none!important;mask:none!important}
+  html.d4 .d4C #clCap{position:absolute!important;inset:14px auto auto 14px!important;width:min(340px,42%)!important;height:auto!important;max-height:calc(100% - 28px)!important;transform:none!important;opacity:1!important;pointer-events:auto!important;padding:12px 14px!important;
+    background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;border-radius:12px!important;box-shadow:0 10px 26px -16px rgba(8,68,57,.5)!important;overflow:hidden;font-size:.92em}
+  html.d4 .d4C #clCap :is(#clList,.s){display:none} html.d4 .d4C #clCap .n{font-size:17px}
+  html.d4 .d4lab{position:absolute;inset:0;pointer-events:none;z-index:6}
+  html.d4 .d4lab .lb{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+  html.d4 .d4lab .lb .card{min-width:120px;max-width:190px;padding:6px 10px;border-radius:9px;background:rgba(8,68,57,.9);color:#fff;font-size:11px;line-height:1.45;box-shadow:0 8px 20px -10px rgba(0,0,0,.5);text-align:center;direction:rtl}
+  html.d4 .d4lab .lb .card b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} html.d4 .d4lab .lb .card small{color:#9ff5cf}
+  html.d4 .d4lab .lb i{width:1.5px;height:34px;background:linear-gradient(#0a5a48,rgba(10,90,72,0))}
+  html.d4 .d4C .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(135deg,#f4f7f6,#eaf2ef);color:#5b6b67;font-size:12px;z-index:9;transition:opacity .6s}
+  html.d4 .d4C .wait i{width:34px;height:34px;border-radius:50%;border:3px solid #d5e6e0;border-top-color:#084439;animation:spinW 1s linear infinite} @keyframes spinW{to{transform:rotate(360deg)}}
+  html.d4 #d4.ready .d4C .wait{opacity:0;pointer-events:none}
   /* ===================== POSTER MODE (v3): one long page instead of side-by-side slides ===================== */
   html.poster, html.poster body{height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;background:#fff}
   html.poster #sc1{display:none!important} html.poster #dots, html.poster #hdr{display:none!important}
@@ -575,6 +607,24 @@
   <div id="tip3"></div>
 </div></section>
 
+<script>
+/* DASHBOARD LAYOUT (v4): build the one-screen frame right away — texts and cards first, the 3D map loads in the middle */
+(function(){ const H=document.documentElement; if(H.dataset.layout!=='d4') return; H.classList.add('d4');
+  const $=id=>document.getElementById(id);
+  const D=document.createElement('main'); D.id='d4';
+  D.innerHTML='<header class="d4h"><img src="data/logo_lama.png" alt=""><h1>مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض</h1><div class="ck"><span id="d4date"></span><span id="d4day"></span><b id="d4time"></b></div></header>'+
+    '<aside class="d4L"><div class="d4box"><h4>نظرة عامة</h4><div class="tiles"><div><small>المنشآت الصحية</small><b id="d4n1">—</b></div><div><small>المستشفيات</small><b id="d4n2">—</b></div><div><small>الأسرّة</small><b id="d4n3">—</b></div><div><small>العناقيد</small><b id="d4n4">—</b></div></div></div>'+
+    '<div class="d4box"><h4>القطاع والتقارب</h4><div class="gg"><figure><svg id="d4g1" viewBox="0 0 120 70"></svg><b id="d4g1v">—</b>منشآت حكومية</figure><figure><svg id="d4g2" viewBox="0 0 120 70"></svg><b id="d4g2v">—</b>داخل العناقيد</figure></div></div></aside>'+
+    '<section class="d4C"><div class="slot"></div><div class="d4lab"></div><div class="wait"><i></i><span>جارِ تحميل المجسم ثلاثي الأبعاد…</span></div></section>'+
+    '<section class="d4B"></section><aside class="d4R"></aside>';
+  document.body.prepend(D);
+  const L=D.querySelector('.d4L'), R=D.querySelector('.d4R'), B=D.querySelector('.d4B');
+  L.appendChild($('p4')); L.appendChild($('pW')); B.appendChild($('p1')); B.appendChild($('p3')); R.appendChild($('p7')); R.appendChild($('pD')); R.appendChild($('p5'));
+  D.querySelector('.d4C').appendChild($('clCap'));
+  const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'], z=n=>String(n).padStart(2,'0');
+  const tick=()=>{ const d=new Date(); $('d4date').textContent=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate()); $('d4day').textContent=days[d.getDay()]; $('d4time').textContent=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }; tick(); setInterval(tick,1000);
+})();
+</script>
 <script>
 /* POSTER (v3): build the long page right away so the texts and cards are readable while the 3D map is still loading */
 (function(){ const H=document.documentElement; if(H.dataset.poster!=='1'&&!/[?&]poster\b/.test(location.search)) return; H.classList.add('poster');
@@ -1367,6 +1417,25 @@ function snapshot(){
 $('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
 prog('warm',1,'جاهز');
 
+
+/* ---------- DASHBOARD LAYOUT (v4): clusters up close in the middle, with a label over every building ---------- */
+const D4=document.documentElement.dataset.layout==='d4';
+let d4Labs=[];
+function d4Gauge(id,v){ const a=Math.PI*(1-v), x=60+48*Math.cos(a), y=62-48*Math.sin(a);
+  $(id).innerHTML=`<path d="M12 62A48 48 0 0 1 108 62" fill="none" stroke="#e3eeea" stroke-width="9" stroke-linecap="round"/><path d="M12 62A48 48 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#10c97a" stroke-width="9" stroke-linecap="round"/>`;
+  $(id+'v').textContent=Math.round(v*100)+'٪'; }
+function d4Labels(g){ const box=document.querySelector('#d4 .d4lab'); if(!box) return; box.innerHTML=''; d4Labs=g.map(i=>{ const f=FAC[i], el=document.createElement('div'); el.className='lb';
+  el.innerHTML=`<div class="card"><b>${f.n}</b><small>${FCATS[f.c]}${f.b?' · '+fmt(f.b)+' سرير':''} · ${f.s===0?'حكومي':'خاص'}</small></div><i></i>`; box.appendChild(el); return {el,p:new THREE.Vector3(f.x,(f.top||0)+0.02,f.z)}; }); }
+const _pv=new THREE.Vector3();
+function d4Place(){ if(!d4Labs.length) return; const w=mapEl.clientWidth, h=mapEl.clientHeight;
+  for(const L of d4Labs){ _pv.copy(L.p).project(cam); const vis=_pv.z<1&&Math.abs(_pv.x)<1.1&&Math.abs(_pv.y)<1.1; L.el.style.display=vis?'flex':'none';
+    if(vis) L.el.style.transform=`translate(${((_pv.x+1)/2*w).toFixed(1)}px,${((1-_pv.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`; } }
+async function d4Init(){ window.__poster=true; const D=$('d4');
+  D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
+  const govN=FAC.filter(f=>f.s===0).length;
+  $('d4n1').textContent=fmt(FAC.length); $('d4n2').textContent=fmt(NT); $('d4n3').textContent=fmt(BEDS); $('d4n4').textContent=fmt(CLG.length);
+  d4Gauge('d4g1',govN/FAC.length); d4Gauge('d4g2',CL_IN.size/FAC.length);
+  goPage(4); viewOffT=0; drawAll(); D.classList.add('ready'); }
 /* ---------- POSTER MODE: the dashboard laid out as one long page (one renderer; the live map moves to the band in view, the other bands show its last picture) ---------- */
 const POSTER=document.documentElement.dataset.poster==='1'||/[?&]poster\b/.test(location.search);
 let posterSnap=null;
@@ -1393,7 +1462,7 @@ async function posterInit(){ window.__poster=true;
   addEventListener('scroll',pick,{passive:true}); if(EMBED){ try{ parent.addEventListener('scroll',pick,{passive:true}); }catch(_){ } }
   P.classList.add('ready');
 }
-const LD=$('load'); if(POSTER){ setTimeout(async()=>{ try{ await posterInit(); }catch(e){ console.error('poster',e); } LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); },0); } else { LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); }
+const LD=$('load'); if(D4){ setTimeout(async()=>{ try{ await d4Init(); }catch(e){ console.error('d4',e); } LD.remove(); },0); } else if(POSTER){ setTimeout(async()=>{ try{ await posterInit(); }catch(e){ console.error('poster',e); } LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); },0); } else { LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); }
 // replay the chart animations at reveal
 setTimeout(()=>drawAll(),250);
 
@@ -1793,13 +1862,15 @@ function clusterGo(d){ clTimers.forEach(clearTimeout); clTimers=[]; clIdx=Math.m
 let clPaused=true;   /* no automatic tour: the arrows move between clusters */
 $('clPrev').onclick=()=>clusterGo(-1); $('clNext').onclick=()=>clusterGo(1);
 $('clPlay').onclick=()=>{ clPaused=!clPaused; $('clPlay').textContent=clPaused?'▶':'❚❚'; if(!clPaused) clusterGo(1); else { clTimers.forEach(clearTimeout); clTimers=[]; } };
-function clusterOffset(){ const w=mapEl.clientWidth, cx=24+300*8847/9779; return Math.max(0,(w/2-cx)/w); }   /* centre of the 600 px shape */
+function clusterOffset(){ if(D4) return 0; const w=mapEl.clientWidth, cx=24+300*8847/9779; return Math.max(0,(w/2-cx)/w); }   /* centre of the 600 px shape */
 function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.length], k=clIdx%CLG.length;
   let cx=0,cz=0; for(const i of g){ cx+=FAC[i].x; cz+=FAC[i].z; } cx/=g.length; cz/=g.length;
   const c=new THREE.Vector3(cx,0,cz), az=-0.6+0.35*Math.sin(clIdx*1.7);
   const zc=new Map(); for(const i of g){ const z=FAC[i].d&&FAC[i].d.z; if(z) zc.set(z,(zc.get(z)||0)+1); } const zone=[...zc].sort((a,b)=>b[1]-a[1])[0]?.[0];
   zoneClip(zone);
-  fly(view(c,20,60,az),false,2600);   /* clusters: 10 km at the farthest, 5 km at the closest */
+  let ext=0; for(const i of g) ext=Math.max(ext,Math.hypot(FAC[i].x-cx,FAC[i].z-cz));
+  fly(view(c,D4?Math.max(1.4,ext*2.6+0.9):20,D4?42:60,az),false,2600);   /* v4: up close, the whole cluster filling the middle */
+  if(D4) d4Labels(g);
   const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
   $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
@@ -1841,11 +1912,11 @@ function perfFrame(t0){ if(!PERF.on) return; if(!PERF.el){ PERF.el=document.crea
 if(PERF.on){ renderer.info.autoReset=false; }
 renderer.setAnimationLoop(()=>{ const __t0=performance.now();
   introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
-  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?20:hl?100:25; controls.maxDistance=cf?20:hl?100:700; bufMat.opacity=1; bufMesh.visible=window.__bufOn!==false&&PAGE!==1&&PAGE!==4;   /* clusters frozen at 20 km; no buffers on page 2 */ controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
+  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&!anim; controls.minDistance=cf?(D4?0.8:20):hl?100:25; controls.maxDistance=cf?(D4?12:20):hl?100:700; bufMat.opacity=1; bufMesh.visible=window.__bufOn!==false&&PAGE!==1&&PAGE!==4;   /* clusters frozen at 20 km; no buffers on page 2 */ controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
-  controls.update(); if(PAGE!==0&&!anim) tiltByDistance(); guardKAFD(); fitSun(); scene.fog.density=baseFog*Math.min(1,90/cam.position.distanceTo(controls.target)); composer.render(); if(posterSnap){ const im=posterSnap.querySelector('.slot img.snap'); try{ im.src=renderer.domElement.toDataURL('image/jpeg',0.86); }catch(_){ } posterSnap=null; } perfFrame(__t0); updateLead(); updatePop(now); updZoomUI();
+  controls.update(); if(PAGE!==0&&!anim) tiltByDistance(); guardKAFD(); fitSun(); scene.fog.density=baseFog*Math.min(1,90/cam.position.distanceTo(controls.target)); if(D4) d4Place(); composer.render(); if(posterSnap){ const im=posterSnap.querySelector('.slot img.snap'); try{ im.src=renderer.domElement.toDataURL('image/jpeg',0.86); }catch(_){ } posterSnap=null; } perfFrame(__t0); updateLead(); updatePop(now); updZoomUI();
 });
 </script>
 </body>
