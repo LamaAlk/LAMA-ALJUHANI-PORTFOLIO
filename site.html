@@ -680,6 +680,22 @@ html body #page-3d .al-fin{ padding-block:var(--s-9) }
 .al-js .al-rv.in{ opacity:1; transform:none }
 @media (prefers-reduced-motion:reduce){ .al-js .al-rv{opacity:1;transform:none;transition:none} .al-obj img,.al-scenes img{transition:none} }
 .ds-hl-about{ min-height:0; padding-top:0; align-content:start }
+
+/* employers and contractors */
+.ds-work{display:grid; gap:var(--s-2)}
+.ds-work-head{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--s-6); padding:0 var(--s-5) var(--s-2); font-size:var(--fs-xs); color:var(--ds-muted)}
+.ds-work-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--s-6); align-items:center; padding:var(--s-4) var(--s-5); border-radius:var(--r-lg); background:var(--ds-surface)}
+.ds-work-row:nth-child(odd){background:transparent}
+.ds-org,.ds-contr li{display:grid; grid-template-columns:48px minmax(0,1fr); grid-template-rows:auto auto; column-gap:var(--s-3); align-items:center}
+.ds-org .lg,.ds-contr .lg{grid-row:1 / span 2}
+.ds-org b,.ds-contr b{font-size:var(--fs-md); font-weight:var(--fw-medium); color:var(--ds-head)}
+.ds-org small,.ds-contr small{font-size:var(--fs-xs); color:var(--ds-muted); font-variant-numeric:tabular-nums}
+.ds-contr{display:grid; gap:var(--s-3); margin:0; padding:0; list-style:none}
+.lg{display:grid; place-items:center; width:48px; height:48px; overflow:hidden}
+.ds-org small{direction:ltr; unicode-bidi:isolate; justify-self:start}
+.lg>span{font-size:var(--fs-sm); font-weight:var(--fw-medium); color:var(--ds-accent); font-family:var(--en)}
+.lg img{width:100%; height:100%; object-fit:contain; display:block}
+@media (max-width:900px){ .ds-work-head{display:none} .ds-work-row{grid-template-columns:1fr; gap:var(--s-4)} .ds-contr{padding-inline-start:60px} }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -812,6 +828,24 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </header>
 
   <div class="ds-stops" id="ds-stops"></div>
+
+  <section class="ds-work" id="ds-work" aria-label="Employers and contractors">
+    <div class="ds-work-head"><span><span class="ds-en">Where I worked</span><span class="ds-ar">الجهات التي عملت فيها</span></span><span><span class="ds-en">Through</span><span class="ds-ar">الشركات المتعاقد معها</span></span></div>
+    <div class="ds-work-row">
+      <div class="ds-org"><span class="lg" data-logo="madinah-municipality"><img src="logos/madinah-municipality.png" alt="Madinah Region Municipality"></span><b><span class="ds-en">Madinah Region Municipality</span><span class="ds-ar">أمانة منطقة المدينة المنورة</span></b><small>2021 – 2024</small></div>
+      <ul class="ds-contr">
+        <li><span class="lg" data-logo="al-qatr"><img src="logos/al-qatr.png" alt="Al Qatr"></span><b>Al Qatr</b><small><span class="ds-en">Nov 2021 – Jul 2022</span><span class="ds-ar">نوفمبر ٢٠٢١ – يوليو ٢٠٢٢</span></small></li>
+        <li><span class="lg" data-logo="ahcec"><img src="logos/ahcec.png" alt="AHCEC"></span><b>AHCEC</b><small><span class="ds-en">Nov 2022 – May 2023</span><span class="ds-ar">نوفمبر ٢٠٢٢ – مايو ٢٠٢٣</span></small></li>
+        <li><span class="lg" data-logo="al-watan"><img src="logos/al-watan.png" alt="WATANCO"></span><b>WATANCO</b><small><span class="ds-en">May 2023 – Feb 2024</span><span class="ds-ar">مايو ٢٠٢٣ – فبراير ٢٠٢٤</span></small></li>
+      </ul>
+    </div>
+    <div class="ds-work-row">
+      <div class="ds-org"><span class="lg" data-logo="neom"><img src="logos/neom.png" alt="NEOM"></span><b>NEOM</b><small>2024 – 2026</small></div>
+      <ul class="ds-contr">
+        <li><span class="lg" data-logo="alfalak"><img src="logos/alfalak.png" alt="Alfalak"></span><b><span class="ds-en">Alfalak Electronic Equipment &amp; Supplies</span><span class="ds-ar">الفلك للمعدات والتجهيزات الإلكترونية</span></b><small><span class="ds-en">Nov 2024 – Nov 2026</span><span class="ds-ar">نوفمبر ٢٠٢٤ – نوفمبر ٢٠٢٦</span></small></li>
+      </ul>
+    </div>
+  </section>
 
   <div class="ds-about-foot">
     <div class="ds-cta">
