@@ -965,7 +965,10 @@ for(const k of keys){
   g.computeVertexNormals(); g.computeBoundingSphere(); G[k]=g;
   if(['blocks','landmarks','stems','kit_A','kit_B','kit_C','htlo'].includes(k)){ const P=g.attributes.position, r=new Float32Array(P.count);
     if(k.startsWith('kit_')||k==='htlo'){ let lo=1e9,hi=-1e9; for(let i=0;i<P.count;i++){const y=P.getY(i); lo=Math.min(lo,y); hi=Math.max(hi,y);} for(let i=0;i<P.count;i++) r[i]=(P.getY(i)-lo)/Math.max(hi-lo,1e-6); }
-    else { let lo=1e9; for(let i=0;i<P.count;i++) lo=Math.min(lo,P.getY(i)); for(let i=0;i<P.count;i++) r[i]=P.getY(i)>lo+0.0015?1:0; }   /* 0 on the ground, 1 on top: each wall reads its own height fraction */
+    else { /* every vertical edge: 0 at its own foot, 1 at its own top (walls read their height fraction, whatever level they stand on) */
+      const M=new Map(), K=i=>Math.round(P.getX(i)*5000)+'|'+Math.round(P.getZ(i)*5000);
+      for(let i=0;i<P.count;i++){ const k=K(i), y=P.getY(i), o=M.get(k); if(!o) M.set(k,[y,y]); else { if(y<o[0]) o[0]=y; if(y>o[1]) o[1]=y; } }
+      for(let i=0;i<P.count;i++){ const o=M.get(K(i)), d=o[1]-o[0]; r[i]=d>1e-5?(P.getY(i)-o[0])/d:1; } }
     g.setAttribute('hrelB',new THREE.BufferAttribute(r,1)); }
   prog('build',++built/keys.length,'بناء المجسم…');
 }
