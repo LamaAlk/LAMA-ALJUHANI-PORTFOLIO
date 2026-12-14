@@ -620,6 +620,34 @@ html body #page-3d .al-row:hover .al-thumb img{ transform:scale(1.015) }
 html body #page-3d .al-thumb{ overflow:hidden }
 html body #page-3d .al-row .al-rt{ padding-inline:0 }
 @media (max-width:700px){ html body #page-3d .al-hero{ min-height:720px; padding-top:var(--s-10); background:linear-gradient(180deg,rgba(10,16,15,.85) 0%,rgba(10,16,15,.5) 34%,rgba(10,16,15,0) 52%,rgba(10,16,15,0) 80%,#fff 100%),url(projects/alula/alula-night.webp) 50% 100%/auto 56% no-repeat #0a100f } }
+
+/* second project row: bold hazy white title over the cover */
+.al-thumb{ position:relative }
+.al-row-static{ cursor:default }
+html body #page-3d .al-row-static:hover{ background:none }
+.al-haze{ position:absolute; inset:0; background:linear-gradient(90deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 62%); pointer-events:none }
+.al-ovl{ position:absolute; inset-inline-start:max(var(--s-5),calc(50vw - 640px)); top:50%; transform:translateY(-50%); font-size:clamp(40px,8.2vw,118px); font-weight:800; line-height:1.02; letter-spacing:.01em; color:rgba(255,255,255,.88); text-shadow:0 0 22px rgba(255,255,255,.55),0 6px 30px rgba(0,0,0,.25); filter:blur(.6px); pointer-events:none }
+html[lang=ar] .al-ovl{ line-height:1.25; font-weight:800 }
+.al-ovl .ds-en,.al-ovl .ds-ar{ display:block }
+html[lang=en] .al-ovl .ds-ar,html[lang=ar] .al-ovl .ds-en{ display:none !important }
+
+/* no cropping: every picture shows whole */
+html body #page-3d .al-herobg{ display:block; width:100%; height:100%; object-fit:cover; position:absolute; inset:0; z-index:-1 }
+html body #page-3d .al-hero{ min-height:0; background:#0a100f; aspect-ratio:1800/1463; padding-top:var(--s-10); position:relative; overflow:hidden }
+html body #page-3d .al-hero.al-hero-h{ aspect-ratio:1268/597; background:#1a1410; position:relative; padding:0; overflow:hidden }
+html body #page-3d .al-hero-h .al-herobg{ position:static; max-height:none; width:100%; z-index:auto }
+html body #page-3d .al-hero-h .al-haze{ z-index:1 } html body #page-3d .al-hero-h .al-ovl{ z-index:2 }
+html body #page-3d .al-hero::after{ content:""; position:absolute; inset:auto 0 0 0; height:22%; background:linear-gradient(180deg,rgba(255,255,255,0),#fff); pointer-events:none; z-index:0 }
+html body #page-3d .al-hero-h::after{ display:none }
+html body #page-3d .al-media .m,html body #page-3d .al-media img.m:not(.fit){ height:auto; max-height:92svh; width:auto; max-width:100%; object-fit:contain; display:block; margin-inline:auto; background:transparent }
+html body #page-3d .al-media .m.full{ background:transparent }
+html body #page-3d .al-media video.m{ width:100%; height:auto; max-height:92svh; object-fit:contain; aspect-ratio:auto; background:#000 }
+html body #page-3d .al-media .al-pair{ background:none; align-items:center }
+html body #page-3d .al-media .al-pair img{ height:auto; max-height:70svh; max-width:100%; width:auto }
+html body #page-3d .al-fin .al-scenes{ display:grid; grid-template-columns:1fr 1fr; align-items:center; justify-items:center; gap:var(--s-4) }
+html body #page-3d .al-fin .al-scenes img{ width:100%; height:auto; max-height:none }
+html body #page-3d .al-fin .al-scenes .tall{ grid-row:1 / span 2 }
+@media (max-width:900px){ html body #page-3d .al-fin .al-scenes{ grid-template-columns:1fr } html body #page-3d .al-fin .al-scenes .tall{ grid-row:auto } html body #page-3d .al-hero{ aspect-ratio:auto; min-height:640px } html body #page-3d .al-hero .al-herobg{ position:static; max-height:none } }
 /* AlUla motion: answers the viewer, one reveal per object */
 .al-obj img{ transition:transform .6s var(--ds-ease,ease), filter .6s var(--ds-ease,ease) }
 .al-obj:hover img{ transform:translateY(-8px) scale(1.02); filter:drop-shadow(0 40px 44px rgba(0,0,0,.5)) }
@@ -709,18 +737,24 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
  <div class="al-gbar"><canvas class="al-grad" data-al-grad aria-hidden="true"></canvas><h1 class="al-lh"><span class="ds-en">3D Projects</span><span class="ds-ar">مشاريع الثري دي</span></h1></div>
  <div class="al-rows">
-  <button type="button" class="al-row" id="al-open" aria-label="AlUla Project">
+  <button type="button" class="al-row" data-open="alula" aria-label="AlUla Project">
    <span class="al-thumb"><img src="projects/alula/alula-cover.webp" alt="ALULA PROJECT" loading="lazy"></span>
    <span class="al-rt"><strong><span class="ds-en">AlUla Project</span><span class="ds-ar">مشروع العلا</span></strong>
    <span class="al-rd"><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid. Open the story.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد. افتحي القصة.</span></span>
    <span class="ds-chips"><span class="al-chip">ZBrush</span><span class="al-chip">Cinema 4D</span><span class="al-chip"><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></span></span></span>
   </button>
+  <button type="button" class="al-row" id="haram-row" data-open="haram" aria-label="Haram Cup">
+   <span class="al-thumb"><img src="projects/alula/haram-cover.webp" alt="" loading="lazy"><span class="al-haze" aria-hidden="true"></span><span class="al-ovl"><span class="ds-en">HARAM<br>CUP</span><span class="ds-ar">فنجال<br>الحرم</span></span></span>
+   <span class="al-rt"><strong><span class="ds-en">Haram Cup</span><span class="ds-ar">فنجال الحرم</span></strong>
+   <span class="al-rd"><span class="ds-en">From the first arch to the finished print. Open the story.</span><span class="ds-ar">من القوس الأول إلى القطعة المطبوعة. افتحي القصة.</span></span>
+   <span class="ds-chips"><span class="al-chip"><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></span></span></span>
+  </button>
  </div>
 </div>
-<div class="al-story" id="al-story" hidden>
- <button type="button" class="al-back" id="al-back"><span class="ds-en">Back to projects</span><span class="ds-ar">العودة إلى المشاريع</span></button>
+<div class="al-story" id="al-story" data-story="alula" hidden>
+ <button type="button" class="al-back" data-back><span class="ds-en">Back to projects</span><span class="ds-ar">العودة إلى المشاريع</span></button>
 <div class="al-stage">
-<section class="al-hero al-pad">
+<section class="al-hero al-pad"><img class="al-herobg" src="projects/alula/alula-night.webp" alt="">
  <div class="al-hero-in">
   <h1><span class="ds-en">AlUla Mug</span><span class="ds-ar">كوب العلا</span></h1>
   <p><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid and the Lihyanite inscriptions of AlUla, a story told from the rock face to the printed object.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد ونقوش لحيان في العلا، قصة تبدأ من الصخر وتنتهي بقطعة مطبوعة.</span></p>
@@ -733,9 +767,18 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="al-ch al-pad rev"><div class="al-txt"><span class="al-n">4 / 6</span><h2><span class="ds-en">One facade, two objects</span><span class="ds-ar">واجهة واحدة، قطعتان</span></h2><p><span class="ds-en">The same relief wraps a mug and sits on a phone case, each with its own band of Lihyanite signs.</span><span class="ds-ar">النقش نفسه يلتف حول كوب ويستقر على كفر جوال، ولكل منهما شريطه من علامات لحيان.</span></p></div><div class="al-media"><div class="al-pair"><img src="projects/alula/alula-mug-cut.webp" alt="" loading="lazy"><img src="projects/alula/alula-case-cut.webp" alt="" loading="lazy"></div></div></section>
 <section class="al-ch al-pad "><div class="al-txt"><span class="al-n">5 / 6</span><h2><span class="ds-en">It leaves the screen</span><span class="ds-ar">يخرج من الشاشة</span></h2><p><span class="ds-en">The mug is 3D printed, and the screen version becomes something you can hold.</span><span class="ds-ar">يُطبع الكوب ثلاثي الأبعاد، فتصير النسخة التي على الشاشة قطعة تُمسك باليد.</span></p></div><div class="al-media"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"></div></section>
 <section class="al-fin"><canvas class="al-grad" data-al-grad aria-hidden="true"></canvas><div class="al-pad al-fin-in"><div class="al-txt"><span class="al-n">6 / 6</span><h2><span class="ds-en">Back to the desert</span><span class="ds-ar">وعودة إلى الصحراء</span></h2><p><span class="ds-en">Placed on a mirror plinth under an AlUla night sky.</span><span class="ds-ar">على منصة مرايا تحت ليل العلا.</span></p></div><div class="al-scenes"><img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy"><img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy"><img src="projects/alula/alula-top.webp" alt="" loading="lazy"></div></div>
-</div></section>
-</div>
 </section>
+</div>
+</div>
+<div class="al-story" id="haram-story" data-story="haram" hidden>
+ <button type="button" class="al-back" data-back><span class="ds-en">Back to projects</span><span class="ds-ar">العودة إلى المشاريع</span></button>
+<div class="al-stage">
+<section class="al-hero al-hero-h"><img class="al-herobg" src="projects/alula/haram-cover.webp" alt=""><div class="al-haze"></div><span class="al-ovl"><span class="ds-en">HARAM<br>CUP</span><span class="ds-ar">فنجال<br>الحرم</span></span></section>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">1 / 4</span><h2><span class="ds-en">It starts with one arch</span><span class="ds-ar">تبدأ من قوس واحد</span></h2><p><span class="ds-en">The arcade is modelled as a single arch: stone blocks, fluted columns and the lattice panel above each bay, with the profile sections drawn beside it.</span><span class="ds-ar">تُنمذج الأروقة كقوس واحد: كتل الحجر والأعمدة المخددة ولوحة الشبك فوق كل فتحة، وبجانبه مقاطع التفاصيل.</span></p></div><div class="al-media "><img class="m full" src="projects/alula/haram-arch.webp" alt="" loading="lazy"></div></section>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">2 / 4</span><h2><span class="ds-en">Printed upside down</span><span class="ds-ar">تُطبع مقلوبة</span></h2><p><span class="ds-en">On the printer the cup hangs from the build plate on thin supports, above the vat.</span><span class="ds-ar">في الطابعة يتدلى الفنجال من منصة الطباعة على دعامات رفيعة فوق الحوض.</span></p></div><div class="al-media "><img class="m full" src="projects/alula/haram-printer.webp" alt="" loading="lazy"></div></section>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">3 / 4</span><h2><span class="ds-en">Lifted from the plate</span><span class="ds-ar">تُرفع عن المنصة</span></h2><p><span class="ds-en">Supports removed, the arches, lattice bands and carved rim show in full.</span><span class="ds-ar">بعد إزالة الدعامات تظهر الأقواس وأشرطة الشبك والحافة المنحوتة بكامل تفاصيلها.</span></p></div><div class="al-media "><img class="m full" src="projects/alula/haram-cup.webp" alt="" loading="lazy"></div></section>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">4 / 4</span><h2><span class="ds-en">Every side</span><span class="ds-ar">من كل جهة</span></h2><p><span class="ds-en">The arcade from the side, and the octagonal base from below.</span><span class="ds-ar">الأروقة من الجانب، والقاعدة المثمنة من الأسفل.</span></p></div><div class="al-media "><div class="al-pair"><img src="projects/alula/haram-side.webp" alt="" loading="lazy"><img src="projects/alula/haram-under.webp" alt="" loading="lazy"></div></div></section>
+</div>
 </div>
 </section><section class="page" id="page-web" data-page="web" aria-label="Web Project" hidden><!-- لا فصول بعد: تُضاف هنا خانات <div class="chapter-slot" data-chapter="…"> --></section><section class="page" id="page-about" data-page="about" aria-label="About Me" hidden>
 <div class="ds-page ds-about" id="ds-about">
@@ -4927,10 +4970,11 @@ window.__uhFit=uhFit; addEventListener("resize",uhFit); addEventListener("load",
 })();
 </script>
 <script id="al-nav">(function(){try{
-var L=document.getElementById('al-list'),S=document.getElementById('al-story'),o=document.getElementById('al-open'),b=document.getElementById('al-back'); if(!L||!S)return;
-function show(story){L.hidden=story; S.hidden=!story; var pg=document.getElementById('page-3d'); if(pg&&pg.scrollIntoView)pg.scrollIntoView({behavior:'auto'}); var v=S.querySelector('video'); if(v&&!story)v.pause()}
-o.addEventListener('click',function(){show(true)}); b.addEventListener('click',function(){show(false)});
-window.addEventListener('hashchange',function(){if(!S.hidden)show(false)});
+var L=document.getElementById('al-list'); if(!L)return; var S=[].slice.call(document.querySelectorAll('.al-story'));
+function show(id){L.hidden=!!id; S.forEach(function(x){var on=x.getAttribute('data-story')===id; x.hidden=!on; if(!on){var v=x.querySelector('video'); if(v)v.pause()}}); var pg=document.getElementById('page-3d'); if(pg&&pg.scrollIntoView)pg.scrollIntoView({behavior:'auto'})}
+[].slice.call(document.querySelectorAll('[data-open]')).forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-open'))})});
+[].slice.call(document.querySelectorAll('[data-back]')).forEach(function(b){b.addEventListener('click',function(){show(null)})});
+window.addEventListener('hashchange',function(){if(L.hidden)show(null)});
 }catch(e){}})();</script>
 <script id="al-grad">(function(){try{
 var cv=[].slice.call(document.querySelectorAll('canvas[data-al-grad]')); if(!cv.length)return;
