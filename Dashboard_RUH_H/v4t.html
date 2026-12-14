@@ -876,11 +876,12 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh);   // residential blocks: solid boxes at 
      float w=smoothstep(0.35,0.65,texture2D(tWin,uv).r)*side;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.87,0.90),w*0.07);`);
 };
-var FRM=null;   /* the map's side walls (its thickness) */
+var FRM=null; const FOOT={value:1};   /* the walls' inner glow: off in dark mode */   /* the map's side walls (its thickness) */
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
 add(G.blocks,blockMat);
 { const fm=white({color:0xf3f1ed,roughness:0.8,transparent:true,depthWrite:false});
-  fm.onBeforeCompile=sh=>{ WAX(sh);
+  fm.onBeforeCompile=sh=>{ WAX(sh); sh.uniforms.uFoot=FOOT;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFoot;').replace('outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.45;','outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.45*uFoot;');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
@@ -1539,7 +1540,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   drawAll(); D.classList.add('ready'); }
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
 /* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
-var TH={bg:null}; window.__dbg2=()=>({scene,FRM,groundMesh,THREE});
+var TH={bg:null};
 /* dark mode = only the background changes. Design rule: the map's thickness runs from the background colour (bottom)
    up to a lighter tone that meets the shapefile surface (top); the surface itself keeps its colours */
 function d4Grad(mesh,bot,top){ const g=mesh.geometry, P=g.attributes.position; if(!P) return; g.computeBoundingBox(); const y0=g.boundingBox.min.y, y1=g.boundingBox.max.y, n=P.count;
@@ -1550,7 +1551,7 @@ function d4Grad(mesh,bot,top){ const g=mesh.geometry, P=g.attributes.position; i
 function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark;
   if(!TH.bg){ TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.gc=groundMesh.material.color.clone(); }
   const bg=dark?new THREE.Color(0x05090b):TH.bg; scene.background=bg.clone(); scene.fog.color.copy(dark?bg:TH.fog);
-  if(FRM){ const fm=FRM.material; if(!TH.fc) TH.fc=fm.color.clone(); fm.vertexColors=false; if(dark) fm.color.set(0x24332f); else fm.color.copy(TH.fc);   /* the walls already fade into the background at the bottom: dark mode gives them one darker tone */ fm.needsUpdate=true; }
+  if(FRM){ const fm=FRM.material; if(!TH.fc) TH.fc=fm.color.clone(); fm.vertexColors=false; FOOT.value=dark?0:1; if(dark) fm.color.set(0x2c3d39); else fm.color.copy(TH.fc);   /* the walls already fade into the background at the bottom: dark mode gives them one darker tone */ fm.needsUpdate=true; }
   const gm=groundMesh.material; if(dark){ d4Grad(groundMesh,new THREE.Color(0x05090b),TH.gc); gm.vertexColors=true; gm.color.set(0xffffff); } else { gm.vertexColors=false; gm.color.copy(TH.gc); } gm.needsUpdate=true;
   if(D4C.disc){ const rim=D4C.disc.children[0], rm=rim.material, cap=D4C.disc.children[1].material.color;
     if(dark){ d4Grad(rim,new THREE.Color(0x05090b),cap.clone().multiplyScalar(0.92)); rm.vertexColors=true; rm.color.set(0xffffff); } else { rm.vertexColors=false; rm.color.set(0x56625f); } rm.needsUpdate=true; } }
