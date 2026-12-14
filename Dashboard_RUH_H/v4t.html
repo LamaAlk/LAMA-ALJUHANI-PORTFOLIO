@@ -390,14 +390,15 @@
   html.d4 #d4 .d4h .ck{display:none!important}
   html.d4 #load{display:none!important}
   /* Lama: the four small maps stand in one column on the right under the title; the cards take their old place along the bottom */
-  html.d4 #d4 .d4L{grid-column:2!important;grid-row:3!important;flex-direction:row!important;min-width:0}
-  html.d4 #d4 .d4L > *{flex:1 1 0!important;min-width:0!important;min-height:0!important}
-  html.d4 #d4 .d4B{grid-column:1!important;grid-row:2/4!important;flex-direction:column!important;clip-path:none!important;min-height:0}
-  html.d4 #d4 .d4B #p2cards{flex-direction:column!important;justify-content:space-between!important;align-items:center!important;height:100%!important;direction:rtl!important}
-  html.d4 #d4 .d4B #p2cards .c2{height:calc(25% - 6px)!important}
+  html.d4 body #d4 .d4L{grid-column:2!important;grid-row:3!important;flex-direction:row!important;min-width:0}
+  html.d4 body #d4 .d4L > *{flex:1 1 0!important;min-width:0!important;min-height:0!important}
+  html.d4 body #d4 .d4B{grid-column:1!important;grid-row:2/4!important;flex-direction:column!important;clip-path:none!important;min-height:0}
+  html.d4 body #d4 .d4B #p2cards{flex-direction:column!important;justify-content:space-between!important;align-items:center!important;height:100%!important;direction:rtl!important}
+  html.d4 body #d4 .d4B #p2cards .c2{height:calc(25% - 6px)!important}
   /* hospitals panel: no fill of its own, the background behind it blurred, no frame, sharp corners */
   html.d4 #d4s .hslot, html.d4 #d4p2, html.d4 #d4p2 .win3, html.d4.dk #d4p2 .win3{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
   html.d4 #d4p2 .win3{-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+  html.d4 #d4 .d4h{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}   /* no band behind the title: the map runs under it */
   /* every card: no fill, just the blurred background behind it, no frame, sharp corners */
   html.d4 :is(#d4,#d4s) :is(.sc,.d4box,.pn,.d4cl), html.d4.dk :is(#d4,#d4s) :is(.sc,.d4box,.pn,.d4cl){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
   html.d4 :is(#d4,#d4s) :is(.sc,.d4box,.pn,.d4cl) :is(.d4box,.pn){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
