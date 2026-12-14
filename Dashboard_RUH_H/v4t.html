@@ -1516,7 +1516,7 @@ function drawLogos(){
     const L=CL==='all'?[...pool.filter(gov).sort((a,b)=>b.beds-a.beds).slice(0,10),...pool.filter(x=>!gov(x)).sort((a,b)=>b.beds-a.beds).slice(0,10)]:pool.sort((a,b)=>b.beds-a.beds).slice(0,20);
     const kk=Math.max(0.55,Math.min(1.5,H/650)); RG=[];
     { const ek=new Map(), K=(x,z)=>x.toFixed(3)+','+z.toFixed(3); for(const d of DG) for(const poly of d.p){ const r=poly[0], m=r.length; for(let i=0;i<m;i+=2){ const j=(i+2)%m, a=K(r[i],r[i+1]), b=K(r[j],r[j+1]); if(a===b) continue; const k=a<b?a+'|'+b:b+'|'+a; const o=ek.get(k); if(o) o.n++; else ek.set(k,{n:1,x0:r[i],z0:r[i+1],x1:r[j],z1:r[j+1]}); } }
-      const bp=[]; for(const e of ek.values()){ if(e.n>1) continue; const [ax,ay]=P(e.x0,e.z0), [bx,by]=P(e.x1,e.z1), st=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/3)); for(let q=0;q<st;q++){ const t=q/st; bp.push(ax+(bx-ax)*t,ay+(by-ay)*t); } }
+      const bp=[]; for(const e of ek.values()){ if(e.n>1) continue; const [ax,ay]=P(e.x0,e.z0), [bx,by]=P(e.x1,e.z1), st=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/3)); for(let q=0;q<st;q++){ const t=q/st, x=ax+(bx-ax)*t, y=ay+(by-ay)*t; for(const dy of [0,4.6,9.1,13.7,18.2]) bp.push(x,y+dy); } }
       RG.bp=bp; }
     L.forEach((x,i)=>{ const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z), col=gov(x)?'#2f9e5a':'#1f8f9a';
       const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], logo=brand&&logoURL[brand], dist=districtOf(x.code), nm=hospLabel(x,brand,dist), r=(13+8*Math.sqrt(x.beds/mx))*kk;
@@ -1540,7 +1540,7 @@ function drawLogos(){
   const leg=`<div class="leg4"><span><i style="background:#3fae5f"></i>الغالب حكومي</span><span><i style="background:#1f9aa6"></i>الغالب خاص</span><span><i style="background:#f3f4f5;border:1px solid #d6d8dd"></i>لا منشآت</span><span><b style="color:#000">12</b> الرقم الأسود = عدد المنشآت الصحية في الحي</span><span style="color:#7a7f8c">قوة اللون = عدد المنشآت في الحي</span><span style="color:#7a7f8c">فئة المستشفى: A ≥500 سرير · B 250–499 · C 100–249 · D أقل من 100</span></div>
     <div class="col4 r">حكومي</div><div class="col4 l">خاص</div>`;
   box.innerHTML=sv+lines+html+leg;
-  if(D4&&RG) ring5(box,W,H,cx,RG);
+  if(D4&&RG){ ring5(box,W,H,cx,RG); window.__rg5=()=>{ if(box.isConnected) ring5(box,W,H,cx,RG); }; }
 }
 /* hospitals ring (board): measure every label, fit an ellipse between the title and the legend so nothing leaves the box, then pull apart any that touch */
 function ring5(box,W,H,cx0,RG){
@@ -1564,8 +1564,9 @@ function ring5(box,W,H,cx0,RG){
   // outermost crossing of the outline along a direction (so a label never sits in a notch inside the map)
   const outT=th=>{ const c=Math.cos(th), s=Math.sin(th); let tb=0; for(let t=0;t<Math.hypot(W,H);t+=3){ const x=cx+t*c, y=cy+t*s; if(near(x,y,0,0,4,false)) tb=t; } return tb; };
   const OC=new Map(), place=(i,th)=>{ const q=Math.round(th*400), key=i*100000+q; let o=OC.get(key); if(o) return o;
-    const c=Math.cos(th), s=Math.sin(th), [w,h]=sz[i]; let t=outT(th), x, y;
-    for(let k=0;k<400;k++,t+=1.5){ const ax=cx+t*c, ay=cy+t*s; x=ax+c*w/2-w/2; y=ay+s*h/2-h/2; if(!near(x,y,w,h,gap,circ[i])) break; }
+    const c=Math.cos(th), s=Math.sin(th), [w,h]=sz[i], t0_=outT(th), at=t=>[cx+t*c+c*w/2-w/2, cy+t*s+s*h/2-h/2];
+    let tt=t0_; for(let k=0;k<400;k++,tt+=2){ const [a,b]=at(tt); if(!near(a,b,w,h,gap,circ[i])) break; }
+    let lo=Math.max(t0_,tt-2), hi=tt; for(let k=0;k<7;k++){ const m=(lo+hi)/2, [a,b]=at(m); if(near(a,b,w,h,gap,circ[i])) lo=m; else hi=m; } const [x,y]=at(hi);
     o={i,x,y,w,h,th}; OC.set(key,o); return o; };
   // order labels by the direction of their hospital, evenly spaced, turned to sit closest to them
   const ord=RG.map((o,i)=>({i,a:Math.atan2(o.py-cy,o.px-cx)})).sort((a,b)=>a.a-b.a);
@@ -1803,7 +1804,7 @@ var FSK=0.8, fsT=0;
 function fsScale(){ const roots=[...document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')], seen=new Set(), els=[]; const add=e=>{ if(!seen.has(e)){ seen.add(e); els.push(e); } }; for(const r of roots){ add(r); r.querySelectorAll('*').forEach(add); }   /* each element once: nested roots must not shrink twice */
   for(const e of els){ if(e.dataset&&e.dataset.fsx!==undefined){ const o=e.dataset.fsx; if(o) { const [v,pri]=o.split('|'); e.style.setProperty('font-size',v,pri||''); } else e.style.removeProperty('font-size'); delete e.dataset.fsx; } }
   const sz=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);
-  els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); }
+  els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); try{ window.__rg5&&window.__rg5(); }catch(_){ } }
 function fsSoon(){ clearTimeout(fsT); fsT=setTimeout(()=>{ fsMO&&fsMO.disconnect(); fsScale(); fsWatch(); },220); }
 var fsMO=null; function fsWatch(){ if(!fsMO) fsMO=new MutationObserver(fsSoon); for(const r of document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')) fsMO.observe(r,{childList:true,subtree:true}); }
 var TH={bg:null};
