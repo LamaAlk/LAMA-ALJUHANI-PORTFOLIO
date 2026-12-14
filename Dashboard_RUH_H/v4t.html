@@ -1539,7 +1539,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   drawAll(); D.classList.add('ready'); }
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
 /* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
-var TH={bg:null};
+var TH={bg:null}; window.__dbg2=()=>({scene,FRM,groundMesh,THREE});
 /* dark mode = only the background changes. Design rule: the map's thickness runs from the background colour (bottom)
    up to a lighter tone that meets the shapefile surface (top); the surface itself keeps its colours */
 function d4Grad(mesh,bot,top){ const g=mesh.geometry, P=g.attributes.position; if(!P) return; g.computeBoundingBox(); const y0=g.boundingBox.min.y, y1=g.boundingBox.max.y, n=P.count;
