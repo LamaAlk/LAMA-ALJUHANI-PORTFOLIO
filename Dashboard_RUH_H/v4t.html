@@ -358,7 +358,7 @@
   #d4{display:none}
   html.d4, html.d4 body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#f4f7f6}
   html.d4 #sc1, html.d4 #sc3, html.d4 #dots, html.d4 #hdr, html.d4 #load{display:none!important}
-  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:0;height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(260px,40%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
+  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:var(--tp,0px);height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(260px,40%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
   html.d4 .d4h{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 6px;border-bottom:1px solid #dfe9e5}
   html.d4 .d4h img{height:40px;width:auto} html.d4 .d4h h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;color:#084439;letter-spacing:.2px}
   html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
@@ -381,11 +381,15 @@
   /* maps on the left: no card behind them, each with its own title on top */
   html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:transparent!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border-radius:0!important;box-shadow:none!important;border:0!important}   /* side cards: blur only, sharp edges */
   html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn) :is(.tiles > div,.gg,.kp > div){border-radius:0!important}
-  html.d4 #d4p2{position:absolute;left:0;right:0;top:var(--dh,100vh);height:var(--h2,3920px);overflow:hidden;--vh:calc(var(--h2,3920px) / 100);direction:rtl}   /* the hospitals page, full size under the board */
+  html.d4 #d4p2{position:absolute;left:0;right:0;top:calc(var(--tp,0px) + var(--dh,100vh));height:var(--h2,3920px);overflow:hidden;--vh:calc(var(--h2,3920px) / 100);direction:rtl}   /* the hospitals page, full size under the board */
   html.d4 #d4p2 .win3{position:absolute!important;inset:0!important;right:0!important}
   html.d4 #d4p2 .h3t{padding:calc(var(--vh) * 3) clamp(24px,3vw,50px) 0} html.d4 #d4p2 .clus{padding:var(--vh) 2vw calc(var(--vh) * 3)}
   html.d4 #d4p2 .col4{top:calc(var(--vh) * 13)} html.d4 #d4p2 .leg4{bottom:calc(var(--vh) * 7)} html.d4 #d4p2 .leg3{bottom:calc(var(--vh) * 4)}
   html.d4 #d4 .d4h .ck{display:none!important}
+  html.d4 #d4t{position:absolute;left:0;right:0;top:0;height:var(--tp,0px);display:flex;align-items:center;justify-content:center;background:#f4f7f6;padding:0 4%;box-sizing:border-box}
+  html.d4 #d4t img{max-height:72%;max-width:100%;width:auto;height:auto;display:block}
+  html.d4 #d4 .d4h h1{display:none}   /* the title now sits in the band above the board */
+  html.d4.dk #d4t{background:#05090b} html.d4.dk #d4t img{filter:invert(1) hue-rotate(180deg) drop-shadow(0 0 10px rgba(57,255,176,.45))}
   html.d4 .d4th{margin-inline-start:auto;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid #cfe0da;background:#fff;cursor:pointer;font-size:14px;line-height:1}
   html.d4 .d4th span{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#084439} html.d4:not(.dk) .d4th span:first-child{background:#084439;color:#fff}
   html.d4.dk .d4th{background:#0b1513;border-color:#1f5a4b} html.d4.dk .d4th span:last-child{background:#39ffb0;color:#04110d;box-shadow:0 0 12px #39ffb0}
@@ -1495,8 +1499,10 @@ function d4Place(){ if(!d4Labs.length) return; const w=mapEl.clientWidth, h=mapE
     if(vis) L.el.style.transform=`translate(${((_pv.x+1)/2*w).toFixed(1)}px,${((1-_pv.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`; } }
 async function d4Init(){ window.__poster=true; const D=$('d4');
   { const P2=document.createElement('section'); P2.id='d4p2'; document.body.appendChild(P2); P2.appendChild(document.querySelector('.win3'));
-    const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, T=Math.round(W*5000/1920), dh=Math.min(vh,T-200);
-      document.documentElement.style.setProperty('--dh',dh+'px'); document.documentElement.style.setProperty('--h2',(T-dh)+'px'); document.body.style.height=T+'px';
+    const TB=document.createElement('header'); TB.id='d4t'; TB.innerHTML='<img src="data/title_lama.png?v=2" alt="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض — لوحة معلومات ثلاثية الأبعاد">'; document.body.appendChild(TB);
+    /* 1920-wide design scaled to the screen: 300 px title band, the one-screen board, then the large hospitals at 1080 px */
+    const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, k=W/1920, tp=Math.round(300*k), dh=vh, h2=Math.round(1080*k), T=tp+dh+h2;
+      const st=document.documentElement.style; st.setProperty('--tp',tp+'px'); st.setProperty('--dh',dh+'px'); st.setProperty('--h2',h2+'px'); document.body.style.height=T+'px';
       if(EMBED){ try{ parent.postMessage({lxDash:'height',h:T},'*'); }catch(_){ } } };
     fit(); addEventListener('resize',()=>{ fit(); resize(); }); if(EMBED){ try{ parent.addEventListener('resize',()=>{ fit(); resize(); }); }catch(_){ } }
     /* plain wheel scrolls the page; Ctrl/⌘ + wheel zooms the big map */
