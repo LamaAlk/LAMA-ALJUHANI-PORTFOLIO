@@ -386,6 +386,11 @@
   html.d4 #d4p2 .h3t{padding:calc(var(--vh) * 3) clamp(24px,3vw,50px) 0} html.d4 #d4p2 .clus{padding:var(--vh) 2vw calc(var(--vh) * 3)}
   html.d4 #d4p2 .col4{top:calc(var(--vh) * 13)} html.d4 #d4p2 .leg4{bottom:calc(var(--vh) * 7)} html.d4 #d4p2 .leg3{bottom:calc(var(--vh) * 4)}
   html.d4 #d4 .d4h .ck{display:none!important}
+  html.d4 .d4cl #clCap :is(.hd,.n,.d,.kp){display:none!important}   /* crossed out by Lama */
+  html.d4 .d4cl #clCap :is(#clCats,#clList){display:block!important;overflow:auto;max-height:22vh;font-size:10px}
+  html.d4 #d4 .tiles > div:has(#d4n4), html.d4 #d4 .gg figure:has(#d4g2){display:none!important}
+  html.d4 #d4 .d4B{clip-path:inset(-400px 0 -80px 0)}   /* the map keys stay inside the strip */
+  html.d4 #d4 #p2cards #lgB{grid-template-columns:repeat(3,auto)!important}
   html.d4 #d4t{position:absolute;left:0;right:0;top:0;height:var(--tp,0px);display:flex;align-items:center;justify-content:center;background:transparent;padding:0 4%;box-sizing:border-box}
   html.d4 #d4t img{max-height:72%;max-width:100%;width:auto;height:auto;display:block}
   html.d4 #d4 .d4h{display:none!important}   /* no header bar: the title sits on its own above the board */
@@ -1552,7 +1557,7 @@ function d4Corner(dt){ if(TH&&TH.dark&&scene.background&&scene.background.getHex
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
   if(D4C.auto) D4C.az+=dt*0.06; D4C.tgt.lerp(D4C.tgt0,0.08);
-  if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<32;i++) D4C.planes.push(new THREE.Plane());
+  if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<33;i++) D4C.planes.push(new THREE.Plane());
     const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
     rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
     gm.add(rim,cap); gm.visible=false; scene.add(gm); D4C.disc=gm; D4C.key=new THREE.Color(1,0,1);
@@ -1564,9 +1569,10 @@ function d4Corner(dt){ if(TH&&TH.dark&&scene.background&&scene.background.getHex
     D4C.buf.frustumCulled=false; D4C.buf.count=0; D4C.buf.renderOrder=2; D4C.bg.add(D4C.buf); }   /* buffer: dark in the middle (20 % see-through), fading to nothing at 2 km */
 
   if(!D4C.hide){ D4C.hide=[]; scene.traverse(o=>{ const m=o.material; if(o!==clLines&&(o.isLine||(m&&(m.isShaderMaterial||(m.transparent&&!o.isMesh))))) D4C.hide.push(o); }); }   /* lines and shader veils are not cut by the disc, keep them out */
-  const RD=D4C.dist*0.25, TH=RD*0.09;   /* disc radius and ground thickness follow the zoom */
+  const RD=D4C.dist*0.25, THK=RD*0.09;   /* disc radius and ground thickness follow the zoom */
   for(let i=0;i<32;i++){ const a=i/32*Math.PI*2, n=new THREE.Vector3(-Math.cos(a),0,-Math.sin(a)); D4C.planes[i].setFromNormalAndCoplanarPoint(n,new THREE.Vector3(D4C.tgt.x+Math.cos(a)*RD*1.012,0,D4C.tgt.z+Math.sin(a)*RD*1.012)); }
-  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD); D4C.bg.position.set(0,0,0);
+  D4C.planes[32].set(new THREE.Vector3(0,1,0),THK*1.02);   /* nothing hangs below the rim */
+  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,THK,RD); D4C.bg.position.set(0,0,0);
   { const M=new THREE.Matrix4(); let n=0; for(const i of (D4C.grp||[])){ if(n>=8) break; const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
       M.makeScale(r,1,r).setPosition(f.ex,0.022,f.ez);   /* above the low city blocks, under the tall buildings */ D4C.buf.setMatrixAt(n++,M); } D4C.buf.count=n; D4C.buf.instanceMatrix.needsUpdate=true; }
   const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/255)*180/Math.PI;   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
