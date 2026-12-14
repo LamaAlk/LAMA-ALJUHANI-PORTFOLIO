@@ -725,6 +725,10 @@ html body #page-3d .al-fin{ padding-block:var(--s-9) }
 .ds-tiles .tl{display:grid; place-items:center; width:56px; height:56px; border-radius:var(--r-md); font-family:var(--en); font-size:22px; font-weight:var(--fw-medium); letter-spacing:-.02em; color:#0f1b17;
   background:color-mix(in srgb,#d7dcd9 calc((1 - var(--t,0)) * 100%),#b9f0dc)}
 .ds-tiles .tn{font-size:var(--fs-xs); line-height:var(--lh-ui); color:var(--ds-muted)}
+.ds-edu{display:grid; gap:var(--s-4)}
+.ds-edu-row{grid-template-columns:auto minmax(0,1fr); align-items:center; gap:var(--s-5)}
+.ds-edu-logo{display:block; height:56px; width:auto}
+@media (max-width:700px){ .ds-edu-row{grid-template-columns:1fr} }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -870,6 +874,14 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
     <article class="ds-role">
       <div class="ds-role-head"><b><span class="ds-en">GIS Specialist</span><span class="ds-ar">أخصائية نظم معلومات جغرافية</span></b><span><span class="ds-en">Madinah Regional Municipality, Madinah</span><span class="ds-ar">أمانة منطقة المدينة المنورة، المدينة المنورة</span></span><small><span class="ds-en">Jul 2022 – Jan 2024 · about 2 years</span><span class="ds-ar">يوليو ٢٠٢٢ – يناير ٢٠٢٤ · نحو سنتين</span></small></div>
       <p><span class="ds-en">Digital Transformation Sector – Geospatial Data Department (currently the Geospatial Data Center). Worked on the first Digital Transformation Project to migrate the Municipality’s spatial data system to the Esri platform at Madinah Region Municipality, under the leadership of Eng. Fahad Al-Bulaihshi.</span><span class="ds-ar">قطاع التحول الرقمي – إدارة البيانات الجيومكانية (حالياً مركز البيانات الجيومكانية). عملت على أول مشروع للتحول الرقمي لنقل منظومة البيانات المكانية في أمانة منطقة المدينة المنورة إلى منصة Esri، بقيادة المهندس فهد البليهشي.</span></p>
+    </article>
+  </section>
+
+  <section class="ds-edu" aria-label="Education">
+    <h2 class="ds-h2"><span class="ds-en">Education</span><span class="ds-ar">التعليم</span></h2>
+    <article class="ds-role ds-edu-row">
+      <img class="ds-edu-logo" src="logos/taibah-university.png" alt="Taibah University">
+      <div class="ds-role-head"><b><span class="ds-en">Bachelor’s Degree in Geographic Information Systems (GIS)</span><span class="ds-ar">بكالوريوس نظم المعلومات الجغرافية</span></b><span><span class="ds-en">Taibah University, Madinah</span><span class="ds-ar">جامعة طيبة، المدينة المنورة</span></span><small>2021</small></div>
     </article>
   </section>
 
