@@ -1506,6 +1506,7 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
       for(let k=0;k<=96;k++){ const a=k/96*Math.PI*2; let x=f.ex+Math.cos(a)*r, z=f.ez+Math.sin(a)*r; const dx=x-D4C.tgt.x, dz=z-D4C.tgt.z, dd=Math.hypot(dx,dz);
         if(dd>RD){ x=D4C.tgt.x+dx/dd*RD; z=D4C.tgt.z+dz/dd*RD; }   /* kept inside the disc */
         V.set(x,0.01,z).project(c); const px=(V.x+1)/2*cv.width, py=(1-V.y)/2*cv.height; k?path.lineTo(px,py):path.moveTo(px,py); } path.closePath(); }
+    window.__dbg={t:[D4C.tgt.x,D4C.tgt.z],t0:[D4C.tgt0.x,D4C.tgt0.z],f:g0.map(i=>[FAC[i].x,FAC[i].z,FAC[i].ex,FAC[i].ez]),RD,idx:clIdx};
     g.save(); g.fillStyle='rgba(59,66,64,.16)'; g.fill(path,'nonzero'); g.restore();
     const o=D4C.oc||(D4C.oc=document.createElement('canvas')); if(o.width!==cv.width||o.height!==cv.height){ o.width=cv.width; o.height=cv.height; } const og=o.getContext('2d');
     og.clearRect(0,0,o.width,o.height); og.lineWidth=4*pr; og.lineJoin='round'; og.strokeStyle='#3b4240'; og.stroke(path); og.globalCompositeOperation='destination-out'; og.fill(path,'nonzero'); og.globalCompositeOperation='source-over';
