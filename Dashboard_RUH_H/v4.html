@@ -1883,7 +1883,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
     d4Gauge('d4g3',share); window.__d4Arrange&&window.__d4Arrange(); }
   for(const [id,t] of [['c2mun','فلتر البلديات'],['c2rng','فلتر النطاقات']]){ const h=document.querySelector('#'+id+' .pk h6'); if(h) h.textContent=t; }
   { const bt=document.createElement('button'); bt.className='d4th'; bt.title='الوضع الفاتح / الداكن'; bt.innerHTML='<span>☀</span><span>☾</span>';
-    (D.querySelector('.d4tg')||D.querySelector('.d4h')).appendChild(bt); let dk=false; try{ dk=localStorage.getItem('ruhTheme')==='dark'; }catch(_){ }
+    (D.querySelector('.d4tg')||D.querySelector('.d4h')).appendChild(bt); let dk=false; try{ dk=localStorage.getItem('ruhTheme')!=='light'; }catch(_){ }
     bt.onclick=()=>{ dk=!dk; d4Theme(dk); fsSoon(); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; setTimeout(()=>{ d4Theme(dk); fsSoon(); },1200); }
   D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
   const govN=FAC.filter(f=>f.s===0).length;
