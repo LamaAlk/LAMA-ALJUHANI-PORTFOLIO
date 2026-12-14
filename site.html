@@ -422,7 +422,9 @@ html[lang=en] .ds-page{font-family:var(--en)}
 html[lang=en] .ds-page{font-weight:var(--fw-regular)}
 
 /* About: the map, then the identify card */
-.ds-about{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); column-gap:var(--s-8); align-items:center}
+.ds-about{grid-template-columns:1fr; row-gap:var(--s-7)}
+.ds-stops{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s-5)}
+@media (max-width:900px){ .ds-stops{grid-template-columns:1fr} }
 .ds-about-head{grid-column:1 / -1; display:grid; gap:var(--s-3); max-width:760px}
 .ds-about-head h1{font-size:clamp(32px,3.6vw,48px); font-weight:var(--fw-light); line-height:var(--lh-tight); color:var(--ds-head)}
 html[lang=ar] .ds-about-head h1{line-height:1.5}
@@ -444,7 +446,7 @@ html[lang=ar] .ds-about-head h1{line-height:1.5}
 .ds-map .stop[aria-pressed=true] .halo{fill-opacity:.18}
 .ds-map .stop:focus-visible .halo{fill-opacity:.3}
 
-.ds-id{display:grid; gap:var(--s-4); align-content:start; padding:var(--s-6); border-radius:var(--r-lg); background:var(--ds-surface); min-height:296px}
+.ds-id{display:grid; gap:var(--s-4); align-content:start; padding:var(--s-6); border-radius:var(--r-lg); background:var(--ds-surface)}
 .ds-id .when{font-size:var(--fs-xs); color:var(--ds-muted); font-variant-numeric:tabular-nums}
 .ds-id h2{font-size:var(--fs-xl); font-weight:var(--fw-light); line-height:var(--lh-tight); color:var(--ds-head)}
 html[lang=ar] .ds-id h2{line-height:1.5}
@@ -806,35 +808,10 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <div class="ds-page ds-about" id="ds-about">
   <header class="ds-about-head">
     <h1><span class="ds-en">I turn a city's data into decisions people can see.</span><span class="ds-ar">أحوّل بيانات المدن إلى قرارات يمكن رؤيتها.</span></h1>
-    <p><span class="ds-en">Read me like a map: three places, each one a layer of what I do. Choose a point.</span><span class="ds-ar">اقرأوني كخريطة: ثلاثة مواقع، وكل موقع طبقة مما أفعله. اختاروا نقطة.</span></p>
+    <p><span class="ds-en">Three places, each one a layer of what I do.</span><span class="ds-ar">ثلاثة مواقع، وكل موقع طبقة مما أفعله.</span></p>
   </header>
 
-  <figure class="ds-map" dir="ltr">
-    <svg viewBox="0 70 800 350" role="group" aria-label="Schematic map of Lama's three places">
-      <g id="ds-grat"></g>
-      <path class="route" id="ds-r1" d="M325.9 338.3 Q170 190 90.7 125.4"/>
-      <path class="route later" id="ds-r2" d="M90.7 125.4 Q420 60 703 323.6"/>
-      <g class="stop" data-stop="0" role="button" tabindex="0" aria-pressed="true" transform="translate(325.9 338.3)">
-        <circle class="halo" r="22"/><circle class="dot" r="8"/>
-        <text class="nm" x="16" y="30">Madinah</text><text class="xy" x="16" y="46">24.47°N 39.61°E</text>
-      </g>
-      <g class="stop" data-stop="1" role="button" tabindex="0" aria-pressed="false" transform="translate(90.7 125.4)">
-        <circle class="halo" r="22"/><circle class="dot" r="8"/>
-        <text class="nm" x="16" y="-14">NEOM</text><text class="xy" x="16" y="2">27.95°N 35.20°E</text>
-      </g>
-      <g class="stop" data-stop="2" role="button" tabindex="0" aria-pressed="false" transform="translate(703 323.6)">
-        <circle class="halo" r="22"/><circle class="dot" r="8"/>
-        <text class="nm" x="-16" y="30" text-anchor="end">Riyadh</text><text class="xy" x="-16" y="46" text-anchor="end">24.71°N 46.68°E</text>
-      </g>
-    </svg>
-  </figure>
-
-  <article class="ds-id" id="ds-id" aria-live="polite">
-    <span class="when" id="ds-when"></span>
-    <h2 id="ds-title"></h2>
-    <p id="ds-text"></p>
-    <ul class="ds-chips" id="ds-tags"></ul>
-  </article>
+  <div class="ds-stops" id="ds-stops"></div>
 
   <div class="ds-about-foot">
     <div class="ds-cta">
@@ -4893,42 +4870,14 @@ window.__uhFit=uhFit; addEventListener("resize",uhFit); addEventListener("load",
       text:{en:'A 3D dashboard of health-service well-being across the city’s districts, built with three.js. It is also the city of the Saudi Cup, where my 3D trophy design was honoured in 2022.', ar:'لوحة ثلاثية الأبعاد لرفاهية الخدمات الصحية في أحياء المدينة، مبنية بـ three.js. وهي مدينة كأس السعودية، حيث كُرّم تصميمي الثلاثي الأبعاد للكأس عام ٢٠٢٢.'},
       tags:{en:['three.js','3D dashboard','Saudi Cup 2022'], ar:['three.js','لوحة ثلاثية الأبعاد','كأس السعودية ٢٠٢٢']} }
   ];
-  function drawGrat(){
-    var g=document.getElementById('ds-grat'); if(!g||g.childNodes.length) return;
-    var NS='http://www.w3.org/2000/svg', out='';
-    function X(lon){return (lon-33.5)/15*800;} function Y(lat){return (30-lat)/8.5*520;}
-    for(var lon=34;lon<=48;lon+=2){ out+='<line class="grat" x1="'+X(lon)+'" y1="0" x2="'+X(lon)+'" y2="520"/>'; if(lon%4===0||lon===34) out+='<text class="tick" x="'+(X(lon)+4)+'" y="412">'+lon+'°E</text>'; }
-    for(var lat=22;lat<=29;lat+=1){ out+='<line class="grat" x1="0" y1="'+Y(lat)+'" x2="800" y2="'+Y(lat)+'"/>'; if(lat%2===0) out+='<text class="tick" x="4" y="'+(Y(lat)-4)+'">'+lat+'°N</text>'; }
-    g.innerHTML=out;
-  }
-  function fill(i){
-    var L=EN_AR(), s=STOPS[i], card=document.getElementById('ds-id'); if(!s||!card) return;
-    document.getElementById('ds-when').textContent=s.when[L];
-    document.getElementById('ds-title').textContent=s.title[L];
-    document.getElementById('ds-text').textContent=s.text[L];
-    document.getElementById('ds-tags').innerHTML=s.tags[L].map(function(t){return '<li>'+t+'</li>';}).join('');
-    card.dataset.i=i;
-    var nm=document.querySelectorAll('#ds-about .stop .nm'), N={en:['Madinah','NEOM','Riyadh'],ar:['المدينة المنورة','نيوم','الرياض']}; nm.forEach(function(t,k){ t.textContent=N[L][k]; });
-  }
-  function pick(i,animate){
-    document.querySelectorAll('#ds-about .stop').forEach(function(n){ n.setAttribute('aria-pressed', n.dataset.stop==String(i)?'true':'false'); });
-    var card=document.getElementById('ds-id'); if(card&&animate){ card.removeAttribute('data-swap'); void card.offsetWidth; card.setAttribute('data-swap',''); }
-    fill(i);
+  function fill(){
+    var L=EN_AR(), box=document.getElementById('ds-stops'); if(!box) return;
+    box.innerHTML=STOPS.map(function(s){ return '<article class="ds-id"><span class="when">'+s.when[L]+'</span><h2>'+s.title[L]+'</h2><p>'+s.text[L]+'</p><ul class="ds-chips">'+s.tags[L].map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></article>'; }).join('');
   }
   function initAbout(){
     if(!document.getElementById('ds-about')) return;
-    drawGrat(); fill(0);
-    document.querySelectorAll('#ds-about .stop').forEach(function(n){
-      n.addEventListener('click',function(){ pick(+n.dataset.stop,true); });
-      n.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(+n.dataset.stop,true); } });
-    });
-    new MutationObserver(function(){ var c=document.getElementById('ds-id'); fill(c&&c.dataset.i?+c.dataset.i:0); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    /* one orchestrated moment: the route draws itself the first time the page is shown */
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var shown=false, pg=document.getElementById('page-about');
-      var go=function(){ if(shown||pg.hidden) return; shown=true; document.querySelectorAll('#ds-about .route').forEach(function(p,k){ var len=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=p.classList.contains('later')?'2 7':len; p.style.strokeDashoffset=p.classList.contains('later')?0:len; if(!p.classList.contains('later')){ void p.getBoundingClientRect(); p.style.transition='stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)'; p.style.strokeDashoffset=0; } }); };
-      addEventListener('hashchange',function(){ setTimeout(go,50); }); go();
-    }
+    fill();
+    new MutationObserver(fill).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
 
   /* ---- Chapter blends: whitespace that changes colour between chapters ---- */
