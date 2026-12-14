@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-layout="d4">
 <head>
+<script id="ruh-boot-js">/* dark before first paint, and a dark curtain until the live board has taken over */
+(function(){ try{ var dk=true; try{ dk=localStorage.getItem('ruhTheme')!=='light'; }catch(_){ } if(dk) document.documentElement.classList.add('dk','ruh-boot'); else document.documentElement.classList.add('ruh-boot');
+  window.ruhBootDone=function(){ var H=document.documentElement; if(!H.classList.contains('ruh-boot')) return; H.classList.add('ruh-ready'); setTimeout(function(){ H.classList.remove('ruh-boot','ruh-ready'); var c=document.getElementById('ruh-boot'); if(c&&c.parentNode) c.parentNode.removeChild(c); },700); };
+  setTimeout(function(){ if(window.ruhBootDone) window.ruhBootDone(); },20000); /* never trap the visitor if a library fails */
+}catch(e){} })();</script>
+<style id="ruh-boot-css">html.ruh-boot{background:#0f2630}html.ruh-boot:not(.dk){background:#f4f7f6}
+#ruh-boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0f2630;transition:opacity .6s ease}
+html:not(.dk) #ruh-boot{background:#f4f7f6}
+html.ruh-ready #ruh-boot{opacity:0;pointer-events:none}
+html:not(.ruh-boot) #ruh-boot{display:none}
+#ruh-boot i{width:34px;height:34px;border-radius:50%;border:2px solid rgba(34,230,194,.18);border-top-color:#22e6c2;animation:ruhspin 1s linear infinite}
+html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7a5c}
+@keyframes ruhspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#ruh-boot i{animation:none}}</style>
 <script id="ruh-i18n">/* Arabic / English switch for the Riyadh board (English by default). Text is translated where it lands in the page:
    exact names first, then known phrases (longest first), then single words, then a letter-by-letter fallback. */
 (function(){
@@ -770,7 +784,7 @@
 "n8ao":"https://cdn.jsdelivr.net/npm/n8ao@2.1.1/dist/N8AO.js"}}
 </script>
 </head>
-<body>
+<body><div id="ruh-boot" aria-hidden="true"><i></i></div>
 <section class="scr" id="sc1"><div id="win" class="intro introT">
   <div id="intro"><h2 class="ttl"><img src="data/title_lama.png?v=2" alt="مؤشرات الرفاهية المكانية للخدمات الصحية بالأحياء (منطقة الرياض) — لوحة معلومات مكانية ثلاثية الأبعاد"></h2>
     <p>قراءة مكانية لتوزّع المستشفيات وسعتها السريرية وكثافة السكان حول كل منها، على مجسم ثلاثي الأبعاد لأحياء الرياض.</p>
@@ -1884,7 +1898,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   for(const [id,t] of [['c2mun','فلتر البلديات'],['c2rng','فلتر النطاقات']]){ const h=document.querySelector('#'+id+' .pk h6'); if(h) h.textContent=t; }
   { const bt=document.createElement('button'); bt.className='d4th'; bt.title='الوضع الفاتح / الداكن'; bt.innerHTML='<span>☀</span><span>☾</span>';
     (D.querySelector('.d4tg')||D.querySelector('.d4h')).appendChild(bt); let dk=false; try{ dk=localStorage.getItem('ruhTheme')!=='light'; }catch(_){ }
-    bt.onclick=()=>{ dk=!dk; d4Theme(dk); fsSoon(); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; setTimeout(()=>{ d4Theme(dk); fsSoon(); },1200); }
+    bt.onclick=()=>{ dk=!dk; d4Theme(dk); fsSoon(); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; setTimeout(()=>{ d4Theme(dk); fsSoon(); if(window.ruhBootDone) window.ruhBootDone(); },1200); }
   D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
   const govN=FAC.filter(f=>f.s===0).length;
   $('d4n1').textContent=fmt(FAC.length); $('d4n2').textContent=fmt(NT); $('d4n3').textContent=fmt(BEDS); $('d4n4').textContent=fmt(CLG.length);
