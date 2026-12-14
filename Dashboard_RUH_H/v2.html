@@ -390,10 +390,12 @@
   html.d4 .d4C #clCap :is(#clList,.s,#clCats,.sec,.bar){display:none} html.d4 .d4C #clCap .n{font-size:15px} html.d4 .d4C #clCap .kp b{font-size:15px} html.d4 .d4C #clCap{width:min(300px,38%)!important}
   html.d4 .d4B #p1{flex:.85 1 0!important} html.d4 .d4B #p3{flex:1.05 1 0!important}
   html.d4 .d4cl{flex:1.3 1 0;display:flex;flex-direction:column;min-width:0;position:relative}
-  html.d4 #d4 > .d4sq{position:fixed;z-index:3;width:300px;height:300px;border-radius:14px;overflow:hidden;background:#f2f7f5;box-shadow:0 18px 40px -18px rgba(8,68,57,.55);border:3px solid #fff}
+  html.d4 #d4 > .d4sq{position:fixed;z-index:3;width:420px;height:198px;overflow:visible;background:none;filter:drop-shadow(0 16px 18px rgba(8,68,57,.28))}   /* ellipse 2806:1324, like the reference shape */
+  html.d4 .d4sq .rim{position:absolute;inset:0;transform:translateY(11px);border-radius:50%;background:linear-gradient(90deg,#3d4a47,#6b7a76 45%,#2f3b38)}
+  html.d4 .d4sq canvas{border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);outline:2px solid #fff;outline-offset:-1px;background:#f2f7f5}
   html.d4 .d4sq canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-  html.d4 .d4sq .ttl{position:absolute;right:8px;top:6px;font-size:11px;font-weight:700;color:#084439;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
-  html.d4 .d4sq .rng{position:absolute;left:8px;bottom:6px;font-size:10px;color:#284a44;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;direction:rtl}
+  html.d4 .d4sq .ttl{position:absolute;right:50%;transform:translateX(50%);top:-24px;white-space:nowrap;font-size:11px;font-weight:700;color:#084439;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
+  html.d4 .d4sq .rng{position:absolute;left:50%;transform:translateX(-50%);bottom:-34px;white-space:nowrap;font-size:10px;color:#284a44;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;direction:rtl}
   html.d4 .d4cl #clCap{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;max-height:none!important;flex:1;transform:none!important;opacity:1!important;pointer-events:auto!important;padding:8px 10px!important;
     background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;border-radius:10px!important;box-shadow:0 6px 18px -12px rgba(8,68,57,.5)!important;overflow:hidden;font-size:.82em}
   html.d4 .d4cl #clCap :is(#clList,.s,#clCats){display:none} html.d4 .d4cl #clCap .n{font-size:14px} html.d4 .d4cl #clCap .kp{grid-template-columns:repeat(4,1fr);gap:6px} html.d4 .d4cl #clCap .kp div{padding:4px} html.d4 .d4cl #clCap .kp b{font-size:13px}
@@ -641,7 +643,7 @@
   const L=D.querySelector('.d4L'), R=D.querySelector('.d4R'), B=D.querySelector('.d4B');
   L.appendChild($('p4')); L.appendChild($('pW'));
   const K=document.createElement('div'); K.className='d4box d4cl'; K.innerHTML='<h4>العناقيد المكانية</h4>'; B.appendChild(K); B.appendChild($('p3')); B.appendChild($('p1'));
-  const Q=document.createElement('div'); Q.className='d4sq'; Q.innerHTML='<canvas id="d4cv"></canvas><span class="rng" id="d4cr"></span><span class="ttl">العنقود عن قرب</span>'; D.appendChild(Q); R.appendChild($('p7')); R.appendChild($('pD')); R.appendChild($('p5'));
+  const Q=document.createElement('div'); Q.className='d4sq'; Q.innerHTML='<div class="rim"></div><canvas id="d4cv"></canvas><span class="rng" id="d4cr"></span><span class="ttl">العنقود عن قرب</span>'; D.appendChild(Q); R.appendChild($('p7')); R.appendChild($('pD')); R.appendChild($('p5'));
   D.querySelector('.d4cl').appendChild($('clCap'));
   const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'], z=n=>String(n).padStart(2,'0');
   const tick=()=>{ const d=new Date(); $('d4date').textContent=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate()); $('d4day').textContent=days[d.getDay()]; $('d4time').textContent=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }; tick(); setInterval(tick,1000);
@@ -1473,7 +1475,7 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   const a=Rr.getBoundingClientRect().right, b=L.getBoundingClientRect().left, top=Hd.getBoundingClientRect().bottom, bot=Bt.getBoundingClientRect().top;
   const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02;
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
-  const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-12-300)+'px'; q.style.top=(bot-12-300)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
+  const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-420)+'px'; q.style.top=(bot-40-198)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:28,az:-0.6,auto:true,fr:0};
 function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
