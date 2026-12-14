@@ -374,7 +374,7 @@
   html.d4 .slot{position:absolute;inset:0} html.d4 .slot > #map{position:absolute!important;inset:0!important;background:#fff}
   html.d4 #map :is(.fade,#frost,#frostX,#glowR,#glowL,#vrow,#kpi,#hint,#zc,#zlab,#satc,#cctl,#poplab,#node,#ln,#lnEnd,.col,#p2cards){display:none!important}
   html.d4 #c{-webkit-mask:none!important;mask:none!important}
-  html.d4 #p7{display:flex!important;flex-direction:column} html.d4 #p7 .blk{flex:1;min-height:0} html.d4 #p7 .blk svg{max-height:100%;width:auto!important} html.d4 .d4R #pD,html.d4 .d4R #p5{min-height:0!important}
+  html.d4 #p7{display:flex!important;flex-direction:column} html.d4 #p7 .blk{flex:1;min-height:0} html.d4 #p7 .blk svg{max-height:100%;width:auto!important} html.d4 .d4R #pD,html.d4 .d4R #p5{min-height:0!important} html.d4 .d4R #p7{flex:1.25 1 0!important} html.d4 .d4R #pD{flex:.9 1 0!important} html.d4 .d4R #p5{flex:1.2 1 0!important}
   html.d4 .d4C #clCap{position:absolute!important;inset:14px auto auto 14px!important;width:min(340px,42%)!important;height:auto!important;max-height:calc(100% - 28px)!important;transform:none!important;opacity:1!important;pointer-events:auto!important;padding:12px 14px!important;
     background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;border-radius:12px!important;box-shadow:0 10px 26px -16px rgba(8,68,57,.5)!important;overflow:hidden;font-size:.92em}
   html.d4 .d4C #clCap :is(#clList,.s,#clCats,.sec,.bar){display:none} html.d4 .d4C #clCap .n{font-size:15px} html.d4 .d4C #clCap .kp b{font-size:15px} html.d4 .d4C #clCap{width:min(300px,38%)!important}
@@ -1873,7 +1873,7 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   const zc=new Map(); for(const i of g){ const z=FAC[i].d&&FAC[i].d.z; if(z) zc.set(z,(zc.get(z)||0)+1); } const zone=[...zc].sort((a,b)=>b[1]-a[1])[0]?.[0];
   zoneClip(zone);
   let ext=0; for(const i of g) ext=Math.max(ext,Math.hypot(FAC[i].x-cx,FAC[i].z-cz));
-  fly(view(c,D4?Math.max(3.2,ext*3+2.2):20,D4?42:60,az),false,2600);   /* v4: up close, the whole cluster filling the middle */
+  fly(view(c,D4?Math.max(7,ext*3+5):20,D4?42:60,az),false,2600);   /* v4: up close, the whole cluster filling the middle */
   if(D4) d4Labels(g);
   const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
@@ -1916,7 +1916,7 @@ function perfFrame(t0){ if(!PERF.on) return; if(!PERF.el){ PERF.el=document.crea
 if(PERF.on){ renderer.info.autoReset=false; }
 renderer.setAnimationLoop(()=>{ const __t0=performance.now();
   introBackground(); if(PAGE===1){ const im=document.querySelector('#p2cards img'); if(im&&im.clientHeight&&im.clientHeight!==p2lastH){ p2lastH=im.clientHeight; p2fit(); } }
-  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&(D4||!anim); controls.minDistance=cf?(D4?0.8:20):hl?100:25; controls.maxDistance=cf?(D4?12:20):hl?100:700; bufMat.opacity=1; bufMesh.visible=window.__bufOn!==false&&PAGE!==1&&PAGE!==4;   /* clusters frozen at 20 km; no buffers on page 2 */ controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
+  farResolution(); { const dz=cam.position.distanceTo(controls.target); if(Math.abs(dz-(window.__zl||0))>0.15&&performance.now()-(window.__zu||0)<1500){ window.__zl=dz; const z=$('zlab'); if(z){ z.textContent='مستوى القرب · '+dz.toFixed(dz<10?1:0)+' كم'; z.classList.add('on'); clearTimeout(window.__zlt); window.__zlt=setTimeout(()=>z.classList.remove('on'),1300); } } } { const hl=holdMode&&!anim, cf=PAGE===4&&(D4||!anim); controls.minDistance=cf?(D4?0.8:20):hl?100:25; controls.maxDistance=cf?(D4?20:20):hl?100:700; bufMat.opacity=1; bufMesh.visible=window.__bufOn!==false&&PAGE!==1&&PAGE!==4;   /* clusters frozen at 20 km; no buffers on page 2 */ controls.maxPolarAngle=THREE.MathUtils.degToRad(PAGE===1?92-EL2:PAGE===4?42:32); }   /* held range applies once the camera has arrived */
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
