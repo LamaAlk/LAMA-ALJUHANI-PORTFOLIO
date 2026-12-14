@@ -358,7 +358,7 @@
   #d4{display:none}
   html.d4, html.d4 body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#f4f7f6}
   html.d4 #sc1, html.d4 #sc3, html.d4 #dots, html.d4 #hdr, html.d4 #load{display:none!important}
-  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:0;height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(210px,31%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
+  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:var(--tp,0px);height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) minmax(0,1fr) minmax(200px,18.4%);grid-template-rows:0 1fr minmax(260px,40%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
   html.d4 .d4h{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 6px;border-bottom:1px solid #dfe9e5}
   html.d4 .d4h img{height:40px;width:auto} html.d4 .d4h h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;color:#084439;letter-spacing:.2px}
   html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
@@ -381,14 +381,42 @@
   /* maps on the left: no card behind them, each with its own title on top */
   html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:transparent!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border-radius:0!important;box-shadow:none!important;border:0!important}   /* side cards: blur only, sharp edges */
   html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn) :is(.tiles > div,.gg,.kp > div){border-radius:0!important}
-  html.d4 #d4p2{position:absolute;left:0;right:0;top:var(--dh,100vh);height:var(--h2,3920px);overflow:hidden;--vh:calc(var(--h2,3920px) / 100);direction:rtl}   /* the hospitals page, full size under the board */
+  html.d4 #d4p2{position:absolute;left:0;right:0;top:calc(var(--tp,0px) + var(--dh,100vh));height:var(--h2,3920px);overflow:hidden;--vh:calc(var(--h2,3920px) / 100);direction:rtl}   /* the hospitals page, full size under the board */
   html.d4 #d4p2 .win3{position:absolute!important;inset:0!important;right:0!important}
   html.d4 #d4p2 .h3t{padding:calc(var(--vh) * 3) clamp(24px,3vw,50px) 0} html.d4 #d4p2 .clus{padding:var(--vh) 2vw calc(var(--vh) * 3)}
   html.d4 #d4p2 .col4{top:calc(var(--vh) * 13)} html.d4 #d4p2 .leg4{bottom:calc(var(--vh) * 7)} html.d4 #d4p2 .leg3{bottom:calc(var(--vh) * 4)}
-  html.d4 #d4 .d4h .ck{display:none!important}   /* no date, day or clock in the header */
-  html.d4 #d4 .d4hold{position:absolute;left:-9999px;top:0;width:320px;height:900px;visibility:hidden;display:flex;flex-direction:column}
-  html.d4 #d4 .d4B #p2cards{display:flex!important;position:relative!important;inset:auto!important;width:100%;height:100%;justify-content:space-between;align-items:flex-start;direction:ltr;pointer-events:none;z-index:auto}
-  html.d4 #d4 .d4B #p2cards .c2{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;opacity:1!important;transform:none!important;height:74%!important;flex:none}
+  html.d4 #d4 .d4h .ck{display:none!important}
+  html.d4 .d4cl #clCap :is(.hd,.n,.d,.kp){display:none!important}   /* crossed out by Lama */
+  html.d4 .d4cl #clCap :is(#clCats,#clList){display:block!important;overflow:auto;max-height:22vh;font-size:10px}
+  html.d4 #d4 .tiles > div:has(#d4n4), html.d4 #d4 .gg figure:has(#d4g2){display:none!important}
+  html.d4 #d4 .d4B{clip-path:inset(-400px 0 -80px 0)}   /* the map keys stay inside the strip */
+  html.d4 #d4 #p2cards #lgB{grid-template-columns:repeat(3,auto)!important}
+  html.d4 #d4t{position:absolute;left:0;right:0;top:0;height:var(--tp,0px);display:flex;align-items:center;justify-content:center;background:transparent;padding:0 4%;box-sizing:border-box}
+  html.d4 #d4t .tt{text-align:center} html.d4 #d4t h1{margin:0;font:700 clamp(18px,2.4vw,46px)/1.35 Alexandria,sans-serif;color:#084439} html.d4 #d4t p{margin:.35em 0 0;font:500 clamp(11px,1vw,20px)/1.4 Alexandria,sans-serif;color:#5b6b67}
+  html.d4 #d4, html.d4 #d4 .d4C, html.d4 #d4t{border:0!important;box-shadow:none!important;outline:0!important}   /* no frames anywhere */
+  html.d4 #d4 .d4h{display:none!important}   /* no header bar: the title sits on its own above the board */
+  html.d4 #d4t .d4th{position:absolute;top:14px;left:18px;margin:0}
+  html.d4.dk #d4t{background:#05090b} html.d4.dk #d4t h1{color:#39ffb0;text-shadow:0 0 14px rgba(57,255,176,.5)} html.d4.dk #d4t p{color:#9fd8c6}
+  html.d4 .d4th{margin-inline-start:auto;display:flex;gap:2px;padding:3px;border-radius:999px;border:1px solid #cfe0da;background:#fff;cursor:pointer;font-size:14px;line-height:1}
+  html.d4 .d4th span{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#084439} html.d4:not(.dk) .d4th span:first-child{background:#084439;color:#fff}
+  html.d4.dk .d4th{background:#0b1513;border-color:#1f5a4b} html.d4.dk .d4th span:last-child{background:#39ffb0;color:#04110d;box-shadow:0 0 12px #39ffb0}
+  /* dark neon */
+  html.d4.dk, html.d4.dk body, html.d4.dk .d4C, html.d4.dk #d4p2 .win3{background:#05090b!important}
+  html.d4.dk #d4, html.d4.dk #d4p2{color:#cfeee4}
+  html.d4.dk .d4h{border-bottom-color:#12302a} html.d4.dk .d4h h1{color:#39ffb0!important;text-shadow:0 0 10px rgba(57,255,176,.55)}
+  html.d4.dk #d4 :is(.pn h3,.d4box h4,.pk h6,.d4cl h4,.d4sq .ttl,#d4p2 h2){color:#39ffb0!important;text-shadow:0 0 8px rgba(57,255,176,.5)}
+  html.d4.dk #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:rgba(8,20,18,.35)!important;box-shadow:none!important}
+  html.d4.dk #d4 :is(b,strong,.n,small,span,div,label,td,th,p){color:inherit}
+  html.d4.dk #d4 :is(.tiles > div,.kp > div,#clCap .kp div){background:rgba(57,255,176,.06)!important;box-shadow:none!important}
+  html.d4.dk #d4 :is(.tiles b,.kp b,.gg b){color:#eafff6!important;text-shadow:0 0 8px rgba(57,255,176,.45)}
+  html.d4.dk #d4 svg text, html.d4.dk #d4p2 svg text{fill:#bfe9db}
+  html.d4.dk #d4 :is(#clCap,.d4cl .d4box,.d4cl > div){background:rgba(8,20,18,.72)!important;color:#cfeee4!important;box-shadow:none!important} html.d4.dk #d4 #clCap :is(.n,.d,.t,h4,b){color:#dffff2!important}
+  html.d4.dk #d4 select, html.d4.dk #d4 button:not(.d4th){background:#0b1513!important;color:#cfeee4!important;border-color:#1f5a4b!important}
+  html.d4.dk #d4 .d4sq .ttl, html.d4.dk #d4 .d4sq .rng{background:rgba(5,12,11,.85)!important;color:#39ffb0!important}
+  html.d4.dk #d4p2 :is(.lb4 .tx b,.lb4 .tx,.col4,.leg4,.leg3,.h3t .tg){color:#cfeee4!important} html.d4.dk #d4p2 .lb4 .bd{background:#0b1513!important}   /* no date, day or clock in the header */
+  html.d4 #d4 .d4hold{position:absolute;left:0;top:0;width:320px;height:600px;visibility:hidden;pointer-events:none;z-index:-5;display:flex;flex-direction:column;clip-path:inset(0 0 100% 0)}
+  html.d4 #d4 .d4B{min-width:0} html.d4 #d4 .d4B #p2cards{display:flex!important;min-width:0;position:relative!important;inset:auto!important;width:100%;height:100%;justify-content:space-between;align-items:flex-start;direction:ltr;pointer-events:none;z-index:auto}
+  html.d4 #d4 .d4B #p2cards .c2{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;opacity:1!important;transform:none!important;height:84%!important;flex:none}
   html.d4 #d4 #c2dir{order:1} html.d4 #d4 #c2den{order:2} html.d4 #d4 #c2rng{order:3} html.d4 #d4 #c2mun{order:4}
   html.d4 #d4 :is(.pn h3,.d4box h4,.pk h6,.blk h6,.d4cl h4,.d4sq .ttl){font-size:10px!important}   /* every title: 10 px */
   html.d4 #d4 :is(#mmB,#mmZ,#mmD) text{display:none!important}   /* no labels on the bottom maps: the legends explain the colours */
@@ -848,14 +876,16 @@ blockMat.onBeforeCompile=sh=>{ WAX(sh);   // residential blocks: solid boxes at 
      float w=smoothstep(0.35,0.65,texture2D(tWin,uv).r)*side;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.87,0.90),w*0.07);`);
 };
+var FRM=null; const FOOT={value:1};   /* the walls' inner glow: off in dark mode */   /* the map's side walls (its thickness) */
 const add=(g,m,o={})=>{const me=new THREE.Mesh(g,m);me.castShadow=o.cast!==false;me.receiveShadow=true;scene.add(me);return me};
 add(G.blocks,blockMat);
 { const fm=white({color:0xf3f1ed,roughness:0.8,transparent:true,depthWrite:false});
-  fm.onBeforeCompile=sh=>{ WAX(sh);
+  fm.onBeforeCompile=sh=>{ WAX(sh); sh.uniforms.uFoot=FOOT;
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uFoot;').replace('outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.45;','outgoingLight+=vec3(1.0,0.99,0.975)*foot*0.45*uFoot;');
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;')
       .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a*=smoothstep(-14.0,-0.3,vWY);'); };
-  fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; }
+  fm.customProgramCacheKey=()=>'frameFade'; const fr=add(G.frame,fm,{cast:false}); fr.renderOrder=1; FRM=fr; }
 const groundMesh=add(G.ground,new THREE.MeshStandardMaterial({color:0xe4e2e6,roughness:1}),{cast:false}); groundMesh.receiveShadow=false;   // the 22 km plinth must not throw the city's shadow onto the floor below
 const lmMat=white({transparent:true}); glassPatch(lmMat); add(G.landmarks,lmMat);
 add(G.stems,white({transparent:true}));
@@ -1479,13 +1509,18 @@ function d4Place(){ if(!d4Labs.length) return; const w=mapEl.clientWidth, h=mapE
     if(vis) L.el.style.transform=`translate(${((_pv.x+1)/2*w).toFixed(1)}px,${((1-_pv.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`; } }
 async function d4Init(){ window.__poster=true; const D=$('d4');
   { const P2=document.createElement('section'); P2.id='d4p2'; document.body.appendChild(P2); P2.appendChild(document.querySelector('.win3'));
-    const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, T=Math.round(W*5000/1920), dh=Math.min(vh,T-200);
-      document.documentElement.style.setProperty('--dh',dh+'px'); document.documentElement.style.setProperty('--h2',(T-dh)+'px'); document.body.style.height=T+'px';
+    const TB=document.createElement('header'); TB.id='d4t'; TB.innerHTML='<div class="tt"><h1>مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض</h1><p>لوحة معلومات ثلاثية الأبعاد</p></div>'; document.body.appendChild(TB);
+    /* 1920-wide design scaled to the screen: 300 px title band, the one-screen board, then the large hospitals at 1080 px */
+    const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, k=W/1920, tp=Math.round(300*k), dh=vh, h2=Math.round(1080*k), T=tp+dh+h2;
+      const st=document.documentElement.style; st.setProperty('--tp',tp+'px'); st.setProperty('--dh',dh+'px'); st.setProperty('--h2',h2+'px'); document.body.style.height=T+'px';
       if(EMBED){ try{ parent.postMessage({lxDash:'height',h:T},'*'); }catch(_){ } } };
     fit(); addEventListener('resize',()=>{ fit(); resize(); }); if(EMBED){ try{ parent.addEventListener('resize',()=>{ fit(); resize(); }); }catch(_){ } }
     /* plain wheel scrolls the page; Ctrl/⌘ + wheel zooms the big map */
     mapEl.addEventListener('wheel',e=>{ if(!(e.ctrlKey||e.metaKey)) e.stopPropagation(); },{capture:true});
     setTimeout(()=>{ try{ drawLogos(); }catch(_){ } },400); }
+  { const bt=document.createElement('button'); bt.className='d4th'; bt.title='الوضع الفاتح / الداكن'; bt.innerHTML='<span>☀</span><span>☾</span>';
+    document.getElementById('d4t').appendChild(bt); let dk=false; try{ dk=localStorage.getItem('ruhTheme')==='dark'; }catch(_){ }
+    bt.onclick=()=>{ dk=!dk; d4Theme(dk); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; if(dk) setTimeout(()=>d4Theme(true),1200); }
   D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
   const govN=FAC.filter(f=>f.s===0).length;
   $('d4n1').textContent=fmt(FAC.length); $('d4n2').textContent=fmt(NT); $('d4n3').textContent=fmt(BEDS); $('d4n4').textContent=fmt(CLG.length);
@@ -1504,17 +1539,34 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   let dr=null; cv.addEventListener('pointerdown',e=>{ dr=e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove',e=>{ if(dr!=null){ D4C.az-=(e.clientX-dr)*0.008; dr=e.clientX; D4C.auto=false; } }); cv.addEventListener('pointerup',()=>{ dr=null; });
   drawAll(); D.classList.add('ready'); }
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
+/* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
+var TH={bg:null};
+/* dark mode = only the background changes. Design rule: the map's thickness runs from the background colour (bottom)
+   up to a lighter tone that meets the shapefile surface (top); the surface itself keeps its colours */
+function d4Grad(mesh,bot,top){ const g=mesh.geometry, P=g.attributes.position; if(!P) return; g.computeBoundingBox(); const y0=g.boundingBox.min.y, y1=g.boundingBox.max.y, n=P.count;
+  const C=g.attributes.color&&g.attributes.color.count===n?g.attributes.color:new THREE.BufferAttribute(new Float32Array(n*3),3), c=new THREE.Color();
+  const mid=bot.clone().lerp(new THREE.Color(0x9fb3ad),0.22);
+  for(let i=0;i<n;i++){ const t=(P.getY(i)-y0)/Math.max(1e-6,y1-y0); if(t<0.88) c.copy(bot).lerp(mid,t/0.88); else c.copy(mid).lerp(top,(t-0.88)/0.12); C.setXYZ(i,c.r,c.g,c.b); }   /* whole side recoloured: background → a lighter tone of it, meeting the surface only at the rim */
+  g.setAttribute('color',C); C.needsUpdate=true; }
+function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark;
+  if(!TH.bg){ TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.gc=groundMesh.material.color.clone(); }
+  const bg=dark?new THREE.Color(0x05090b):TH.bg; scene.background=bg.clone(); scene.fog.color.copy(dark?bg:TH.fog);
+  if(FRM){ const fm=FRM.material; if(!TH.fc) TH.fc=fm.color.clone(); fm.vertexColors=false; FOOT.value=dark?0:1; if(dark) fm.color.set(0x2c3d39); else fm.color.copy(TH.fc);   /* the walls already fade into the background at the bottom: dark mode gives them one darker tone */ fm.needsUpdate=true; }
+  const gm=groundMesh.material; if(dark){ d4Grad(groundMesh,new THREE.Color(0x05090b),TH.gc); gm.vertexColors=true; gm.color.set(0xffffff); } else { gm.vertexColors=false; gm.color.copy(TH.gc); } gm.needsUpdate=true;
+  if(D4C.disc){ const rim=D4C.disc.children[0], rm=rim.material, cap=D4C.disc.children[1].material.color;
+    if(dark){ d4Grad(rim,new THREE.Color(0x05090b),cap.clone().multiplyScalar(0.92)); rm.vertexColors=true; rm.color.set(0xffffff); } else { rm.vertexColors=false; rm.color.set(0x56625f); } rm.needsUpdate=true; } }
 function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document.querySelector('#d4 .d4L'), Rr=document.querySelector('#d4 .d4R'), Bt=document.querySelector('#d4 .d4B'), Hd=document.querySelector('#d4 .d4h'); if(!L||!W) return;
-  const o=mapEl.getBoundingClientRect(), a=Rr.getBoundingClientRect().right-o.left, b=L.getBoundingClientRect().left-o.left, top=Hd.getBoundingClientRect().bottom-o.top, bot=Bt.getBoundingClientRect().top-o.top;
+  const o=mapEl.getBoundingClientRect(), a=Rr.getBoundingClientRect().right-o.left, b=L.getBoundingClientRect().left-o.left, top=Hd.offsetParent?Hd.getBoundingClientRect().bottom-o.top:12, bot=Bt.getBoundingClientRect().top-o.top;
   const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02*1.3;   /* big map 30% larger */
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
   const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-10-330)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
-function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
+function d4Corner(dt){ if(TH&&TH.dark&&scene.background&&scene.background.getHex()!==0x05090b){ scene.background=new THREE.Color(0x05090b); scene.fog.color.set(0x05090b); }   /* other code resets the sky: keep it dark */
+ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
   if(D4C.auto) D4C.az+=dt*0.06; D4C.tgt.lerp(D4C.tgt0,0.08);
-  if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<32;i++) D4C.planes.push(new THREE.Plane());
+  if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<33;i++) D4C.planes.push(new THREE.Plane());
     const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
     rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
     gm.add(rim,cap); gm.visible=false; scene.add(gm); D4C.disc=gm; D4C.key=new THREE.Color(1,0,1);
@@ -1526,9 +1578,10 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
     D4C.buf.frustumCulled=false; D4C.buf.count=0; D4C.buf.renderOrder=2; D4C.bg.add(D4C.buf); }   /* buffer: dark in the middle (20 % see-through), fading to nothing at 2 km */
 
   if(!D4C.hide){ D4C.hide=[]; scene.traverse(o=>{ const m=o.material; if(o!==clLines&&(o.isLine||(m&&(m.isShaderMaterial||(m.transparent&&!o.isMesh))))) D4C.hide.push(o); }); }   /* lines and shader veils are not cut by the disc, keep them out */
-  const RD=D4C.dist*0.25, TH=RD*0.09;   /* disc radius and ground thickness follow the zoom */
+  const RD=D4C.dist*0.25, THK=RD*0.09;   /* disc radius and ground thickness follow the zoom */
   for(let i=0;i<32;i++){ const a=i/32*Math.PI*2, n=new THREE.Vector3(-Math.cos(a),0,-Math.sin(a)); D4C.planes[i].setFromNormalAndCoplanarPoint(n,new THREE.Vector3(D4C.tgt.x+Math.cos(a)*RD*1.012,0,D4C.tgt.z+Math.sin(a)*RD*1.012)); }
-  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD); D4C.bg.position.set(0,0,0);
+  D4C.planes[32].set(new THREE.Vector3(0,1,0),THK*1.02);   /* nothing hangs below the rim */
+  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,THK,RD); D4C.bg.position.set(0,0,0);
   { const M=new THREE.Matrix4(); let n=0; for(const i of (D4C.grp||[])){ if(n>=8) break; const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
       M.makeScale(r,1,r).setPosition(f.ex,0.022,f.ez);   /* above the low city blocks, under the tall buildings */ D4C.buf.setMatrixAt(n++,M); } D4C.buf.count=n; D4C.buf.instanceMatrix.needsUpdate=true; }
   const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/255)*180/Math.PI;   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
