@@ -379,10 +379,9 @@
   html.poster .b2{height:calc(3000px * var(--k2,1));overflow:hidden}
   html.poster .b2 > .b2in{position:absolute;top:0;right:0;width:1920px;height:3000px;transform:scale(var(--k2,1));transform-origin:top right}
   html.poster .b2 .slot{left:0;right:0;top:0;height:500px}
-  html.poster .b2 #p2cards{display:block!important;position:absolute;left:0;right:0;top:540px;height:700px;z-index:6;pointer-events:none}
-  html.poster .b2 #p2cards .c2{opacity:1!important;transform:none!important;height:660px!important;top:0!important;bottom:auto!important;right:auto!important}
-  html.poster .b2 #c2mun{left:calc(1920px - 40px - 440px)!important} html.poster .b2 #c2rng{left:calc(1920px - 40px - 880px - 40px)!important}
-  html.poster .b2 #c2den{left:calc(40px + 440px + 40px)!important} html.poster .b2 #c2dir{left:40px!important}
+  html.poster .b2 #p2cards{display:flex!important;justify-content:space-between;align-items:flex-start;position:absolute;left:40px;right:40px;top:540px;height:700px;z-index:6;pointer-events:none;direction:ltr}
+  html.poster .b2 #p2cards .c2{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;opacity:1!important;transform:none!important;height:620px!important;flex:none}
+  html.poster .b2 #c2dir{order:1} html.poster .b2 #c2den{order:2} html.poster .b2 #c2rng{order:3} html.poster .b2 #c2mun{order:4}
   html.poster .b2 .sts{position:absolute;left:40px;right:40px;top:1290px;height:1660px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:40px;direction:rtl}
   html.poster .b2 .sts .pn{display:flex!important;min-width:0;min-height:0;height:auto!important;flex:none!important}
   /* band 3: the clusters map (arch shape) with its panel */
