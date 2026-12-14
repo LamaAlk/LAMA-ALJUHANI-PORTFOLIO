@@ -527,7 +527,7 @@ html[lang=ar] .al-sec h2{line-height:1.5}
 .al-steps{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s-5); align-items:start }
 .al-step{ display:grid; gap:var(--s-3) }
 .al-step .m{ display:block; width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:var(--r-lg); background:var(--ds-chip) }
-.al-step .m.fit{ object-fit:contain; background:transparent }
+.al-step .m.fit{ object-fit:contain; background:#fff }
 .al-step video.m{ background:#1a1209 }
 .al-scenes{ display:grid; grid-template-columns:1fr 1.5fr; grid-template-rows:auto auto; gap:var(--s-5) }
 .al-scenes img{ display:block; width:100%; height:100%; object-fit:cover; border-radius:var(--r-lg) }
@@ -541,6 +541,31 @@ html[lang=ar] .al-sec h2{line-height:1.5}
   .al-sec{ min-height:0 }
 }
 
+
+
+/* story chapters */
+.al-ch{ min-height:min(100svh,860px); display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:center; gap:var(--s-8); padding-block:var(--s-8) }
+.al-ch.rev{ grid-template-columns:minmax(0,7fr) minmax(0,5fr) } .al-ch.rev .al-txt{order:2}
+.al-txt{ display:grid; gap:var(--s-4); align-content:center; max-width:460px }
+.al-n{ font-size:var(--fs-sm); color:var(--ds-accent) }
+.al-txt p{ font-size:var(--fs-md); color:var(--ds-muted) }
+.al-media .m{ display:block; width:100%; max-height:70svh; object-fit:cover; border-radius:var(--r-lg); background:var(--ds-chip) }
+.al-media .m.fit{ object-fit:contain; background:#fff }
+.al-media video.m{ background:#1a1209; aspect-ratio:1086/934 }
+.al-media .al-pair{ background:radial-gradient(60% 55% at 50% 58%,color-mix(in srgb,var(--ds-accent) 12%,transparent),transparent 70%); gap:var(--s-6) }
+.al-media .al-pair img{ height:min(52svh,500px) }
+.al-fin{ background:linear-gradient(180deg,var(--ds-bg),var(--ds-surface)) ; padding-block:var(--s-8) }
+.al-fin-in{ display:grid; gap:var(--s-7) }
+html[dir=rtl] .al-ch .al-media,html[lang=ar] .al-ch .al-media{ direction:ltr }
+@media (max-width:900px){ .al-ch,.al-ch.rev{ grid-template-columns:1fr; gap:var(--s-6); min-height:0 } .al-ch.rev .al-txt{order:0} .al-scenes{grid-template-columns:1fr} .al-scenes .tall{grid-row:auto} }
+/* AlUla motion: answers the viewer, one reveal per object */
+.al-obj img{ transition:transform .6s var(--ds-ease,ease), filter .6s var(--ds-ease,ease) }
+.al-obj:hover img{ transform:translateY(-8px) scale(1.02); filter:drop-shadow(0 40px 44px rgba(0,0,0,.5)) }
+.al-scenes img,.al-step .m{ transition:transform .6s var(--ds-ease,ease) }
+.al-scenes img:hover{ transform:scale(1.015) }
+.al-js .al-rv{ opacity:0; transform:translateY(24px); transition:opacity .8s var(--ds-ease,ease), transform .8s var(--ds-ease,ease) }
+.al-js .al-rv.in{ opacity:1; transform:none }
+@media (prefers-reduced-motion:reduce){ .al-js .al-rv{opacity:1;transform:none;transition:none} .al-obj img,.al-scenes img{transition:none} }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -623,33 +648,17 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="al-hero al-pad">
  <div class="al-hero-in">
   <h1><span class="ds-en">AlUla Mug</span><span class="ds-ar">كوب العلا</span></h1>
-  <p><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid and the Lihyanite inscriptions of AlUla, from ZBrush sculpt to 3D print.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد ونقوش لحيان في العلا، من النحت في ZBrush إلى الطباعة ثلاثية الأبعاد.</span></p>
+  <p><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid and the Lihyanite inscriptions of AlUla, a story told from the rock face to the printed object.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد ونقوش لحيان في العلا، قصة تبدأ من الصخر وتنتهي بقطعة مطبوعة.</span></p>
   <ul class="ds-chips"><li>ZBrush</li><li>Cinema 4D</li><li><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></li></ul>
  </div>
 </section>
-<section class="al-sec al-pad">
- <h2><span class="ds-en">One facade, two objects</span><span class="ds-ar">واجهة واحدة، قطعتان</span></h2>
- <div class="al-pair">
-  <figure class="al-obj"><img src="projects/alula/alula-mug-cut.webp" alt="ZBrush sculpt of the AlUla mug" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The mug</span><span class="ds-ar">الكوب</span></figcaption></figure>
-  <figure class="al-obj"><img src="projects/alula/alula-case-cut.webp" alt="ZBrush sculpt of the AlUla phone case" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The phone case</span><span class="ds-ar">كفر الجوال</span></figcaption></figure>
- </div>
-</section>
-<section class="al-sec al-band al-pad">
- <h2><span class="ds-en">From reference to print</span><span class="ds-ar">من المرجع إلى الطباعة</span></h2>
- <div class="al-steps">
-  <figure class="al-step"><img class="m fit" src="projects/alula/alula-drawing.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Reference drawing</span><span class="ds-ar">الرسم المرجعي</span></figcaption></figure>
-  <figure class="al-step"><img class="m" src="projects/alula/alula-c4d.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Facade in Cinema 4D</span><span class="ds-ar">الواجهة في Cinema 4D</span></figcaption></figure>
-  <figure class="al-step"><video class="m" src="projects/alula/alula-sculpt.mp4" poster="projects/alula/alula-sculpt-poster.jpg" muted loop playsinline preload="none" controls></video><figcaption class="al-cap"><span class="ds-en">Sculpting in ZBrush</span><span class="ds-ar">النحت في ZBrush</span></figcaption></figure>
-  <figure class="al-step"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The printed mug</span><span class="ds-ar">الكوب بعد الطباعة</span></figcaption></figure>
- </div>
-</section>
-<section class="al-sec al-pad">
- <h2><span class="ds-en">In the desert</span><span class="ds-ar">في الصحراء</span></h2>
- <div class="al-scenes">
-  <img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy">
-  <img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy">
-  <img src="projects/alula/alula-top.webp" alt="" loading="lazy">
- </div>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">1 / 6</span><h2><span class="ds-en">It starts with the rock</span><span class="ds-ar">تبدأ من الصخر</span></h2><p><span class="ds-en">Qasr al-Farid, carved into a single rock in AlUla, and the Lihyanite script found around it. I gathered both onto one sheet and drew the mug around them.</span><span class="ds-ar">قصر الفريد المنحوت في صخرة واحدة في العلا، وخط لحيان من حوله. جمعتهما في لوحة واحدة ورسمت الكوب حولهما.</span></p></div><div class="al-media"><img class="m fit" src="projects/alula/alula-drawing.webp" alt="" loading="lazy"></div></section>
+<section class="al-ch al-pad rev"><div class="al-txt"><span class="al-n">2 / 6</span><h2><span class="ds-en">The facade, built clean</span><span class="ds-ar">الواجهة، بناء نظيف</span></h2><p><span class="ds-en">Before any texture, the facade is modelled in Cinema 4D: steps, cornices and four columns, so the proportions are right.</span><span class="ds-ar">قبل أي ملمس، تُبنى الواجهة في Cinema 4D: الدرجات والكرانيش والأعمدة الأربعة حتى تستقيم النسب.</span></p></div><div class="al-media"><img class="m" src="projects/alula/alula-c4d.webp" alt="" loading="lazy"></div></section>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">3 / 6</span><h2><span class="ds-en">Then the rock gets its skin</span><span class="ds-ar">ثم يكتسي الصخر جلده</span></h2><p><span class="ds-en">In ZBrush the facade is sculpted into rough stone, with every crack and chisel mark carved by hand. It plays as you reach it.</span><span class="ds-ar">في ZBrush تُنحت الواجهة في حجر خشن، بكل شق وأثر إزميل. ويبدأ العرض عند وصولك إليها.</span></p></div><div class="al-media"><video class="m" src="projects/alula/alula-sculpt.mp4" poster="projects/alula/alula-sculpt-poster.jpg" muted loop playsinline preload="none" controls></video></div></section>
+<section class="al-ch al-pad rev"><div class="al-txt"><span class="al-n">4 / 6</span><h2><span class="ds-en">One facade, two objects</span><span class="ds-ar">واجهة واحدة، قطعتان</span></h2><p><span class="ds-en">The same relief wraps a mug and sits on a phone case, each with its own band of Lihyanite signs.</span><span class="ds-ar">النقش نفسه يلتف حول كوب ويستقر على كفر جوال، ولكل منهما شريطه من علامات لحيان.</span></p></div><div class="al-media"><div class="al-pair"><img src="projects/alula/alula-mug-cut.webp" alt="" loading="lazy"><img src="projects/alula/alula-case-cut.webp" alt="" loading="lazy"></div></div></section>
+<section class="al-ch al-pad "><div class="al-txt"><span class="al-n">5 / 6</span><h2><span class="ds-en">It leaves the screen</span><span class="ds-ar">يخرج من الشاشة</span></h2><p><span class="ds-en">The mug is 3D printed, and the screen version becomes something you can hold.</span><span class="ds-ar">يُطبع الكوب ثلاثي الأبعاد، فتصير النسخة التي على الشاشة قطعة تُمسك باليد.</span></p></div><div class="al-media"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"></div></section>
+<section class="al-fin"><div class="al-pad al-fin-in"><div class="al-txt"><span class="al-n">6 / 6</span><h2><span class="ds-en">Back to the desert</span><span class="ds-ar">وعودة إلى الصحراء</span></h2><p><span class="ds-en">Placed on a mirror plinth under an AlUla night sky.</span><span class="ds-ar">على منصة مرايا تحت ليل العلا.</span></p></div><div class="al-scenes"><img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy"><img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy"><img src="projects/alula/alula-top.webp" alt="" loading="lazy"></div></div></section>
+</div>
 </section>
 </div>
 </section><section class="page" id="page-web" data-page="web" aria-label="Web Project" hidden><!-- لا فصول بعد: تُضاف هنا خانات <div class="chapter-slot" data-chapter="…"> --></section><section class="page" id="page-about" data-page="about" aria-label="About Me" hidden>
@@ -4841,6 +4850,13 @@ window.__uhFit=uhFit; addEventListener("resize",uhFit); addEventListener("load",
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 </script>
+<script id="al-motion">(function(){try{
+var st=document.querySelector('#page-3d .al-stage'); if(!st||!('IntersectionObserver' in window))return;
+document.documentElement.classList.add('al-js');
+var rv=st.querySelectorAll('.al-txt,.al-media,.al-scenes img'); rv.forEach(function(e,i){e.classList.add('al-rv'); e.style.transitionDelay=(i%4)*90+'ms'});
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in'); io.unobserve(x.target)}})},{threshold:.15}); rv.forEach(function(e){io.observe(e)});
+var v=st.querySelector('video'); if(v){v.preload='metadata'; var vo=new IntersectionObserver(function(es){es.forEach(function(x){ if(x.isIntersecting){v.play().catch(function(){})} else v.pause() })},{threshold:.5}); vo.observe(v)}
+}catch(e){}})();</script>
 <script id="converter">
 /* ===== المحوّل =====
    isSectionMode = false  → كل فصل "مستعرض" (web-dashboard): إطار يقرأ صفحة الداشبورد المستقلة من داخله.
