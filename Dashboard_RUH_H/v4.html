@@ -390,12 +390,10 @@
   html.d4 .d4C #clCap :is(#clList,.s,#clCats,.sec,.bar){display:none} html.d4 .d4C #clCap .n{font-size:15px} html.d4 .d4C #clCap .kp b{font-size:15px} html.d4 .d4C #clCap{width:min(300px,38%)!important}
   html.d4 .d4B #p1{flex:.85 1 0!important} html.d4 .d4B #p3{flex:1.05 1 0!important}
   html.d4 .d4cl{flex:1.3 1 0;display:flex;flex-direction:column;min-width:0;position:relative}
-  html.d4 #d4 > .d4sq{position:fixed;z-index:3;width:200px;height:94px;overflow:visible;background:none;filter:drop-shadow(0 16px 18px rgba(8,68,57,.28))}   /* ellipse 2806:1324, like the reference shape */
-  html.d4 .d4sq .rim{position:absolute;inset:0;transform:translateY(6px);border-radius:50%;background:linear-gradient(90deg,#3d4a47,#6b7a76 45%,#2f3b38)}
-  html.d4 .d4sq canvas{border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);outline:2px solid #fff;outline-offset:-1px;background:#f2f7f5}
+  html.d4 #d4 > .d4sq{position:fixed;z-index:3;width:200px;height:170px;overflow:visible;background:none;filter:drop-shadow(0 12px 12px rgba(8,68,57,.3))}   /* a cut-out disc of ground; the buildings rise above its edge */
   html.d4 .d4sq canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-  html.d4 .d4sq .ttl{position:absolute;right:50%;transform:translateX(50%);top:-24px;white-space:nowrap;font-size:11px;font-weight:700;color:#084439;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
-  html.d4 .d4sq .rng{position:absolute;left:50%;transform:translateX(-50%);bottom:-34px;white-space:nowrap;font-size:10px;color:#284a44;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;direction:rtl}
+  html.d4 .d4sq .ttl{position:absolute;right:50%;transform:translateX(50%);top:-6px;white-space:nowrap;font-size:11px;font-weight:700;color:#084439;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
+  html.d4 .d4sq .rng{position:absolute;left:50%;transform:translateX(-50%);bottom:-8px;white-space:nowrap;font-size:10px;color:#284a44;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;direction:rtl}
   html.d4 .d4cl #clCap{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;max-height:none!important;flex:1;transform:none!important;opacity:1!important;pointer-events:auto!important;padding:8px 10px!important;
     background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;border-radius:10px!important;box-shadow:0 6px 18px -12px rgba(8,68,57,.5)!important;overflow:hidden;font-size:.82em}
   html.d4 .d4cl #clCap :is(#clList,.s,#clCats){display:none} html.d4 .d4cl #clCap .n{font-size:14px} html.d4 .d4cl #clCap .kp{grid-template-columns:repeat(4,1fr);gap:6px} html.d4 .d4cl #clCap .kp div{padding:4px} html.d4 .d4cl #clCap .kp b{font-size:13px}
@@ -643,7 +641,7 @@
   const L=D.querySelector('.d4L'), R=D.querySelector('.d4R'), B=D.querySelector('.d4B');
   L.appendChild($('p4')); L.appendChild($('pW'));
   const K=document.createElement('div'); K.className='d4box d4cl'; K.innerHTML='<h4>العناقيد المكانية</h4>'; B.appendChild(K); B.appendChild($('p3')); B.appendChild($('p1'));
-  const Q=document.createElement('div'); Q.className='d4sq'; Q.innerHTML='<div class="rim"></div><canvas id="d4cv"></canvas><span class="rng" id="d4cr"></span><span class="ttl">العنقود عن قرب</span>'; D.appendChild(Q); R.appendChild($('p7')); R.appendChild($('pD')); R.appendChild($('p5'));
+  const Q=document.createElement('div'); Q.className='d4sq'; Q.innerHTML='<canvas id="d4cv"></canvas><span class="rng" id="d4cr"></span><span class="ttl">العنقود عن قرب</span>'; D.appendChild(Q); R.appendChild($('p7')); R.appendChild($('pD')); R.appendChild($('p5'));
   D.querySelector('.d4cl').appendChild($('clCap'));
   const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'], z=n=>String(n).padStart(2,'0');
   const tick=()=>{ const d=new Date(); $('d4date').textContent=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate()); $('d4day').textContent=days[d.getDay()]; $('d4time').textContent=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }; tick(); setInterval(tick,1000);
@@ -1475,16 +1473,27 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   const a=Rr.getBoundingClientRect().right, b=L.getBoundingClientRect().left, top=Hd.getBoundingClientRect().bottom, bot=Bt.getBoundingClientRect().top;
   const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02;
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
-  const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-200)+'px'; q.style.top=(bot-36-94)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
+  const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-200)+'px'; q.style.top=(bot-14-170)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
 function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
   if(D4C.auto) D4C.az+=dt*0.06; D4C.tgt.lerp(D4C.tgt0,0.08);
-  const el=THREE.MathUtils.degToRad(48), c=D4C.cam; c.aspect=w/h; c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt); c.updateProjectionMatrix();
+  if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<32;i++) D4C.planes.push(new THREE.Plane());
+    const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
+    rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
+    gm.add(rim,cap); gm.visible=false; scene.add(gm); D4C.disc=gm; D4C.key=new THREE.Color(1,0,1); }
+  if(!D4C.hide){ D4C.hide=[]; scene.traverse(o=>{ const m=o.material; if(o!==clLines&&(o.isLine||(m&&(m.isShaderMaterial||(m.transparent&&!o.isMesh))))) D4C.hide.push(o); }); }   /* lines and shader veils are not cut by the disc, keep them out */
+  const RD=D4C.dist*0.25, TH=RD*0.09;   /* disc radius and ground thickness follow the zoom */
+  for(let i=0;i<32;i++){ const a=i/32*Math.PI*2, n=new THREE.Vector3(-Math.cos(a),0,-Math.sin(a)); D4C.planes[i].setFromNormalAndCoplanarPoint(n,new THREE.Vector3(D4C.tgt.x+Math.cos(a)*RD*1.012,0,D4C.tgt.z+Math.sin(a)*RD*1.012)); }
+  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD);
+  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
   const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
+  const bg0=scene.background, fg0=scene.fog; scene.background=D4C.key; scene.fog=null; D4C.disc.visible=true; renderer.clippingPlanes=D4C.planes; const hv=D4C.hide.map(o=>o.visible); D4C.hide.forEach(o=>o.visible=false);
   renderer.setScissorTest(true); renderer.setViewport(0,0,ww,hh); renderer.setScissor(0,0,ww,hh); renderer.render(scene,c);
-  const g=cv.getContext('2d'), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
+  renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); D4C.disc.visible=false; scene.background=bg0; scene.fog=fg0;
+  const g=D4C.g||(D4C.g=cv.getContext('2d',{willReadFrequently:true})), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
+  const im=g.getImageData(0,0,cv.width,cv.height), d=im.data; for(let k=0;k<d.length;k+=4){ if(d[k]>200&&d[k+2]>200&&d[k+1]<140) d[k+3]=0; } g.putImageData(im,0,0);   /* only the disc and the buildings stay; the rest is see-through */
   renderer.setScissorTest(false); renderer.setViewport(0,0,W,H); $('d4cr').textContent='البعد '+D4C.dist.toFixed(0)+' كم'; }
 /* ---------- POSTER MODE: the dashboard laid out as one long page (one renderer; the live map moves to the band in view, the other bands show its last picture) ---------- */
 const POSTER=document.documentElement.dataset.poster==='1'||/[?&]poster\b/.test(location.search);
