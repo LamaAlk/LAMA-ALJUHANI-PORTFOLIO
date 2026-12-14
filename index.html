@@ -501,6 +501,45 @@ html[lang=ar] .ds-ach-body h2{line-height:1.5}
 .ds-ach-body p{font-size:var(--fs-md)}
 @media (max-width:900px){ .ds-ach{grid-template-columns:1fr; row-gap:var(--s-6)} .ds-ach img{max-height:none} }
 
+/* 3D Projects: the AlUla mug */
+.al-stage{display:block; width:100%}
+.al-stage > section{ box-sizing:border-box; width:100%; position:relative }
+.al-stage h1,.al-stage h2,.al-stage p,.al-stage figure{margin:0}
+.al-stage{ color:var(--ds-ink); font-family:var(--font); font-weight:var(--fw-light); line-height:var(--lh-body) }
+html[lang=en] .al-stage{font-family:var(--en); font-weight:var(--fw-regular)}
+.al-pad{ padding-inline:max(var(--s-5),calc(50vw - 640px)) }
+.al-hero{ min-height:min(100svh,900px); display:grid; align-content:start; padding-block:var(--s-9) var(--s-7); color:#f3fffb; isolation:isolate;
+  background:linear-gradient(180deg,rgba(10,16,15,.78) 0%,rgba(10,16,15,0) 40%,rgba(10,16,15,0) 72%,var(--ds-bg) 100%),url(projects/alula/alula-night.webp) center 12%/cover no-repeat #0a100f }
+.al-hero-in{ display:grid; gap:var(--s-4); max-width:560px }
+.al-hero h1{ font-size:var(--fs-2xl); font-weight:var(--fw-light); line-height:var(--lh-tight); color:#f3fffb }
+html[lang=ar] .al-hero h1{line-height:1.5}
+.al-hero p{ font-size:var(--fs-md); color:#d6e6e0 }
+.al-hero .ds-chips li{ background:rgba(255,255,255,.12); color:#f3fffb }
+.al-sec{ min-height:min(100svh,880px); display:grid; align-content:center; gap:var(--s-7); padding-block:var(--s-7) }
+.al-sec h2{ font-size:var(--fs-xl); font-weight:var(--fw-light); line-height:var(--lh-tight); color:var(--ds-head) }
+html[lang=ar] .al-sec h2{line-height:1.5}
+.al-cap{ font-size:var(--fs-sm); line-height:var(--lh-ui); color:var(--ds-muted) }
+.al-pair{ display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:var(--s-8); justify-items:center;
+  background:radial-gradient(60% 55% at 50% 58%,color-mix(in srgb,var(--ds-accent) 12%,transparent),transparent 70%) }
+.al-obj{ display:grid; gap:var(--s-4); justify-items:center; text-align:center }
+.al-obj img{ display:block; width:auto; max-width:100%; height:min(58svh,560px); object-fit:contain; filter:drop-shadow(0 28px 36px rgba(0,0,0,.45)) }
+.al-band{ background:linear-gradient(180deg,var(--ds-bg),var(--ds-surface) 20%,var(--ds-surface) 80%,var(--ds-bg)) }
+.al-steps{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s-5); align-items:start }
+.al-step{ display:grid; gap:var(--s-3) }
+.al-step .m{ display:block; width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:var(--r-lg); background:var(--ds-chip) }
+.al-step video.m{ background:#1a1209 }
+.al-scenes{ display:grid; grid-template-columns:1fr 1.5fr; grid-template-rows:auto auto; gap:var(--s-5) }
+.al-scenes img{ display:block; width:100%; height:100%; object-fit:cover; border-radius:var(--r-lg) }
+.al-scenes .tall{ grid-row:1 / span 2 }
+@media (max-width:900px){
+  .al-hero{ padding-block:var(--s-8) var(--s-6) }
+  .al-pair{ grid-template-columns:1fr; gap:var(--s-7) }
+  .al-obj img{ height:min(52svh,420px) }
+  .al-steps{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .al-scenes{ grid-template-columns:1fr } .al-scenes .tall{ grid-row:auto }
+  .al-sec{ min-height:0 }
+}
+
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -579,7 +618,40 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 </script>
   </header>
 
-<section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><!-- لا فصول بعد: تُضاف هنا خانات <div class="chapter-slot" data-chapter="…"> --></section><section class="page" id="page-web" data-page="web" aria-label="Web Project" hidden><!-- لا فصول بعد: تُضاف هنا خانات <div class="chapter-slot" data-chapter="…"> --></section><section class="page" id="page-about" data-page="about" aria-label="About Me" hidden>
+<section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-stage">
+<section class="al-hero al-pad">
+ <div class="al-hero-in">
+  <h1><span class="ds-en">AlUla Mug</span><span class="ds-ar">كوب العلا</span></h1>
+  <p><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid and the Lihyanite inscriptions of AlUla, from ZBrush sculpt to 3D print.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد ونقوش لحيان في العلا، من النحت في ZBrush إلى الطباعة ثلاثية الأبعاد.</span></p>
+  <ul class="ds-chips"><li>ZBrush</li><li>Cinema 4D</li><li><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></li></ul>
+ </div>
+</section>
+<section class="al-sec al-pad">
+ <h2><span class="ds-en">One facade, two objects</span><span class="ds-ar">واجهة واحدة، قطعتان</span></h2>
+ <div class="al-pair">
+  <figure class="al-obj"><img src="projects/alula/alula-mug-cut.webp" alt="ZBrush sculpt of the AlUla mug" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The mug</span><span class="ds-ar">الكوب</span></figcaption></figure>
+  <figure class="al-obj"><img src="projects/alula/alula-case-cut.webp" alt="ZBrush sculpt of the AlUla phone case" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The phone case</span><span class="ds-ar">كفر الجوال</span></figcaption></figure>
+ </div>
+</section>
+<section class="al-sec al-band al-pad">
+ <h2><span class="ds-en">From reference to print</span><span class="ds-ar">من المرجع إلى الطباعة</span></h2>
+ <div class="al-steps">
+  <figure class="al-step"><img class="m" src="projects/alula/alula-drawing.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Reference drawing</span><span class="ds-ar">الرسم المرجعي</span></figcaption></figure>
+  <figure class="al-step"><img class="m" src="projects/alula/alula-c4d.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Facade in Cinema 4D</span><span class="ds-ar">الواجهة في Cinema 4D</span></figcaption></figure>
+  <figure class="al-step"><video class="m" src="projects/alula/alula-sculpt.mp4" poster="projects/alula/alula-sculpt-poster.jpg" muted loop playsinline preload="none" controls></video><figcaption class="al-cap"><span class="ds-en">Sculpting in ZBrush</span><span class="ds-ar">النحت في ZBrush</span></figcaption></figure>
+  <figure class="al-step"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The printed mug</span><span class="ds-ar">الكوب بعد الطباعة</span></figcaption></figure>
+ </div>
+</section>
+<section class="al-sec al-pad">
+ <h2><span class="ds-en">In the desert</span><span class="ds-ar">في الصحراء</span></h2>
+ <div class="al-scenes">
+  <img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy">
+  <img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy">
+  <img src="projects/alula/alula-top.webp" alt="" loading="lazy">
+ </div>
+</section>
+</div>
+</section><section class="page" id="page-web" data-page="web" aria-label="Web Project" hidden><!-- لا فصول بعد: تُضاف هنا خانات <div class="chapter-slot" data-chapter="…"> --></section><section class="page" id="page-about" data-page="about" aria-label="About Me" hidden>
 <div class="ds-page ds-about" id="ds-about">
   <header class="ds-about-head">
     <h1><span class="ds-en">I turn a city's data into decisions people can see.</span><span class="ds-ar">أحوّل بيانات المدن إلى قرارات يمكن رؤيتها.</span></h1>
