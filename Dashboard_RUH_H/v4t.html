@@ -1664,8 +1664,10 @@ function geoArt(w,h,dark,fill){ const cv=document.createElement('canvas'); cv.wi
 const BGP={tex:null,key:''};
 function bgEnsure(){ if(!TH||!TH.bg) return; const cvv=renderer.domElement, W=cvv.width, H=cvv.height, dk=!!TH.dark, key=W+'x'+H+':'+dk;
   if(BGP.key!==key){ BGP.key=key; if(BGP.tex) BGP.tex.dispose(); BGP.tex=new THREE.CanvasTexture(geoArt(W,H,dk,dk?'#06121a':'#'+TH.bg.getHexString())); BGP.tex.colorSpace=THREE.SRGBColorSpace;
-    const pr=Math.min(2,devicePixelRatio||1); for(const el of document.querySelectorAll('.d4geo')){ const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue; el.style.backgroundImage=`url(${geoArt(Math.round(r.width*pr),Math.round(r.height*pr),dk,null).toDataURL()})`; } }
-  if(scene.background!==BGP.tex) scene.background=BGP.tex; }
+  }
+  if(scene.background!==BGP.tex) scene.background=BGP.tex;
+  for(const el of document.querySelectorAll('.d4geo')){ if(el.dataset.k===key) continue; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue;   /* each overlay redraws once per theme / size */
+    const pr=Math.min(2,devicePixelRatio||1); el.style.backgroundImage=`url(${geoArt(Math.round(r.width*pr),Math.round(r.height*pr),dk,null).toDataURL()})`; el.dataset.k=key; } }
 
 const NBG=0x06121a, NCY=0x19e6f0, NAM=0xffc94d;
 /* dark neon mode (the reference "big screen" style): holographic city, light pillars on the largest hospitals, pulse rings, stronger bloom */
