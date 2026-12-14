@@ -975,7 +975,7 @@ const bez=(x1,y1,x2,y2)=>{ const A=(a,b)=>1-3*b+3*a, B=(a,b)=>3*b-6*a, C=a=>3*a,
 const ease=bez(.3,0,0,1);   // camera "beats": a brief wind-up, a quick move, a firm arrival that settles softly (instead of one even speed)
 
 // ---------- post: N8AO (lavender ambient occlusion) + neutral tone mapping + SMAA
-const MSAA=Math.min(+(new URLSearchParams(location.search).get('msaa')??4),renderer.capabilities.maxSamples||0);   // antialias:true only covers the canvas; inside the post chain the edges need multisampling
+const MSAA=Math.min(+(new URLSearchParams(location.search).get('msaa')??0),renderer.capabilities.maxSamples||0);   // tested: MSAA in the post chain breaks the N8AO pass (black frame), so edges stay with SMAA ULTRA + pixel ratio; ?msaa=4 only for experiments
 const composer=new EffectComposer(renderer,{frameBufferType:THREE.HalfFloatType,multisampling:MSAA});
 composer.addPass(new RenderPass(scene,cam));
 const n8ao=new N8AOPostPass(scene,cam,1,1);
