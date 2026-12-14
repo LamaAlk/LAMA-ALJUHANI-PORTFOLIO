@@ -1563,11 +1563,16 @@ function ring5(box,W,H,cx0,RG){
   const sz=E.map(e=>[e.offsetWidth,e.offsetHeight]), circ=E.map(e=>e.classList.contains('lg')), n=E.length;
   // outermost crossing of the outline along a direction (so a label never sits in a notch inside the map)
   const outT=th=>{ const c=Math.cos(th), s=Math.sin(th); let tb=0; for(let t=0;t<Math.hypot(W,H);t+=3){ const x=cx+t*c, y=cy+t*s; if(near(x,y,0,0,4,false)) tb=t; } return tb; };
-  const OC=new Map(), place=(i,th)=>{ const q=Math.round(th*400), key=i*100000+q; let o=OC.get(key); if(o) return o;
+  const OC=new Map(), fits=o=>o.x>=2&&o.x+o.w<=W-2&&o.y>=t0&&o.y+o.h<=b0;
+  // a label that would leave the box (title above, legend below) slides along the outline to the nearest spot that fits
+  const place=(i,th)=>{ const q=Math.round(th*400), key=i*100000+q; let o=OC.get(key); if(o) return o; o=place0(i,th);
+    if(!fits(o)) for(let d=0.04;d<1.2;d+=0.04){ const a=place0(i,th+d); if(fits(a)){ o=a; break; } const b=place0(i,th-d); if(fits(b)){ o=b; break; } }
+    OC.set(key,o); return o; };
+  const OC0=new Map(), place0=(i,th)=>{ const q=Math.round(th*400), key=i*100000+q; let o=OC0.get(key); if(o) return o;
     const c=Math.cos(th), s=Math.sin(th), [w,h]=sz[i], t0_=outT(th), at=t=>[cx+t*c+c*w/2-w/2, cy+t*s+s*h/2-h/2];
     let tt=t0_; for(let k=0;k<400;k++,tt+=2){ const [a,b]=at(tt); if(!near(a,b,w,h,gap,circ[i])) break; }
     let lo=Math.max(t0_,tt-2), hi=tt; for(let k=0;k<7;k++){ const m=(lo+hi)/2, [a,b]=at(m); if(near(a,b,w,h,gap,circ[i])) lo=m; else hi=m; } const [x,y]=at(hi);
-    o={i,x,y,w,h,th}; OC.set(key,o); return o; };
+    o={i,x,y,w,h,th}; OC0.set(key,o); return o; };
   // order labels by the direction of their hospital, evenly spaced, turned to sit closest to them
   const ord=RG.map((o,i)=>({i,a:Math.atan2(o.py-cy,o.px-cx)})).sort((a,b)=>a.a-b.a);
   let sx=0,sy=0; ord.forEach((o,k)=>{ const d=o.a-(-Math.PI+(k+0.5)*2*Math.PI/n); sx+=Math.cos(d); sy+=Math.sin(d); }); const off=Math.atan2(sy,sx);
