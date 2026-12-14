@@ -1045,7 +1045,7 @@ for(const f of FAC){ if(f.bh){ f.top=bTop(f.bh); continue; } if(f.c!==3){ f.top=
   for(const c in hospInfo){ const h=hospInfo[c]; if(!h.bm) continue; const d=Math.hypot(h.pos.x-f.x,h.pos.z-f.z); if(d<bd){bd=d; best=h;} } f.top=best?bTop(best):0.04; }
 /* cluster lines: solid bars with thickness, running from roof to roof */
 const clTube=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x0a5a48,emissive:0x0a5a48,emissiveIntensity:0.35,roughness:0.5}),Math.max(1,CL_E.length));
-clTube.castShadow=true; clTube.receiveShadow=false; clTube.count=0; scene.add(clTube); clLines.visible=false;
+clTube.castShadow=true; clTube.receiveShadow=false; clTube.count=0; clTube.visible=false; scene.add(clTube); clLines.visible=false;   /* cluster lines removed: buffers replace them */
 function buildClusters(test){ const m=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0); let n=0;
   const X1=new THREE.Vector3(1,0,0), A=new THREE.Vector3(), B=new THREE.Vector3(), D=new THREE.Vector3();
   for(const [i,j] of CL_E){ const a=FAC[i], b=FAC[j]; if(test&&!(test(a)&&test(b))) continue;
@@ -1487,24 +1487,26 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
   if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<32;i++) D4C.planes.push(new THREE.Plane());
     const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
     rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
-    gm.add(rim,cap); gm.visible=false; scene.add(gm); D4C.disc=gm; D4C.key=new THREE.Color(1,0,1); }
+    gm.add(rim,cap); gm.visible=false; scene.add(gm); D4C.disc=gm; D4C.key=new THREE.Color(1,0,1);
+    const bm=new THREE.MeshBasicMaterial({color:0xc9d3cf,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}), em=new THREE.MeshBasicMaterial({color:0x4a5552});
+    D4C.buf=new THREE.InstancedMesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),bm,8); D4C.bufE=new THREE.InstancedMesh(new THREE.RingGeometry(0.985,1,128).rotateX(-Math.PI/2),em,8);
+    D4C.buf.position.y=0.0072; D4C.bufE.position.y=0.0076; D4C.buf.count=D4C.bufE.count=0; D4C.buf.frustumCulled=D4C.bufE.frustumCulled=false; D4C.bg=new THREE.Group(); D4C.bg.add(D4C.buf,D4C.bufE); D4C.bg.visible=false; scene.add(D4C.bg); }
+  { const g0=CLG.length?CLG[clIdx%CLG.length]:[], M=new THREE.Matrix4(); let n=0;   /* buffer: 2000 m outside each building's footprint */
+    for(const i of g0){ if(n>=8) break; const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
+      M.makeScale(r,1,r).setPosition(f.ex-D4C.tgt.x,0,f.ez-D4C.tgt.z); D4C.buf.setMatrixAt(n,M); D4C.bufE.setMatrixAt(n,M); n++; }
+    D4C.buf.count=D4C.bufE.count=n; D4C.buf.instanceMatrix.needsUpdate=D4C.bufE.instanceMatrix.needsUpdate=true; }
   if(!D4C.hide){ D4C.hide=[]; scene.traverse(o=>{ const m=o.material; if(o!==clLines&&(o.isLine||(m&&(m.isShaderMaterial||(m.transparent&&!o.isMesh))))) D4C.hide.push(o); }); }   /* lines and shader veils are not cut by the disc, keep them out */
   const RD=D4C.dist*0.25, TH=RD*0.09;   /* disc radius and ground thickness follow the zoom */
   for(let i=0;i<32;i++){ const a=i/32*Math.PI*2, n=new THREE.Vector3(-Math.cos(a),0,-Math.sin(a)); D4C.planes[i].setFromNormalAndCoplanarPoint(n,new THREE.Vector3(D4C.tgt.x+Math.cos(a)*RD*1.012,0,D4C.tgt.z+Math.sin(a)*RD*1.012)); }
-  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD);
+  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD); D4C.bg.position.set(D4C.tgt.x,0,D4C.tgt.z);
   const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
   const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
-  const bg0=scene.background, fg0=scene.fog; scene.background=D4C.key; scene.fog=null; D4C.disc.visible=true; renderer.clippingPlanes=D4C.planes; const hv=D4C.hide.map(o=>o.visible); D4C.hide.forEach(o=>o.visible=false);
+  const bg0=scene.background, fg0=scene.fog; scene.background=D4C.key; scene.fog=null; D4C.disc.visible=true; D4C.bg.visible=true; renderer.clippingPlanes=D4C.planes; const hv=D4C.hide.map(o=>o.visible); D4C.hide.forEach(o=>o.visible=false);
   renderer.setScissorTest(true); renderer.setViewport(0,0,ww,hh); renderer.setScissor(0,0,ww,hh); renderer.render(scene,c);
-  renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); D4C.disc.visible=false; scene.background=bg0; scene.fog=fg0;
+  renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); D4C.disc.visible=false; D4C.bg.visible=false; scene.background=bg0; scene.fog=fg0;
   const g=D4C.g||(D4C.g=cv.getContext('2d',{willReadFrequently:true})), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
   const im=g.getImageData(0,0,cv.width,cv.height), d=im.data; for(let k=0;k<d.length;k+=4){ if(d[k]>200&&d[k+2]>200&&d[k+1]<140) d[k+3]=0; } g.putImageData(im,0,0);   /* only the disc and the buildings stay; the rest is see-through */
-  /* cluster links drawn on top, dark grey, ~2.5 px */
-  g.save(); g.lineWidth=2.5*pr; g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#3b4240'; g.beginPath(); const P=new THREE.Vector3(), Q=new THREE.Vector3(), R2=RD*RD;
-  for(const [i,j] of CL_E){ const fa=FAC[i], fb=FAC[j]; if((fa.x-D4C.tgt.x)**2+(fa.z-D4C.tgt.z)**2>R2||(fb.x-D4C.tgt.x)**2+(fb.z-D4C.tgt.z)**2>R2) continue;
-    P.set(fa.ex,(fa.top||0)+0.01,fa.ez).project(c); Q.set(fb.ex,(fb.top||0)+0.01,fb.ez).project(c);
-    g.moveTo((P.x+1)/2*cv.width,(1-P.y)/2*cv.height); g.lineTo((Q.x+1)/2*cv.width,(1-Q.y)/2*cv.height); }
-  g.stroke(); g.restore();
+
   renderer.setScissorTest(false); renderer.setViewport(0,0,W,H); $('d4cr').textContent='البعد '+D4C.dist.toFixed(0)+' كم'; }
 /* ---------- POSTER MODE: the dashboard laid out as one long page (one renderer; the live map moves to the band in view, the other bands show its last picture) ---------- */
 const POSTER=document.documentElement.dataset.poster==='1'||/[?&]poster\b/.test(location.search);
