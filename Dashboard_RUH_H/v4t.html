@@ -358,7 +358,7 @@
   #d4{display:none}
   html.d4, html.d4 body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#f4f7f6}
   html.d4 #sc1, html.d4 #sc3, html.d4 #dots, html.d4 #hdr, html.d4 #load{display:none!important}
-  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:var(--tp,0px);height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(260px,40%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
+  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:var(--tp,0px);height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) minmax(0,1fr) minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(260px,40%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
   html.d4 .d4h{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 6px;border-bottom:1px solid #dfe9e5}
   html.d4 .d4h img{height:40px;width:auto} html.d4 .d4h h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;color:#084439;letter-spacing:.2px}
   html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
@@ -406,8 +406,8 @@
   html.d4.dk #d4 select, html.d4.dk #d4 button:not(.d4th){background:#0b1513!important;color:#cfeee4!important;border-color:#1f5a4b!important}
   html.d4.dk #d4 .d4sq .ttl, html.d4.dk #d4 .d4sq .rng{background:rgba(5,12,11,.85)!important;color:#39ffb0!important}
   html.d4.dk #d4p2 :is(.lb4 .tx b,.lb4 .tx,.col4,.leg4,.leg3,.h3t .tg){color:#cfeee4!important} html.d4.dk #d4p2 .lb4 .bd{background:#0b1513!important}   /* no date, day or clock in the header */
-  html.d4 #d4 .d4hold{position:absolute;left:-9999px;top:0;width:320px;height:900px;visibility:hidden;display:flex;flex-direction:column}
-  html.d4 #d4 .d4B #p2cards{display:flex!important;position:relative!important;inset:auto!important;width:100%;height:100%;justify-content:space-between;align-items:flex-start;direction:ltr;pointer-events:none;z-index:auto}
+  html.d4 #d4 .d4hold{position:absolute;left:0;top:0;width:320px;height:600px;visibility:hidden;pointer-events:none;z-index:-5;display:flex;flex-direction:column;clip-path:inset(0 0 100% 0)}
+  html.d4 #d4 .d4B{min-width:0} html.d4 #d4 .d4B #p2cards{display:flex!important;min-width:0;position:relative!important;inset:auto!important;width:100%;height:100%;justify-content:space-between;align-items:flex-start;direction:ltr;pointer-events:none;z-index:auto}
   html.d4 #d4 .d4B #p2cards .c2{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;opacity:1!important;transform:none!important;height:84%!important;flex:none}
   html.d4 #d4 #c2dir{order:1} html.d4 #d4 #c2den{order:2} html.d4 #d4 #c2rng{order:3} html.d4 #d4 #c2mun{order:4}
   html.d4 #d4 :is(.pn h3,.d4box h4,.pk h6,.blk h6,.d4cl h4,.d4sq .ttl){font-size:10px!important}   /* every title: 10 px */
