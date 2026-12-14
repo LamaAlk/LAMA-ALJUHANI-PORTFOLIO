@@ -398,6 +398,9 @@
   /* hospitals panel: no fill of its own, the background behind it blurred, no frame, sharp corners */
   html.d4 #d4s .hslot, html.d4 #d4p2, html.d4 #d4p2 .win3, html.d4.dk #d4p2 .win3{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
   html.d4 #d4p2 .win3{-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+  /* every card: no fill, just the blurred background behind it, no frame, sharp corners */
+  html.d4 :is(#d4,#d4s) :is(.sc,.d4box,.pn,.d4cl), html.d4.dk :is(#d4,#d4s) :is(.sc,.d4box,.pn,.d4cl){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
+  html.d4 :is(#d4,#d4s) :is(.sc,.d4box,.pn,.d4cl) :is(.d4box,.pn){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   html.d4 #d4p2 .col4{display:none!important}
   html.d4 #d4p2 .lb5{position:absolute;z-index:2;pointer-events:auto;cursor:default}
   html.d4 #d4p2 .clus:not(.rg5) .lb5{visibility:hidden} html.d4 #d4p2 .lb5{left:0;top:0;width:max-content}
@@ -961,7 +964,7 @@ for(const k of keys){
   g.computeVertexNormals(); g.computeBoundingSphere(); G[k]=g;
   if(['blocks','landmarks','stems','kit_A','kit_B','kit_C','htlo'].includes(k)){ const P=g.attributes.position, r=new Float32Array(P.count);
     if(k.startsWith('kit_')||k==='htlo'){ let lo=1e9,hi=-1e9; for(let i=0;i<P.count;i++){const y=P.getY(i); lo=Math.min(lo,y); hi=Math.max(hi,y);} for(let i=0;i<P.count;i++) r[i]=(P.getY(i)-lo)/Math.max(hi-lo,1e-6); }
-    else for(let i=0;i<P.count;i++) r[i]=P.getY(i)>0.0015?1:0;
+    else { let lo=1e9; for(let i=0;i<P.count;i++) lo=Math.min(lo,P.getY(i)); for(let i=0;i<P.count;i++) r[i]=P.getY(i)>lo+0.0015?1:0; }   /* 0 on the ground, 1 on top: each wall reads its own height fraction */
     g.setAttribute('hrelB',new THREE.BufferAttribute(r,1)); }
   prog('build',++built/keys.length,'بناء المجسم…');
 }
