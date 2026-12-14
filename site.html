@@ -648,6 +648,27 @@ html body #page-3d .al-fin .al-scenes{ display:grid; grid-template-columns:1fr 1
 html body #page-3d .al-fin .al-scenes img{ width:100%; height:auto; max-height:none }
 html body #page-3d .al-fin .al-scenes .tall{ grid-row:1 / span 2 }
 @media (max-width:900px){ html body #page-3d .al-fin .al-scenes{ grid-template-columns:1fr } html body #page-3d .al-fin .al-scenes .tall{ grid-row:auto } html body #page-3d .al-hero{ aspect-ratio:auto; min-height:640px } html body #page-3d .al-hero .al-herobg{ position:static; max-height:none } }
+
+/* chapter flow: each chapter a calm screen, soft tonal waves between them, one orchestrated reveal */
+html body #page-3d .al-ch{ --tint:#f4f6f5; min-height:100svh; align-content:center; padding-block:var(--s-9); gap:var(--s-7);
+  background:linear-gradient(180deg,#fff 0%,var(--tint) 28%,var(--tint) 72%,#fff 100%) }
+html body #page-3d .al-ch:nth-of-type(odd){ --tint:#fff }
+html body #page-3d .al-ch .al-txt{ max-width:620px }
+html body #page-3d .al-ch .al-txt p{ font-size:var(--fs-lg); line-height:var(--lh-body) }
+html body #page-3d .al-n{ display:inline-block; padding-bottom:var(--s-2) }
+.al-js #page-3d .al-rv{ opacity:0; transform:translateY(36px); transition:opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1) }
+.al-js #page-3d .al-media.al-rv{ transform:translateY(36px) scale(.985); transition-delay:.18s }
+.al-js #page-3d .al-rv.in{ opacity:1; transform:none }
+html body #page-3d .al-story{ animation:al-show .6s cubic-bezier(.2,.7,.2,1) both }
+html body #page-3d .al-list{ animation:al-show .5s cubic-bezier(.2,.7,.2,1) both }
+@keyframes al-show{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none} }
+html body #page-3d .al-back{ position:sticky; top:var(--s-5); margin-bottom:calc(-1 * (var(--s-7) + var(--s-5))); display:inline-block; inset-inline-start:auto; margin-inline-start:max(var(--s-5),calc(50vw - 640px)); transition:background .3s, transform .3s }
+html body #page-3d .al-back:hover{ background:rgba(10,16,15,.8); transform:translateY(-2px) }
+html body #page-3d .al-hero,html body #page-3d .al-hero-h{ padding-top:0 }
+html body #page-3d .al-hero .al-hero-in{ padding-top:var(--s-10) }
+html body #page-3d .al-fin{ padding-block:var(--s-9) }
+@media (prefers-reduced-motion:reduce){ html body #page-3d .al-story,html body #page-3d .al-list{ animation:none } .al-js #page-3d .al-rv,.al-js #page-3d .al-media.al-rv{ opacity:1; transform:none; transition:none } }
+@media (max-width:900px){ html body #page-3d .al-ch{ min-height:0; padding-block:var(--s-8) } }
 /* AlUla motion: answers the viewer, one reveal per object */
 .al-obj img{ transition:transform .6s var(--ds-ease,ease), filter .6s var(--ds-ease,ease) }
 .al-obj:hover img{ transform:translateY(-8px) scale(1.02); filter:drop-shadow(0 40px 44px rgba(0,0,0,.5)) }
@@ -656,6 +677,7 @@ html body #page-3d .al-fin .al-scenes .tall{ grid-row:1 / span 2 }
 .al-js .al-rv{ opacity:0; transform:translateY(24px); transition:opacity .8s var(--ds-ease,ease), transform .8s var(--ds-ease,ease) }
 .al-js .al-rv.in{ opacity:1; transform:none }
 @media (prefers-reduced-motion:reduce){ .al-js .al-rv{opacity:1;transform:none;transition:none} .al-obj img,.al-scenes img{transition:none} }
+.ds-hl-about{ min-height:0; padding-top:0; align-content:start }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -815,27 +837,13 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </article>
 
   <div class="ds-about-foot">
-    <ul class="ds-chips">
-      <li><span class="ds-en">Technical</span><span class="ds-ar">تقنية</span></li>
-      <li><span class="ds-en">Saudi</span><span class="ds-ar">سعودية</span></li>
-      <li><span class="ds-en">Business-minded</span><span class="ds-ar">بعقلية أعمال</span></li>
-      <li><span class="ds-en">Geospatial</span><span class="ds-ar">جيومكانية</span></li>
-      <li><span class="ds-en">Portfolio</span><span class="ds-ar">ملف أعمال</span></li>
-      <li class="on"><span class="ds-en">Open to work</span><span class="ds-ar">أبحث عن وظيفة</span></li>
-    </ul>
     <div class="ds-cta">
       <a class="p" href="mailto:lama.alkalbi@outlook.sa"><span class="ds-en">Say hello</span><span class="ds-ar">تواصلوا معي</span></a>
-      <a href="#highlights"><span class="ds-en">Skills and tools</span><span class="ds-ar">المهارات والبرامج</span></a>
+      <a href="#highlights"><span class="ds-en">Achievements</span><span class="ds-ar">الإنجازات</span></a>
     </div>
   </div>
 </div>
-</section><section class="page" id="page-highlights" data-page="highlights" aria-label="Highlights" hidden>
-<div class="ds-page ds-hl" id="ds-hl">
-  <header class="ds-hl-head">
-    <h1><span class="ds-en">What I work with, and what I hand over.</span><span class="ds-ar">ما أعمل به، وما أسلّمه.</span></h1>
-    <p><span class="ds-en">Four toolsets, from raw spatial data to a finished page someone can present.</span><span class="ds-ar">أربع مجموعات أدوات، من البيانات المكانية الخام إلى صفحة جاهزة للعرض.</span></p>
-  </header>
-
+<div class="ds-page ds-hl ds-hl-about" id="ds-tools" aria-label="Skills and tools">
   <div class="ds-cols">
     <section class="ds-col">
       <h2>GIS</h2>
@@ -891,6 +899,14 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </div>
 
   <p class="ds-learn"><span class="ds-en">Training: Esri (data management, spatial analysis, mapping, Python), Python and SQL at Tuwaiq Academy, Power BI and ITIL through the Ministry of Communications and Information Technology, GEO STEPS Academy for Python in GIS.</span><span class="ds-ar">التدريب: إيسري (إدارة البيانات، التحليل المكاني، الخرائط، بايثون)، بايثون وSQL في أكاديمية طويق، Power BI وITIL عبر وزارة الاتصالات وتقنية المعلومات، وأكاديمية GEO STEPS لبايثون في نظم المعلومات الجغرافية.</span></p>
+</div>
+</section><section class="page" id="page-highlights" data-page="highlights" aria-label="Highlights" hidden>
+<div class="ds-page ds-hl" id="ds-hl">
+  <header class="ds-hl-head">
+    <h1><span class="ds-en">Achievements</span><span class="ds-ar">الإنجازات</span></h1>
+    <p><span class="ds-en">Recognition for work that left the screen.</span><span class="ds-ar">تكريمٌ لأعمال خرجت من الشاشة.</span></p>
+  </header>
+
   <section class="ds-ach" id="ds-ach" aria-label="Achievements">
     <figure><img src="saudi-cup-poster.webp" width="1200" height="1800" loading="lazy" alt="Poster: the Saudi Cup Trophy Design Competition 2021 to 2022, with the Trainer's Cup and Jockey's Cup 3D designs"></figure>
     <div class="ds-ach-body">
@@ -4971,7 +4987,7 @@ window.__uhFit=uhFit; addEventListener("resize",uhFit); addEventListener("load",
 </script>
 <script id="al-nav">(function(){try{
 var L=document.getElementById('al-list'); if(!L)return; var S=[].slice.call(document.querySelectorAll('.al-story'));
-function show(id){L.hidden=!!id; S.forEach(function(x){var on=x.getAttribute('data-story')===id; x.hidden=!on; if(!on){var v=x.querySelector('video'); if(v)v.pause()}}); var pg=document.getElementById('page-3d'); if(pg&&pg.scrollIntoView)pg.scrollIntoView({behavior:'auto'})}
+function show(id){L.hidden=!!id; S.forEach(function(x){var on=x.getAttribute('data-story')===id; x.hidden=!on; if(!on){var v=x.querySelector('video'); if(v)v.pause()}}); var pg=document.getElementById('page-3d'); if(pg&&pg.scrollIntoView)pg.scrollIntoView({behavior:(matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth')})}
 [].slice.call(document.querySelectorAll('[data-open]')).forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-open'))})});
 [].slice.call(document.querySelectorAll('[data-back]')).forEach(function(b){b.addEventListener('click',function(){show(null)})});
 window.addEventListener('hashchange',function(){if(L.hidden)show(null)});
@@ -4995,7 +5011,7 @@ cv.forEach(function(c){ c.width=W; c.height=H; var x=c.getContext('2d'),im=x.cre
 var st=document.querySelector('#page-3d .al-stage'); if(!st||!('IntersectionObserver' in window))return;
 document.documentElement.classList.add('al-js');
 var rv=st.querySelectorAll('.al-txt,.al-media,.al-scenes img'); rv.forEach(function(e,i){e.classList.add('al-rv'); e.style.transitionDelay=(i%4)*90+'ms'});
-var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in'); io.unobserve(x.target)}})},{threshold:.15}); rv.forEach(function(e){io.observe(e)});
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in'); io.unobserve(x.target)}})},{threshold:.08,rootMargin:'0px 0px -8% 0px'}); rv.forEach(function(e){io.observe(e)});
 var v=st.querySelector('video'); if(v){v.preload='metadata'; var vo=new IntersectionObserver(function(es){es.forEach(function(x){ if(x.isIntersecting){v.play().catch(function(){})} else v.pause() })},{threshold:.5}); vo.observe(v)}
 }catch(e){}})();</script>
 <script id="converter">
