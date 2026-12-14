@@ -527,6 +527,7 @@ html[lang=ar] .al-sec h2{line-height:1.5}
 .al-steps{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s-5); align-items:start }
 .al-step{ display:grid; gap:var(--s-3) }
 .al-step .m{ display:block; width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:var(--r-lg); background:var(--ds-chip) }
+.al-step .m.fit{ object-fit:contain; background:transparent }
 .al-step video.m{ background:#1a1209 }
 .al-scenes{ display:grid; grid-template-columns:1fr 1.5fr; grid-template-rows:auto auto; gap:var(--s-5) }
 .al-scenes img{ display:block; width:100%; height:100%; object-fit:cover; border-radius:var(--r-lg) }
@@ -636,7 +637,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="al-sec al-band al-pad">
  <h2><span class="ds-en">From reference to print</span><span class="ds-ar">من المرجع إلى الطباعة</span></h2>
  <div class="al-steps">
-  <figure class="al-step"><img class="m" src="projects/alula/alula-drawing.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Reference drawing</span><span class="ds-ar">الرسم المرجعي</span></figcaption></figure>
+  <figure class="al-step"><img class="m fit" src="projects/alula/alula-drawing.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Reference drawing</span><span class="ds-ar">الرسم المرجعي</span></figcaption></figure>
   <figure class="al-step"><img class="m" src="projects/alula/alula-c4d.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">Facade in Cinema 4D</span><span class="ds-ar">الواجهة في Cinema 4D</span></figcaption></figure>
   <figure class="al-step"><video class="m" src="projects/alula/alula-sculpt.mp4" poster="projects/alula/alula-sculpt-poster.jpg" muted loop playsinline preload="none" controls></video><figcaption class="al-cap"><span class="ds-en">Sculpting in ZBrush</span><span class="ds-ar">النحت في ZBrush</span></figcaption></figure>
   <figure class="al-step"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"><figcaption class="al-cap"><span class="ds-en">The printed mug</span><span class="ds-ar">الكوب بعد الطباعة</span></figcaption></figure>
