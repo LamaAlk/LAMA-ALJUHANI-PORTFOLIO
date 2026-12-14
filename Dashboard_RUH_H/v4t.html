@@ -1001,7 +1001,7 @@ const WAX=(sh,o={},role=0)=>{ sh.uniforms.uNeon=NEON; sh.uniforms.uTime=UT;   //
    #else
      float nh=clamp(nY/0.05,0.0,1.0), nt=clamp(vNT,0.0,1.0);
      float nw=smoothstep(0.8,0.97,fract(nY/0.0042))*(1.0-wUp)*step(0.003,nY);
-     vec3 nWh=mix(vec3(0.015,0.06,0.075),vec3(0.86,0.93,0.96),smoothstep(0.0,1.0,nt));   /* foot: deep teal -> roof: white */
+     vec3 nWh=mix(vec3(0.012,0.05,0.065),vec3(0.86,0.93,0.96),pow(nt,1.7));   /* foot: deep teal -> roof: white */
      vec3 nc=nWh*(0.78+0.3*nL)*(0.86+0.14*wUp)+nC*wR*0.14*(1.0-nt)+nC*nw*0.08*(1.0-nt)+nC*nSw*0.22*(0.4+0.6*nh);
    #endif
      outgoingLight=nc;
