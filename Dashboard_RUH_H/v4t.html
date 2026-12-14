@@ -973,7 +973,7 @@ function glassPatch(mat){
 const NEON={value:0}, UT={value:0};   /* dark neon theme switch + clock for its shaders */
 const WAX=(sh,o={},role=0)=>{ sh.uniforms.uNeon=NEON; sh.uniforms.uTime=UT;   // milky wax / frosted model card: light scatters inside, shaded faces stay soft and luminous, edges glow faintly
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; varying float vWYw; varying vec3 vNW; varying float vNT;')
-    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWN=normalize(mat3(modelMatrix)*objectNormal); vWYw=(modelMatrix*vec4(transformed,1.0)).y;\nvec4 nW4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nnW4=instanceMatrix*nW4;\n#endif\nvNW=(modelMatrix*nW4).xyz; vNT=step(0.0006,vNW.y);');
+    .replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvNWN=normalize(mat3(modelMatrix)*objectNormal); vWYw=(modelMatrix*vec4(transformed,1.0)).y;\nvec4 nW4=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nnW4=instanceMatrix*nW4;\n#endif\nvNW=(modelMatrix*nW4).xyz; vNT=step(0.0016,vNW.y);');
   sh.fragmentShader='#define NROLE '+role+'\n'+sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vNWN; varying float vWYw; varying vec3 vNW; varying float vNT; uniform float uNeon; uniform float uTime;')
    .replace('#include <opaque_fragment>',
   `vec3 wV=normalize(vViewPosition); float wR=pow(1.0-abs(dot(normal,wV)),2.0);
@@ -999,9 +999,9 @@ const WAX=(sh,o={},role=0)=>{ sh.uniforms.uNeon=NEON; sh.uniforms.uTime=UT;   //
    #elif NROLE==2
      vec3 nc=mix(vec3(0.03,0.16,0.19),nC,0.4+0.5*wR)*(0.8+0.5*nL)+nC*wUp*0.3;
    #else
-     float nh=clamp(nY/0.05,0.0,1.0), nt=max(smoothstep(0.0,0.02,nY),smoothstep(0.5,0.9,wUp));   /* walls by height, roofs white */
+     float nh=clamp(nY/0.05,0.0,1.0), nt=clamp(vNT,0.0,1.0);   /* 0 at a building's foot, 1 at its roof (interpolated up each wall) */
      float nw=smoothstep(0.8,0.97,fract(nY/0.0042))*(1.0-wUp)*step(0.003,nY);
-     vec3 nWh=mix(vec3(0.012,0.05,0.065),vec3(0.86,0.93,0.96),pow(nt,1.4));   /* foot: deep teal -> roof: white */
+     vec3 nWh=mix(vec3(0.012,0.05,0.065),vec3(0.86,0.93,0.96),pow(nt,1.5));   /* foot: deep teal -> roof: white */
      vec3 nc=nWh*(0.78+0.3*nL)*(0.86+0.14*wUp)+nC*wR*0.14*(1.0-nt)+nC*nw*0.08*(1.0-nt)+nC*nSw*0.22*(0.4+0.6*nh);
    #endif
      outgoingLight=nc;
