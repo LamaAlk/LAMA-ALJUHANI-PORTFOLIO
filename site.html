@@ -749,9 +749,23 @@ html body #page-3d .al-fin{ padding-block:var(--s-9) }
 @media (max-width:640px){ .hb-row{grid-template-columns:1fr; gap:var(--s-3)} .hb-contr{padding-inline-start:60px} }
 
 /* Riyadh stage: her skyline backdrop, full browser width; the dashboard floats on it with no background of its own */
-html body section.web-dashboard.ruh-sec{ background:#0f2630 url(Dashboard_RUH_H/backdrop.svg) top center / 100% auto no-repeat !important; padding-top:30vw !important; position:relative !important; isolation:isolate }
+html body section.web-dashboard.ruh-sec{ background:#0f2630 url(Dashboard_RUH_H/backdrop.svg) top center / 100% auto no-repeat !important; padding-top:29.5% !important; position:relative !important; isolation:isolate }
 html body section.web-dashboard.ruh-sec iframe{ background:transparent }
-@media (max-width:700px){ html body section.web-dashboard.ruh-sec{ padding-top:34vw !important } }
+
+
+/* quick access: one card per dashboard, same size, a click snaps you to it */
+.ds-quick{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s-6); width:min(100% - 2*var(--s-7),1200px); margin:var(--s-6) auto var(--s-9); padding:0}
+.ds-quick a{display:grid; gap:var(--s-3); text-decoration:none; color:var(--ds-ink); transition:transform .35s var(--ds-ease,ease)}
+.ds-quick a:hover,.ds-quick a:focus-visible{transform:translateY(-6px)} .ds-quick a:focus-visible{outline:2px solid var(--ds-accent); outline-offset:6px; border-radius:var(--r-md)}
+.ds-quick .q-img{display:block; aspect-ratio:3/4; overflow:hidden; border-radius:var(--r-lg); background:var(--ds-surface); box-shadow:0 24px 40px -24px rgba(0,0,0,.6)}
+.ds-quick .q-img img{display:block; width:100%; height:100%; object-fit:cover; object-position:top; transition:transform .6s var(--ds-ease,ease)}
+.ds-quick a:hover .q-img img{transform:scale(1.03)}
+.ds-quick b{font-size:var(--fs-md); font-weight:var(--fw-medium); color:var(--ds-head)}
+.ds-quick small{font-size:var(--fs-xs); color:var(--ds-muted); margin-top:calc(-1 * var(--s-2))}
+@media (max-width:760px){ .ds-quick{grid-template-columns:1fr 1fr; gap:var(--s-4)} }
+/* one width and side margins for every dashboard */
+html body .gis-group section.web-dashboard{width:min(100% - 2*var(--s-7),1400px)!important; margin-inline:auto!important; margin-block:0 var(--s-8)!important; border-radius:var(--r-lg); overflow:hidden}
+html body .gis-group .ch-blend{width:100vw}
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-10); overflow:hidden; display:grid; place-items:center}
@@ -836,7 +850,12 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 </script>
   </header>
 
-<section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div id="ruh-mark" hidden></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
+<section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><nav class="ds-quick" aria-label="Quick access">
+  <a href="#riyadh" data-go="Dashboard_RUH_H"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"></span><b><span class="ds-en">Riyadh · healthcare indicators</span><span class="ds-ar">الرياض · مؤشرات الخدمات الصحية</span></b><small><span class="ds-en">3D geospatial dashboard</span><span class="ds-ar">لوحة جيومكانية ثلاثية الأبعاد</span></small></a>
+  <a href="#gis" data-go="Dashboard_MED_H"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"></span><b><span class="ds-en">Madinah · health facilities</span><span class="ds-ar">المدينة · المنشآت الصحية</span></b><small><span class="ds-en">Spatial dashboard</span><span class="ds-ar">لوحة معلومات مكانية</span></small></a>
+  <a href="#gis" data-go="Dashboard_MED_C"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"></span><b><span class="ds-en">Madinah · cafés</span><span class="ds-ar">المدينة · المقاهي</span></b><small><span class="ds-en">Spatial dashboard</span><span class="ds-ar">لوحة معلومات مكانية</span></small></a>
+</nav>
+<div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div id="ruh-mark" hidden></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
  <div class="al-gbar"><canvas class="al-grad" data-al-grad aria-hidden="true"></canvas><h1 class="al-lh"><span class="ds-en">3D Projects</span><span class="ds-ar">مشاريع الثري دي</span></h1></div>
  <div class="al-rows">
   <button type="button" class="al-row" data-open="alula" aria-label="AlUla Project">
@@ -5101,6 +5120,13 @@ window.__uhFit=uhFit; addEventListener("resize",uhFit); addEventListener("load",
 <script id="ruh-stage-js">(function(){try{
 function tag(){ var f=document.querySelector('iframe[src*="Dashboard_RUH_H"]'); if(!f) return false; var sec=f.closest('section')||f.parentElement; sec.classList.add('ruh-sec'); f.setAttribute('allowtransparency','true'); return true; }
 if(!tag()){ var n=0,t=setInterval(function(){ if(tag()||++n>60) clearInterval(t); },250); }
+}catch(e){}})();</script>
+<script id="ds-quick-js">(function(){try{
+var Q=document.querySelector('.ds-quick'); if(!Q) return;
+function target(ch){ var f=document.querySelector('iframe[src*="'+ch+'"]'); if(f) return f.closest('section')||f; var sec=[].slice.call(document.querySelectorAll('.gis-group section')); for(var i=0;i<sec.length;i++){ if((sec[i].getAttribute('data-chapter')||'')===ch) return sec[i]; var sl=sec[i].querySelector('[data-chapter="'+ch+'"]'); if(sl) return sec[i]; } var c=document.querySelector('[data-chapter="'+ch+'"]'); return c&&(c.closest('section')||c); }
+Q.addEventListener('click',function(e){ var a=e.target.closest('a[data-go]'); if(!a) return; var t=target(a.getAttribute('data-go')); if(!t) return; e.preventDefault();
+  var tab=document.querySelector('.gis-tabs a[data-g="dash"]'); if(tab&&!tab.classList.contains('on')) tab.click();
+  var still=matchMedia('(prefers-reduced-motion:reduce)').matches; setTimeout(function(){ t.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}); },30); });
 }catch(e){}})();</script>
 <script id="al-nav">(function(){try{
 var L=document.getElementById('al-list'); if(!L)return; var S=[].slice.call(document.querySelectorAll('.al-story'));
