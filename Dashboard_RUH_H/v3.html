@@ -365,9 +365,11 @@
   html.poster .slot > #map{position:absolute!important;inset:0!important;background:transparent}
   html.poster #map :is(.fade,#frost,#frostX,#glowR,#glowL,#vrow,#kpi,#hint,#zc,#zlab,#satc,#cctl,#poplab,#node,#ln,#lnEnd,.col){display:none!important}
   /* band 1: a small map beside the title */
-  html.poster .b1 .slot{left:3%;top:8%;bottom:8%;width:50%}
+  html.poster .b1 .slot{left:2%;top:6%;bottom:6%;width:48%}
   html.poster .b1 #intro{position:absolute!important;right:0;top:0;bottom:0;width:44%!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
   html.poster .b1 #intro::before{display:none}
+  html.poster .b1 #intro{padding:0 4% 0 2%!important;justify-content:center;gap:22px} html.poster .b1 #intro h2.ttl{top:0!important} html.poster .b1 #intro h2.ttl img{height:auto!important;width:100%!important;max-width:620px!important;margin:0 0 0 auto!important}
+  html.poster .b1 #intro>p,html.poster .b1 #intro>.kk{top:0!important;margin-right:0!important;width:100%!important} html.poster .b1 #intro>.go{display:none}
   /* band 2: the map in the middle, the four shape cards beside it, the statistics cards below */
   html.poster .b2{height:calc(var(--bh,860px) * 1.55)}
   html.poster .b2 .slot{left:22%;right:22%;top:0;height:calc(var(--bh,860px) * .96)}
@@ -1367,7 +1369,7 @@ async function posterInit(){ window.__poster=true;
   put(B[1]); PAGE=1; window.__pg=1; setHold(true); viewOff=viewOffT=0; cam.clearViewOffset(); fly(holdView(),true); setBuf(1); controls.update(); snap(B[1]);
   put(B[2]); PAGE=4; window.__pg=4; setHold(false); clusterShow(true); if(anim){ cam.position.copy(anim.to.pos); controls.target.copy(anim.to.tgt); anim=null; } controls.update(); setBuf(4); snap(B[2]);
   clusterShow(false);
-  put(B[0]); PAGE=0; window.__pg=0; fly(introView(),true); viewOff=viewOffT=0; cam.clearViewOffset(); setBuf(0); controls.update(); snap(B[0]);
+  put(B[0]); PAGE=0; window.__pg=0; wideLock=true; wideMode=false; holdMode=false; anim=null; fly(introView(),true); viewOff=viewOffT=0; cam.clearViewOffset(); setBuf(0); controls.update(); snap(B[0]);
   drawAll(); drawLogos(); p2fit&&p2fit();
   /* the band nearest the middle of the screen gets the live map */
   let cur=B[0];
