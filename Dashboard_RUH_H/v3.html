@@ -358,7 +358,7 @@
   #d4{display:none}
   html.d4, html.d4 body{height:100%;overflow:hidden;background:#f4f7f6}
   html.d4 #sc1, html.d4 #sc3, html.d4 #dots, html.d4 #hdr, html.d4 #load{display:none!important}
-  html.d4 #d4{display:grid;position:fixed;inset:0;direction:rtl;grid-template-columns:minmax(250px,23%) 1fr minmax(250px,23%);grid-template-rows:62px 1fr minmax(210px,31%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
+  html.d4 #d4{display:grid;position:fixed;inset:0;direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(210px,31%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
   html.d4 .d4h{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 6px;border-bottom:1px solid #dfe9e5}
   html.d4 .d4h img{height:40px;width:auto} html.d4 .d4h h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;color:#084439;letter-spacing:.2px}
   html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
@@ -379,10 +379,24 @@
   html.d4 #c{-webkit-mask:none!important;mask:none!important}
   html.d4 body :is(#p1,#p3,#p4,#pW,#pD,#p5,#p7){display:flex!important}
   /* maps on the left: no card behind them, each with its own title on top */
+  html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:transparent!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border-radius:0!important;box-shadow:none!important;border:0!important}   /* side cards: blur only, sharp edges */
+  html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn) :is(.tiles > div,.gg,.kp > div){border-radius:0!important}
+  html.d4 #d4 .d4hold{position:absolute;left:-9999px;top:0;width:320px;height:900px;visibility:hidden;display:flex;flex-direction:column}
+  html.d4 #d4 .d4B #p2cards{display:flex!important;position:relative!important;inset:auto!important;width:100%;height:100%;justify-content:space-between;align-items:flex-start;direction:ltr;pointer-events:none;z-index:auto}
+  html.d4 #d4 .d4B #p2cards .c2{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;opacity:1!important;transform:none!important;height:74%!important;flex:none}
+  html.d4 #d4 #c2dir{order:1} html.d4 #d4 #c2den{order:2} html.d4 #d4 #c2rng{order:3} html.d4 #d4 #c2mun{order:4}
+  html.d4 #d4 :is(.pn h3,.d4box h4,.pk h6,.blk h6,.d4cl h4,.d4sq .ttl){font-size:10px!important}   /* every title: 10 px */
+  html.d4 #d4 :is(#mmB,#mmZ,#mmD) text{display:none!important}   /* no labels on the bottom maps: the legends explain the colours */
+  html.d4 #d4 .d4B #p7 > h3{display:none!important}
+  html.d4 #d4 .d4B .d4lg{display:flex!important;order:2;flex-wrap:wrap;justify-content:center;gap:2px 7px!important;width:100%!important;margin-top:3px;font-size:9px!important;line-height:1.3}
+  html.d4 #d4 .d4B .d4lg :is(span,div){font-size:9px!important} html.d4 #d4 .d4B #lgB.d4lg{display:grid!important;grid-template-columns:repeat(3,auto);gap:1px 8px!important}
+  html.d4 #d4 .d4B .d4lg .dleg{width:100%} html.d4 #d4 .d4B .d4lg #dext{display:none}
+  html.d4 #d4 .d4tl{transition:transform .45s cubic-bezier(.3,0,0,1),filter .45s;transform-origin:50% 50%;will-change:transform;cursor:pointer}
+  html.d4 #d4 .d4tl.mv{transition:transform .08s linear,filter .3s;filter:drop-shadow(0 10px 10px rgba(8,68,57,.28))}
   html.d4 #d4 .d4B .pn{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
   html.d4 .d4B .pn{flex-direction:column!important} html.d4 .d4B .blk{display:flex!important;flex-direction:column!important;align-items:center;flex:1;min-width:0;min-height:0}
   html.d4 .d4B #p7{flex:1.6 1 0!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;align-content:flex-start} html.d4 .d4B #p7 > h3{flex-basis:100%} html.d4 .d4B #p7 .mmf{flex-basis:100%}
-  html.d4 .d4B :is(.pn > h3,.blk > h6){order:-1;display:block!important;margin:0 0 4px!important;font:700 12.5px/1.3 Alexandria,sans-serif!important;color:#084439!important;text-align:center;text-shadow:0 0 6px #fff,0 0 12px #fff}
+  html.d4 .d4B :is(.pn > h3,.blk > h6,.blk > h3){order:1;display:block!important;margin:0 0 4px!important;font:700 12.5px/1.3 Alexandria,sans-serif!important;color:#084439!important;text-align:center;text-shadow:0 0 6px #fff,0 0 12px #fff}
   html.d4 .d4B #p7 > h3{font-size:11px!important;color:#5b6b67!important;font-weight:600!important}   /* the slide rules hid some panels per page; here all of them show */
   html.d4 #p7{display:flex!important;flex-direction:column} html.d4 #p7 .blk{flex:1;min-height:0} html.d4 #p7 .blk svg{max-height:100%;width:auto!important} html.d4 .d4B #pD,html.d4 .d4B #p5{min-height:0!important;flex:1 1 0!important} html.d4 .d4R .d4cl{flex:1.1 1 0!important} html.d4 .d4R #p3{flex:1 1 0!important} html.d4 .d4R #p1{flex:.9 1 0!important}
   html.d4 .d4C #clCap{position:absolute!important;inset:14px auto auto 14px!important;width:min(340px,42%)!important;height:auto!important;max-height:calc(100% - 28px)!important;transform:none!important;opacity:1!important;pointer-events:auto!important;padding:12px 14px!important;
@@ -1204,20 +1218,21 @@ const dirOf=(x,z)=>{const a=Math.atan2(x-CTR.x,-(z-CTR.z)); return ((Math.round(
 const KT=(()=>{ const d=DG.find(d=>d.n==='حديقة الملك سلمان'); return d?{x:d._c[0],z:d._c[1]}:{x:-15.31,z:4.37}; })();   // origin: King Salman Park, the heart of Riyadh
 const QN=['الشمال الشرقي','الشمال الغربي','الجنوب الغربي','الجنوب الشرقي'], qOf=(x,z)=>x>=KT.x?(z<=KT.z?0:3):(z<=KT.z?1:2);
 function P5S(){ return 49/Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z); }   /* the whole region fits inside the chart frame */
+const P5FIT=false;
 function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.querySelector('.ch'), px=Math.max(60,Math.min(bx.clientWidth,bx.clientHeight)||150), F=(9*108/px).toFixed(2);
   for(const f of FACF){ Q[qOf(f.x,f.z)].n++; }
   for(const d of DG){ if(!inF(d)||!d.pop) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a||0; }
   const ZC={'نطاق الشمال':'#4fbf6e','نطاق الشرق':'#93b04a','نطاق الوسط':'#9fd8c6','نطاق الجنوب':'#2f9e7d','نطاق الغرب':'#a9cf8a'};
-  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=P5S(), X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;   // the map is drawn 150 px wide
+  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=P5FIT?102/(MMB.z1-MMB.z0):P5S(), ox=P5FIT?-((MMB.x0+MMB.x1)/2-KT.x)*S:0, oy=P5FIT?-((MMB.z0+MMB.z1)/2-KT.z)*S:0, X=x=>(x-KT.x)*S+ox, Y=z=>(z-KT.z)*S+oy;   /* one-screen board: the region fills the cross from arrow tip to arrow tip */   // the map is drawn 150 px wide
   const MR='#5a2323', GN='#1f5a2e';
-  let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="q5c"><rect x="-50" y="-50" width="100" height="100"/></clipPath></defs><g clip-path="url(#q5c)">`;
-  for(let k=-Math.ceil(50/(step*S))*step;k*S<=50;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#b9bcc4" stroke-width=".22"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#b9bcc4" stroke-width=".22"/>`; }
+  let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="q5c"><rect x="${P5FIT?-54:-50}" y="${P5FIT?-54:-50}" width="${P5FIT?108:100}" height="${P5FIT?108:100}"/></clipPath></defs><g clip-path="url(#q5c)">`;
+  for(let k=-Math.ceil(50/(step*S))*step;k*S<=50;k+=step){ const v=(k*S).toFixed(2); const vx0=(k*S+ox).toFixed(2), vy0=(k*S+oy).toFixed(2); g+=`<line x1="${vx0}" y1="-50" x2="${vx0}" y2="50" stroke="#b9bcc4" stroke-width=".22"/><line x1="-50" y1="${vy0}" x2="50" y2="${vy0}" stroke="#b9bcc4" stroke-width=".22"/>`; }
   // the region coloured by its five ranges (no inner district lines)
   g+=DG.map(d=>{const c=ZC[d.z]||'#cfd3d8'; return `<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill="${c}" stroke="${c}" stroke-width=".35" fill-rule="evenodd" opacity="${inF(d)?0.45:0.15}"><title>${d.n} · ${d.z}</title></path>`;}).join('');
   g+=`</g>`;
   // axes: east–west in maroon (population density), north–south in green, arrowheads at both ends
-  g+=`<line x1="-51" y1="0" x2="51" y2="0" stroke="${MR}" stroke-width=".8"/><path d="M53 0l-4-2v4zM-53 0l4-2v4z" fill="${MR}"/>`;
-  g+=`<line x1="0" y1="-49" x2="0" y2="49" stroke="${GN}" stroke-width=".8"/><path d="M0 -51l-2 4h4zM0 51l-2-4h4z" fill="${GN}"/>`;
+  g+=`<g transform="translate(0 ${oy.toFixed(2)})"><line x1="-51" y1="0" x2="51" y2="0" stroke="${MR}" stroke-width=".8"/><path d="M53 0l-4-2v4zM-53 0l4-2v4z" fill="${MR}"/></g>`;
+  g+=`<g transform="translate(${ox.toFixed(2)} 0)"><line x1="0" y1="-49" x2="0" y2="49" stroke="${GN}" stroke-width=".8"/><path d="M0 -51l-2 4h4zM0 51l-2-4h4z" fill="${GN}"/></g>`;
   g+=`<g style="font:600 ${(F*1.3).toFixed(2)}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-52.5" dy="0">ش</text><text x="0" y="56">ج</text><text x="50.5" y="${(+F*1.3+3).toFixed(2)}">ق</text><text x="-50.5" y="${(+F*1.3+3).toFixed(2)}">غ</text></g>`;
   // every health facility: a 0.8 km buffer and a dot — red where services crowd together, white/grey where a service stands alone
   if(!FAC[0].nb){ const cell=new Map(), K=0.8, key=(i,j)=>i+','+j; FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/K),Math.floor(f.z/K)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
@@ -1230,10 +1245,10 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   // direction of health-service density: resultant pull of the facilities, drawn from the centre
   let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+26*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
-    g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`; }
+    g+=`<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)})"><line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/></g>`; }
   // facility count in each direction (quadrant around King Salman Park)
   { const P=[[1,-1],[-1,-1],[-1,1],[1,1]], fs=+F; g+=`<g style="font-family:Alexandria,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:${(fs*.32).toFixed(2)}px;stroke-linejoin:round" text-anchor="middle">`+Q.map((q,k)=>{ const x=P[k][0]*37, y=P[k][1]*(P[k][1]<0?41:37); return `<text x="${x}" y="${y}" style="font-weight:800;font-size:${(fs*1.55).toFixed(2)}px;fill:#1d2130">${fmt(q.n)}</text><text x="${x}" y="${(y+fs*1.15).toFixed(2)}" style="font-weight:500;font-size:${(fs*.85).toFixed(2)}px;fill:#3c4150">${QN[k]}</text>`; }).join('')+`</g>`; }
-  g+=`<circle r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
+  g+=`<circle cx="${ox.toFixed(2)}" cy="${oy.toFixed(2)}" r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
   bx.innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.n-a.n), top=ord[0], ntot=FACF.length||1;
   const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);vertical-align:-2px;margin-inline-start:6px"></i>`;
@@ -1465,6 +1480,8 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   /* the slide layout parks the classification maps, density and direction cards in its card row: bring them back to the right column */
   const R=D.querySelector('.d4R'), p7=$('p7'); for(const k of document.querySelectorAll('#vc1 .blk, #vc2 .blk, #vc1 .mmf')) p7.appendChild(k);
   const Bm=D.querySelector('.d4B'); R.append(D.querySelector('.d4cl'),$('p3'),$('p1')); Bm.append(p7,$('pD'),$('p5'));   /* cards on the left, maps in the bottom strip */
+  /* bottom strip: Lama's page-2 map slabs (thickness, tilt with the mouse, title and key under each map); the flat panels stay hidden but keep drawing */
+  { const hold=document.createElement('div'); hold.className='d4hold'; D.appendChild(hold); hold.append(p7,$('pD'),$('p5')); Bm.appendChild($('p2cards')); setTimeout(()=>{ try{ p2fit(); }catch(_){} },300); }
   /* main map: the whole region, 130–250 km */
   PAGE=1; window.__pg=1; controls.enabled=true; wideLock=true; wideMode=false; holdMode=false; viewOff=viewOffT=0; cam.clearViewOffset();
   const bs=G.frame.boundingSphere; fly(view(new THREE.Vector3(bs.center.x,0,bs.center.z),190,44,0.35),true);
@@ -1488,12 +1505,19 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
     const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
     rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
     gm.add(rim,cap); gm.visible=false; scene.add(gm); D4C.disc=gm; D4C.key=new THREE.Color(1,0,1);
-    D4C.bg=new THREE.Group(); D4C.bg.visible=false; }
+    D4C.bg=new THREE.Group(); D4C.bg.visible=false; scene.add(D4C.bg);
+    const tc=document.createElement('canvas'); tc.width=tc.height=256; const tx=tc.getContext('2d'), gr=tx.createRadialGradient(128,128,0,128,128,128);
+    gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.45,'rgba(255,255,255,.8)'); gr.addColorStop(0.8,'rgba(255,255,255,.3)'); gr.addColorStop(1,'rgba(255,255,255,0)'); tx.fillStyle=gr; tx.fillRect(0,0,256,256);
+    const tex=new THREE.CanvasTexture(tc); tex.colorSpace=THREE.SRGBColorSpace;
+    D4C.buf=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:tex,color:0x24302d,transparent:true,opacity:0.8,depthWrite:false}),8);
+    D4C.buf.frustumCulled=false; D4C.buf.count=0; D4C.buf.renderOrder=2; D4C.bg.add(D4C.buf); }   /* buffer: dark in the middle (20 % see-through), fading to nothing at 2 km */
 
   if(!D4C.hide){ D4C.hide=[]; scene.traverse(o=>{ const m=o.material; if(o!==clLines&&(o.isLine||(m&&(m.isShaderMaterial||(m.transparent&&!o.isMesh))))) D4C.hide.push(o); }); }   /* lines and shader veils are not cut by the disc, keep them out */
   const RD=D4C.dist*0.25, TH=RD*0.09;   /* disc radius and ground thickness follow the zoom */
   for(let i=0;i<32;i++){ const a=i/32*Math.PI*2, n=new THREE.Vector3(-Math.cos(a),0,-Math.sin(a)); D4C.planes[i].setFromNormalAndCoplanarPoint(n,new THREE.Vector3(D4C.tgt.x+Math.cos(a)*RD*1.012,0,D4C.tgt.z+Math.sin(a)*RD*1.012)); }
-  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD); D4C.bg.position.set(D4C.tgt.x,0,D4C.tgt.z);
+  D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD); D4C.bg.position.set(0,0,0);
+  { const M=new THREE.Matrix4(); let n=0; for(const i of (D4C.grp||[])){ if(n>=8) break; const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
+      M.makeScale(r,1,r).setPosition(f.ex,0.022,f.ez);   /* above the low city blocks, under the tall buildings */ D4C.buf.setMatrixAt(n++,M); } D4C.buf.count=n; D4C.buf.instanceMatrix.needsUpdate=true; }
   const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
   const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
   const bg0=scene.background, fg0=scene.fog; scene.background=D4C.key; scene.fog=null; D4C.disc.visible=true; D4C.bg.visible=true; renderer.clippingPlanes=D4C.planes; const hv=D4C.hide.map(o=>o.visible); D4C.hide.forEach(o=>o.visible=false);
@@ -1501,15 +1525,7 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
   renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); D4C.disc.visible=false; D4C.bg.visible=false; scene.background=bg0; scene.fog=fg0;
   const g=D4C.g||(D4C.g=cv.getContext('2d',{willReadFrequently:true})), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
   const im=g.getImageData(0,0,cv.width,cv.height), d=im.data; for(let k=0;k<d.length;k+=4){ if(d[k]>200&&d[k+2]>200&&d[k+1]<140) d[k+3]=0; } g.putImageData(im,0,0);   /* only the disc and the buildings stay; the rest is see-through */
-  { const g0=D4C.grp||[], V=new THREE.Vector3(), path=new Path2D();   /* buffer: 2000 m outside each building of the shown cluster */
-    for(const i of g0){ const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
-      for(let k=0;k<=96;k++){ const a=k/96*Math.PI*2; let x=f.ex+Math.cos(a)*r, z=f.ez+Math.sin(a)*r; const dx=x-D4C.tgt.x, dz=z-D4C.tgt.z, dd=Math.hypot(dx,dz);
-        if(dd>RD){ x=D4C.tgt.x+dx/dd*RD; z=D4C.tgt.z+dz/dd*RD; }   /* kept inside the disc */
-        V.set(x,0.01,z).project(c); const px=(V.x+1)/2*cv.width, py=(1-V.y)/2*cv.height; k?path.lineTo(px,py):path.moveTo(px,py); } path.closePath(); }
-    g.save(); g.fillStyle='rgba(59,66,64,.16)'; g.fill(path,'nonzero'); g.restore();
-    const o=D4C.oc||(D4C.oc=document.createElement('canvas')); if(o.width!==cv.width||o.height!==cv.height){ o.width=cv.width; o.height=cv.height; } const og=o.getContext('2d');
-    og.clearRect(0,0,o.width,o.height); og.lineWidth=4*pr; og.lineJoin='round'; og.strokeStyle='#3b4240'; og.stroke(path); og.globalCompositeOperation='destination-out'; og.fill(path,'nonzero'); og.globalCompositeOperation='source-over';
-    g.drawImage(o,0,0); }   /* one outline around the union of the buffers */
+
 
   renderer.setScissorTest(false); renderer.setViewport(0,0,W,H); $('d4cr').textContent='البعد '+D4C.dist.toFixed(0)+' كم'; }
 /* ---------- POSTER MODE: the dashboard laid out as one long page (one renderer; the live map moves to the band in view, the other bands show its last picture) ---------- */
@@ -1903,7 +1919,7 @@ function p2slab(c){ if(c.classList.contains('sl')) return; const im=c.querySelec
 /* tilt card (Sundry Mill style): each map tilts up to 12° toward the pointer, with a glare, and settles back flat-to-its-pose on leave */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){ const TILT=12; let act=null;
   const off=t=>{ t.classList.remove('mv'); t.style.removeProperty('--rx'); t.style.removeProperty('--ry'); };
-  addEventListener('pointermove',e=>{ if(!document.body.classList.contains('pv')){ if(act){ off(act); act=null; } return; } let hit=null;
+  addEventListener('pointermove',e=>{ if(!document.body.classList.contains('pv')&&!D4){ if(act){ off(act); act=null; } return; } let hit=null;
     for(const c of document.querySelectorAll('#p2cards .c2.sl')){ const r=c.getBoundingClientRect(); if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){ hit=c; break; } }
     const t=hit&&hit.querySelector('.sla'); if(act&&act!==t) off(act); act=t; if(!t) return;
     const r=hit.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
