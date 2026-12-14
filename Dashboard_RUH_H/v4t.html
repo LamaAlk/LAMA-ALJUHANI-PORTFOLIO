@@ -1491,7 +1491,7 @@ function drawLogos(){
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) if(d.dens) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} }
   // map: 20 % smaller than before, in the middle band between the two badge columns, tilted back a little (perspective)
   const h3b=D4?(()=>{ const h=box.parentElement&&box.parentElement.querySelector('.h3t'); return h?h.getBoundingClientRect().bottom-box.getBoundingClientRect().top:H*0.15; })():0;
-  const top=D4?h3b+H*0.1:H*0.15, side=D4?W*0.21:Math.min(330,W*0.24), aw=W-2*side, ah=H-top-(D4?H*0.18:H*0.06), sc=0.8*Math.min(aw/(x1-x0),ah/(z1-z0)), mw=(x1-x0)*sc, mh=(z1-z0)*sc;
+  const top=D4?h3b+H*0.075:H*0.15, side=D4?W*0.2:Math.min(330,W*0.24), aw=W-2*side, ah=H-top-(D4?H*0.135:H*0.06), sc=(D4?0.94:0.8)*Math.min(aw/(x1-x0),ah/(z1-z0)), mw=(x1-x0)*sc, mh=(z1-z0)*sc;
   const cx=W/2, cy=top+ah/2+4, T=THREE.MathUtils.degToRad(32), Fp=1500;
   const P=(x,z)=>{ const u=(x-x0)*sc-mw/2, v=(z-z0)*sc-mh/2, k=Fp/(Fp-v*Math.sin(T)); return [cx+u*k, cy+v*Math.cos(T)*k]; };
   const pth=d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2){const [a,b]=P(r[i],r[i+1]); q+=(i?'L':'M')+a.toFixed(1)+' '+b.toFixed(1);} return q+'Z';}).join('')).join('');
