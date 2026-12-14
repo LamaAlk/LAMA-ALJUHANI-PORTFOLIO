@@ -435,7 +435,7 @@
   html.d4.dk #d4 .d4sq{filter:drop-shadow(0 0 16px rgba(25,230,240,.22))}
   html.d4.dk #d4 .d4sq :is(.ttl,.rng){background:rgba(6,18,26,.82)!important;color:#19e6f0!important;box-shadow:none!important;text-shadow:0 0 8px rgba(25,230,240,.6)}
   /* bottom map slabs: neon thickness and glow */
-  html.d4.dk #d4 #p2cards .sla > canvas.thk{filter:brightness(.36) sepia(1) hue-rotate(150deg) saturate(3.4)}
+  html.d4.dk #d4 #p2cards .sla > canvas.thk{filter:brightness(.2) sepia(1) hue-rotate(150deg) saturate(2.4)}
   html.d4.dk #d4 #p2cards .sla{filter:drop-shadow(0 0 10px rgba(25,230,240,.28))}
   html.d4.dk #d4 #p2cards .pk :is(span,div,b){color:#9fc4cf!important}
   html.d4.dk #d4 #p2cards .ov text{fill:#cfe9f0!important;stroke:#06121a!important}
@@ -926,7 +926,7 @@ const WAX=(sh,o={},role=0)=>{ sh.uniforms.uNeon=NEON; sh.uniforms.uTime=UT;   //
    #else
      float nh=clamp(nY/0.05,0.0,1.0);
      float nw=smoothstep(0.8,0.97,fract(nY/0.0042))*(1.0-wUp)*step(0.003,nY);
-     vec3 nc=vec3(0.02,0.06,0.08)*(0.55+0.9*nL)+nC*(0.04+0.12*nh)*(1.0-wUp)+nC*wR*0.32+vec3(0.025,0.09,0.11)*wUp+nC*nw*0.09+nC*nSw*0.28*(0.4+0.6*nh);
+     vec3 nc=vec3(0.012,0.035,0.048)*(0.5+0.8*nL)+nC*(0.022+0.075*nh)*(1.0-wUp)+nC*wR*0.26+vec3(0.012,0.042,0.055)*wUp+nC*nw*0.12+nC*nSw*0.3*(0.4+0.6*nh);
    #endif
      outgoingLight=nc;
    }
@@ -1105,7 +1105,7 @@ const cLow=new THREE.Color(0xe2e1e6), cHigh=new THREE.Color(0xeebfb9), cNo=new T
       sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNeon; uniform float uTime; varying vec3 vGW;').replace('#include <opaque_fragment>',`if(uNeon>0.5){ vec3 nC=vec3(0.098,0.902,0.941); float nL=dot(outgoingLight,vec3(0.299,0.587,0.114));
         vec2 g1=abs(fract(vGW.xz)-0.5); float l1=smoothstep(0.475,0.5,max(g1.x,g1.y)); vec2 g5=abs(fract(vGW.xz/5.0)-0.5); float l5=smoothstep(0.494,0.5,max(g5.x,g5.y));
         float sw=exp(-pow((vGW.x-(mod(uTime*4.0,180.0)-90.0))/1.6,2.0));
-        outgoingLight=mix(vec3(0.012,0.04,0.055),vec3(0.03,0.13,0.16),nL)+vColor.rgb*0.05+nC*l1*0.07+nC*l5*0.16+nC*sw*0.18; }
+        outgoingLight=mix(vec3(0.006,0.02,0.03),vec3(0.014,0.055,0.07),nL)+vColor.rgb*0.03+nC*l1*0.05+nC*l5*0.12+nC*sw*0.14; }
       #include <opaque_fragment>`); };
     mm.customProgramCacheKey=()=>'disNeon';
     disMesh=new THREE.Mesh(mg,mm); disMesh.position.y=0.004; disMesh.receiveShadow=true; disMesh.userData.c0=c0; scene.add(disMesh); DIS.push(disMesh); DPARTS.length=0; }
@@ -1653,7 +1653,7 @@ function d4Count(){ for(const id of ['d4n1','d4n2','d4n3']){ const el=$(id); if(
 function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark; NEON.value=dark?1:0;
   if(!TH.bg){ TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.gc=groundMesh.material.color.clone(); TH.bi=BLOOM.intensity; TH.bt=BLOOM.luminanceMaterial?BLOOM.luminanceMaterial.threshold:0.9; }
   const bg=dark?new THREE.Color(NBG):TH.bg; scene.background=bg.clone(); scene.fog.color.copy(dark?bg:TH.fog);
-  BLOOM.intensity=dark?1.5:TH.bi; if(BLOOM.luminanceMaterial) BLOOM.luminanceMaterial.threshold=dark?0.42:TH.bt;
+  BLOOM.intensity=dark?1.5:TH.bi; if(BLOOM.luminanceMaterial) BLOOM.luminanceMaterial.threshold=dark?0.5:TH.bt;
   groundMesh.material.vertexColors=false; groundMesh.material.color.copy(dark?bg:TH.gc); groundMesh.material.needsUpdate=true;
   if(dark) neonBuild(); for(const o of NX.beams.concat(NX.rings)) o.visible=dark;
   if(D4C.disc){ const rim=D4C.disc.children[0], rm=rim.material, cap=D4C.disc.children[1].material;
