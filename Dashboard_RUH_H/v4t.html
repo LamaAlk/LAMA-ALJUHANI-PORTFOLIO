@@ -1217,16 +1217,16 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   for(const f of FACF){ Q[qOf(f.x,f.z)].n++; }
   for(const d of DG){ if(!inF(d)||!d.pop) continue; const q=Q[qOf(d._c[0],d._c[1])]; q.pop+=d.pop; q.a+=d.a||0; }
   const ZC={'نطاق الشمال':'#4fbf6e','نطاق الشرق':'#93b04a','نطاق الوسط':'#9fd8c6','نطاق الجنوب':'#2f9e7d','نطاق الغرب':'#a9cf8a'};
-  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=P5S(), X=x=>(x-KT.x)*S, Y=z=>(z-KT.z)*S;   // the map is drawn 150 px wide
+  const R=Math.ceil(Math.max(KT.x-MMB.x0,MMB.x1-KT.x,KT.z-MMB.z0,MMB.z1-KT.z)/5)*5+2, step=5, S=D4?102/(MMB.z1-MMB.z0):P5S(), ox=D4?-((MMB.x0+MMB.x1)/2-KT.x)*S:0, oy=D4?-((MMB.z0+MMB.z1)/2-KT.z)*S:0, X=x=>(x-KT.x)*S+ox, Y=z=>(z-KT.z)*S+oy;   /* one-screen board: the region fills the cross from arrow tip to arrow tip */   // the map is drawn 150 px wide
   const MR='#5a2323', GN='#1f5a2e';
-  let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="q5c"><rect x="-50" y="-50" width="100" height="100"/></clipPath></defs><g clip-path="url(#q5c)">`;
-  for(let k=-Math.ceil(50/(step*S))*step;k*S<=50;k+=step){ const v=(k*S).toFixed(2); g+=`<line x1="${v}" y1="-50" x2="${v}" y2="50" stroke="#b9bcc4" stroke-width=".22"/><line x1="-50" y1="${v}" x2="50" y2="${v}" stroke="#b9bcc4" stroke-width=".22"/>`; }
+  let g=`<svg viewBox="-54 -54 108 108" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="q5c"><rect x="${D4?-54:-50}" y="${D4?-54:-50}" width="${D4?108:100}" height="${D4?108:100}"/></clipPath></defs><g clip-path="url(#q5c)">`;
+  for(let k=-Math.ceil(50/(step*S))*step;k*S<=50;k+=step){ const v=(k*S).toFixed(2); const vx0=(k*S+ox).toFixed(2), vy0=(k*S+oy).toFixed(2); g+=`<line x1="${vx0}" y1="-50" x2="${vx0}" y2="50" stroke="#b9bcc4" stroke-width=".22"/><line x1="-50" y1="${vy0}" x2="50" y2="${vy0}" stroke="#b9bcc4" stroke-width=".22"/>`; }
   // the region coloured by its five ranges (no inner district lines)
   g+=DG.map(d=>{const c=ZC[d.z]||'#cfd3d8'; return `<path d="${d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2) q+=(i?'L':'M')+X(r[i]).toFixed(2)+' '+Y(r[i+1]).toFixed(2); return q+'Z';}).join('')).join('')}" fill="${c}" stroke="${c}" stroke-width=".35" fill-rule="evenodd" opacity="${inF(d)?0.45:0.15}"><title>${d.n} · ${d.z}</title></path>`;}).join('');
   g+=`</g>`;
   // axes: east–west in maroon (population density), north–south in green, arrowheads at both ends
-  g+=`<line x1="-51" y1="0" x2="51" y2="0" stroke="${MR}" stroke-width=".8"/><path d="M53 0l-4-2v4zM-53 0l4-2v4z" fill="${MR}"/>`;
-  g+=`<line x1="0" y1="-49" x2="0" y2="49" stroke="${GN}" stroke-width=".8"/><path d="M0 -51l-2 4h4zM0 51l-2-4h4z" fill="${GN}"/>`;
+  g+=`<g transform="translate(0 ${oy.toFixed(2)})"><line x1="-51" y1="0" x2="51" y2="0" stroke="${MR}" stroke-width=".8"/><path d="M53 0l-4-2v4zM-53 0l4-2v4z" fill="${MR}"/></g>`;
+  g+=`<g transform="translate(${ox.toFixed(2)} 0)"><line x1="0" y1="-49" x2="0" y2="49" stroke="${GN}" stroke-width=".8"/><path d="M0 -51l-2 4h4zM0 51l-2-4h4z" fill="${GN}"/></g>`;
   g+=`<g style="font:600 ${(F*1.3).toFixed(2)}px Alexandria,sans-serif;fill:#1d2130" text-anchor="middle"><text x="0" y="-52.5" dy="0">ش</text><text x="0" y="56">ج</text><text x="50.5" y="${(+F*1.3+3).toFixed(2)}">ق</text><text x="-50.5" y="${(+F*1.3+3).toFixed(2)}">غ</text></g>`;
   // every health facility: a 0.8 km buffer and a dot — red where services crowd together, white/grey where a service stands alone
   if(!FAC[0].nb){ const cell=new Map(), K=0.8, key=(i,j)=>i+','+j; FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/K),Math.floor(f.z/K)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
@@ -1239,10 +1239,10 @@ function drawP5(){ const el=$('p5'), Q=QN.map(()=>({n:0,pop:0,a:0})), bx=el.quer
   // direction of health-service density: resultant pull of the facilities, drawn from the centre
   let vx=0,vz=0,ws=0; for(const f of FACF){ const dx=f.x-KT.x, dz=f.z-KT.z, L=Math.hypot(dx,dz)||1; vx+=dx/L; vz+=dz/L; ws++; }
   if(ws){ const m=Math.hypot(vx,vz)/ws, ux=vx/Math.hypot(vx,vz), uz=vz/Math.hypot(vx,vz), len=12+26*Math.min(1,m*2.2), ex=ux*len, ez=uz*len, ang=Math.atan2(ez,ex)*180/Math.PI;
-    g+=`<line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`; }
+    g+=`<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)})"><line x1="0" y1="0" x2="${ex.toFixed(2)}" y2="${ez.toFixed(2)}" stroke="${MR}" stroke-width="2" stroke-linecap="round"/><path d="M0 -3.4L6.5 0L0 3.4z" fill="${MR}" transform="translate(${ex.toFixed(2)} ${ez.toFixed(2)}) rotate(${ang.toFixed(1)})"/></g>`; }
   // facility count in each direction (quadrant around King Salman Park)
   { const P=[[1,-1],[-1,-1],[-1,1],[1,1]], fs=+F; g+=`<g style="font-family:Alexandria,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:${(fs*.32).toFixed(2)}px;stroke-linejoin:round" text-anchor="middle">`+Q.map((q,k)=>{ const x=P[k][0]*37, y=P[k][1]*(P[k][1]<0?41:37); return `<text x="${x}" y="${y}" style="font-weight:800;font-size:${(fs*1.55).toFixed(2)}px;fill:#1d2130">${fmt(q.n)}</text><text x="${x}" y="${(y+fs*1.15).toFixed(2)}" style="font-weight:500;font-size:${(fs*.85).toFixed(2)}px;fill:#3c4150">${QN[k]}</text>`; }).join('')+`</g>`; }
-  g+=`<circle r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
+  g+=`<circle cx="${ox.toFixed(2)}" cy="${oy.toFixed(2)}" r="2.6" fill="#00b050" stroke="#fff" stroke-width=".9"/></svg>`;
   bx.innerHTML=g;
   const ord=Q.map((q,k)=>({...q,k})).sort((a,b)=>b.n-a.n), top=ord[0], ntot=FACF.length||1;
   const sw=c=>`<i style="display:inline-block;width:16px;height:11px;background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);vertical-align:-2px;margin-inline-start:6px"></i>`;
@@ -1496,7 +1496,7 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02*1.3;   /* big map 30% larger */
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
   const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-14-255)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
-const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
+window.__D4C=0; const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0}; window.__D4C=D4C; window.__T=THREE; window.__scene=()=>scene;
 function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
