@@ -352,6 +352,38 @@
   body.p4 #clCap{opacity:1;transform:translateY(-50%);pointer-events:auto}
   #clCap{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:0!important}   /* the panel is part of the page: no box */
   body.p4, body.p4 #win, body.p4 #map{background:#fff!important}
+
+  /* ===================== POSTER MODE (v3): one long page instead of side-by-side slides ===================== */
+  html.poster, html.poster body{height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;background:#fff}
+  html.poster #sc1{display:none!important} html.poster #dots, html.poster #hdr{display:none!important}
+  html.poster #sc3{position:static!important;transform:none!important;height:auto!important}
+  #poster{display:none}
+  html.poster #poster{display:block;direction:rtl;--vh:calc(var(--bh,860px) / 100)}
+  html.poster .band{position:relative;height:var(--bh,860px);overflow:hidden;background:#fff}
+  html.poster .slot{position:absolute;overflow:hidden}
+  html.poster .slot > img.snap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  html.poster .slot > #map{position:absolute!important;inset:0!important;background:transparent}
+  html.poster #map :is(.fade,#frost,#frostX,#glowR,#glowL,#vrow,#kpi,#hint,#zc,#zlab,#satc,#cctl,#poplab,#node,#ln,#lnEnd,.col){display:none!important}
+  /* band 1: a small map beside the title */
+  html.poster .b1 .slot{left:3%;top:8%;bottom:8%;width:50%}
+  html.poster .b1 #intro{position:absolute!important;right:0;top:0;bottom:0;width:44%!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
+  html.poster .b1 #intro::before{display:none}
+  /* band 2: the map in the middle, the four shape cards beside it, the statistics cards below */
+  html.poster .b2{height:calc(var(--bh,860px) * 1.55)}
+  html.poster .b2 .slot{left:22%;right:22%;top:0;height:calc(var(--bh,860px) * .96)}
+  html.poster .b2 #p2cards{display:block!important;position:absolute;left:0;right:0;top:0;height:var(--bh,860px);z-index:6;pointer-events:none}
+  html.poster .b2 #p2cards .c2{opacity:1!important;transform:none!important;height:calc(var(--vh) * 46)}
+  html.poster .b2 #c2dir{left:1.2%;top:calc(var(--vh) * 3)} html.poster .b2 #c2den{left:1.2%;bottom:calc(var(--vh) * 2)}
+  html.poster .b2 #c2mun{right:1.2%!important;top:calc(var(--vh) * 3)} html.poster .b2 #c2rng{right:1.2%!important;bottom:calc(var(--vh) * 2)}
+  html.poster .b2 .sts{position:absolute;left:3%;right:3%;top:calc(var(--bh,860px) * 1.0);height:calc(var(--bh,860px) * .5);display:flex;gap:14px;direction:rtl}
+  html.poster .b2 .sts .pn{flex:1 1 0!important;display:flex!important;min-width:0;height:100%}
+  /* band 3: the clusters map (arch shape) with its panel */
+  html.poster .b3 .slot{left:0;top:0;bottom:0;width:640px;-webkit-mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat;mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat}
+  html.poster .b3 #clCap{position:absolute!important;left:640px!important;right:40px!important;top:50%!important;max-height:calc(var(--bh,860px) - 40px)!important;opacity:1!important;transform:translateY(-50%)!important;pointer-events:auto!important}
+  /* band 4: the large hospitals */
+  html.poster .b4 .win3{position:absolute!important;inset:0!important;right:0!important}
+  html.poster .b4 .h3t{padding:calc(var(--vh) * 3) clamp(24px,3vw,50px) 0} html.poster .b4 .clus{padding:var(--vh) 2vw calc(var(--vh) * 3)}
+  html.poster .b4 .col4{top:calc(var(--vh) * 13)} html.poster .b4 .leg4{bottom:calc(var(--vh) * 7)} html.poster .b4 .leg3{bottom:calc(var(--vh) * 4)}
   #clCap .hd{display:flex;justify-content:space-between;align-items:center} #clCap .t{font-size:12px;color:#5b6b67;font-weight:600}
   #clCap .nav{display:flex;gap:6px;direction:ltr} #clCap .nav button{width:28px;height:28px;border-radius:8px;border:1px solid #cfe0da;background:#fff;color:#084439;font-size:14px;cursor:pointer}
   #clCap .n{font-size:24px;font-weight:800;color:#084439;line-height:1.2} #clCap .d{font-size:12.5px;color:#284a44;line-height:1.6}
@@ -897,7 +929,7 @@ BUF.forEach((b,i)=>{ const m=new THREE.Matrix4().compose(new THREE.Vector3(b.x,b
 bufMesh.renderOrder=1; bufMesh.computeBoundingSphere(); scene.add(bufMesh); window.__BUF=BUF.map(b=>({x:b.x,z:b.z,r:b.r,s:b.s,code:b.code}));   /* for the vector export */
 window.__dbg={get cam(){return cam}, get controls(){return controls}, scene, G, THREE};
 // health-service clusters: facilities within a 10-minute walk (≈ 0.8 km) are joined — minimum spanning tree inside each cluster, so the network reads clean
-const WALK=0.3, CL_MAX=4, CL_E=(()=>{   /* a cluster: at most 4 health facilities inside one block (≈300 m) of the same district */ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
+const WALK=1.0, CL_MAX=4, CL_E=(()=>{   /* a cluster: at most 4 health facilities of one district; it breaks where the next one is more than 1000 m away */ const n=FAC.length, E=[], cell=new Map(), key=(i,j)=>i+','+j;
   FAC.forEach((f,i)=>{ const k=key(Math.floor(f.x/WALK),Math.floor(f.z/WALK)); (cell.get(k)||cell.set(k,[]).get(k)).push(i); });
   FAC.forEach((f,i)=>{ const cx=Math.floor(f.x/WALK), cz=Math.floor(f.z/WALK);
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(const j of cell.get(key(cx+a,cz+b))||[]) if(j>i){ const d=Math.hypot(FAC[j].x-f.x,FAC[j].z-f.z); if(d<=WALK&&d>0.005) E.push([d,i,j]); } });
@@ -1116,7 +1148,7 @@ function drawWelfare(){ const st=new Map(), get=d=>{let o=st.get(d); if(!o){o={d
   const sec=(title,sub,list,val,txt,col)=>{ const top=list.filter(o=>val(o)>0).sort((a,b)=>val(b)-val(a)).slice(0,3), mx=top.length?val(top[0]):1;
     return `<div class="ws"><h6>${title}<small>${sub}</small></h6>${top.length?top.map(o=>`<div class="wr" data-d="${DG.indexOf(o.d)}"><span>${o.d.n}</span><i style="width:${(100*val(o)/mx).toFixed(0)}%;background:linear-gradient(to left,${col},${col}66)"></i><b>${txt(o)}</b></div>`).join(''):'<div class="wr"><span style="color:#8a8fae">لا توجد بيانات</span></div>'}</div>`; };
   $('pW').querySelector('.wl').innerHTML=
-    sec('رفاهية الوصول','منشآت داخل عناقيد (٤ كحد أقصى في مربع سكني واحد)',L,o=>o.cl,o=>fmt(o.cl)+' منشأة',C.gov)+
+    sec('رفاهية الوصول','منشآت داخل عناقيد (٤ كحد أقصى، والبعد بينها ≤ ١٠٠٠ م)',L,o=>o.cl,o=>fmt(o.cl)+' منشأة',C.gov)+
     sec('رفاهية التكامل','كثرة الخدمات × تنوعها',L,o=>o.n*o.cats.size/6,o=>`${fmt(o.n)} · ${o.cats.size} أصناف`,C.org)+
     sec('رفاهية السعة','أسرّة لكل 1,000 نسمة',L.filter(o=>o.d.pop),o=>o.beds/o.d.pop*1000,o=>(o.beds/o.d.pop*1000).toFixed(1)+' سرير',C.prv); }
 $('pW').addEventListener('click',e=>{ const r=e.target.closest('.wr[data-d]'); if(!r) return; const d=DG[+r.dataset.d];
@@ -1311,7 +1343,42 @@ function snapshot(){
 }
 $('t1').textContent=fmt(NT); $('t2').textContent=fmt(BEDS);
 prog('warm',1,'جاهز');
-const LD=$('load'); LD.classList.add('out'); setTimeout(()=>LD.remove(),1000);
+
+/* ---------- POSTER MODE: the dashboard laid out as one long page (one renderer; the live map moves to the band in view, the other bands show its last picture) ---------- */
+const POSTER=document.documentElement.dataset.poster==='1'||/[?&]poster\b/.test(location.search);
+let posterSnap=null;
+async function posterInit(){ window.__poster=true;
+  const H=document.documentElement; H.classList.add('poster');
+  const bh=Math.max(720,Math.round((EMBED?(()=>{ try{ return parent.innerHeight; }catch(_){ return innerHeight; } })():innerHeight)));
+  const P=document.createElement('main'); P.id='poster'; P.style.setProperty('--bh',bh+'px');
+  P.innerHTML='<section class="band b1" data-p="0"><div class="slot"><img class="snap" alt=""></div></section>'+
+    '<section class="band b2" data-p="1"><div class="slot"><img class="snap" alt=""></div><div class="sts"></div></section>'+
+    '<section class="band b3" data-p="4"><div class="slot"><img class="snap" alt=""></div></section>'+
+    '<section class="band b4" data-p="3"></section>';
+  document.body.prepend(P);
+  const B=[...P.querySelectorAll('.band')], slot=b=>b.querySelector('.slot');
+  B[0].appendChild($('intro')); B[1].appendChild($('p2cards')); B[2].appendChild($('clCap')); B[3].appendChild(document.querySelector('.win3'));
+  for(const id of ['p3','p4','p1','pW']) B[1].querySelector('.sts').appendChild($(id));
+  document.body.classList.add('pv'); controls.enableZoom=false;
+  const put=b=>{ slot(b).appendChild(mapEl); resize(); };
+  const snap=b=>{ composer.render(0.016); const im=slot(b).querySelector('img.snap'); try{ im.src=renderer.domElement.toDataURL('image/jpeg',0.86); }catch(_){ } };
+  const setBuf=p=>{ bufMesh.visible=window.__bufOn!==false&&p!==1&&p!==4; };
+  /* pictures for every map band, made once while the loader is still up */
+  put(B[1]); PAGE=1; window.__pg=1; setHold(true); viewOff=viewOffT=0; cam.clearViewOffset(); fly(holdView(),true); setBuf(1); controls.update(); snap(B[1]);
+  put(B[2]); PAGE=4; window.__pg=4; setHold(false); clusterShow(true); if(anim){ cam.position.copy(anim.to.pos); controls.target.copy(anim.to.tgt); anim=null; } controls.update(); setBuf(4); snap(B[2]);
+  clusterShow(false);
+  put(B[0]); PAGE=0; window.__pg=0; fly(introView(),true); viewOff=viewOffT=0; cam.clearViewOffset(); setBuf(0); controls.update(); snap(B[0]);
+  drawAll(); drawLogos(); p2fit&&p2fit();
+  /* the band nearest the middle of the screen gets the live map */
+  let cur=B[0];
+  const pick=()=>{ let best=null, bd=1e9; const vh=(()=>{ try{ return EMBED?parent.innerHeight:innerHeight; }catch(_){ return innerHeight; } })();
+    for(const b of B){ if(b.dataset.p==='3') continue; const r=b.getBoundingClientRect(); let top=r.top; if(EMBED){ try{ top+=frameElement.getBoundingClientRect().top; }catch(_){ } } const d=Math.abs(top+Math.min(r.height,vh)/2-vh/2); if(d<bd){ bd=d; best=b; } }
+    if(best&&best!==cur){ posterSnap=cur; const nb=best; requestAnimationFrame(()=>{ put(nb); goPage(+nb.dataset.p); viewOffT=0; }); cur=nb; } };
+  addEventListener('scroll',pick,{passive:true}); if(EMBED){ try{ parent.addEventListener('scroll',pick,{passive:true}); }catch(_){ } }
+  const tell=()=>{ if(EMBED){ try{ parent.postMessage({lxDash:'height',h:P.scrollHeight},'*'); }catch(_){ } } };
+  tell(); new ResizeObserver(tell).observe(P);
+}
+const LD=$('load'); if(POSTER){ setTimeout(async()=>{ try{ await posterInit(); }catch(e){ console.error('poster',e); } LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); },0); } else { LD.classList.add('out'); setTimeout(()=>LD.remove(),1000); }
 // replay the chart animations at reveal
 setTimeout(()=>drawAll(),250);
 
@@ -1494,7 +1561,7 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
 const ORDER=[0,1,2,4,3];   /* clusters come before the last page */
 const EMBED=window.parent!==window;   /* shown inside Lama's profile page */
-function goStep(d){ const i=ORDER.indexOf(PAGE)+d; if(i>=0&&i<ORDER.length) goPage(ORDER[i]);
+function goStep(d){ if(window.__poster) return; const i=ORDER.indexOf(PAGE)+d; if(i>=0&&i<ORDER.length) goPage(ORDER[i]);
   else if(EMBED){ try{ parent.postMessage({lxDash:'scroll',dir:d},'*'); }catch(_){ } } }   /* past the first/last page: hand the scroll back to the profile page */
 function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; window.__pg=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
@@ -1729,7 +1796,7 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   $('clCats').innerHTML=cs.slice(0,6).map(([n,v])=>`<div><span>${n}</span><i style="width:${(100*v/cm).toFixed(0)}%"></i><b>${v}</b></div>`).join('');
   const top=[...g].sort((a,b)=>(FAC[b].c===3)-(FAC[a].c===3)||(FAC[b].b||0)-(FAC[a].b||0)).slice(0,16);
   $('clList').innerHTML=top.map(i=>`<span title="${FAC[i].n}">${FAC[i].n} <em>· ${FCATS[FAC[i].c]}</em></span>`).join('');
-  $('clCap').querySelector('.s').textContent='العنقود: حتى ٤ منشآت صحية داخل مربع سكني واحد من الحي (≈300 م)، والخطوط تصل بينها من سطح إلى سطح';
+  $('clCap').querySelector('.s').textContent='العنقود: حتى ٤ منشآت صحية في الحي نفسه، وينقطع إذا زاد البعد بين المنشأة والتالية عن ١٠٠٠ م، والخطوط تصل بينها من سطح إلى سطح';
   viewOffT=clusterOffset(); clIdx++; if(!clPaused) clTimers.push(setTimeout(clusterStep,9000)); }
 /* user zoom input (wheel on the map, zoom buttons/slider) → the zoom-level label may show */
 { const mark=()=>{ window.__zu=performance.now(); }; canvas.addEventListener('wheel',mark,{passive:true}); canvas.addEventListener('pointerdown',mark);
@@ -1763,7 +1830,7 @@ renderer.setAnimationLoop(()=>{ const __t0=performance.now();
   const now=performance.now(), dt=Math.min(0.1,(now-lastT)/1000); lastT=now; if(PAGE===1||PAGE===2) idleCam(now,dt); applyViewOff();
   if(anim){const t=Math.min(1,(performance.now()-anim.t0)/anim.ms), k=ease(t);
     cam.position.lerpVectors(anim.from.pos,anim.to.pos,k); controls.target.lerpVectors(anim.from.tgt,anim.to.tgt,k); if(t>=1) anim=null;}
-  controls.update(); if(PAGE!==0&&!anim) tiltByDistance(); guardKAFD(); fitSun(); scene.fog.density=baseFog*Math.min(1,90/cam.position.distanceTo(controls.target)); composer.render(); perfFrame(__t0); updateLead(); updatePop(now); updZoomUI();
+  controls.update(); if(PAGE!==0&&!anim) tiltByDistance(); guardKAFD(); fitSun(); scene.fog.density=baseFog*Math.min(1,90/cam.position.distanceTo(controls.target)); composer.render(); if(posterSnap){ const im=posterSnap.querySelector('.slot img.snap'); try{ im.src=renderer.domElement.toDataURL('image/jpeg',0.86); }catch(_){ } posterSnap=null; } perfFrame(__t0); updateLead(); updatePop(now); updZoomUI();
 });
 </script>
 </body>
