@@ -718,6 +718,13 @@ html body #page-3d .al-fin{ padding-block:var(--s-9) }
 .ds-cbox li{font-size:var(--fs-sm); line-height:var(--lh-ui); color:var(--ds-ink); padding-inline-start:var(--s-4); position:relative}
 .ds-cbox li::before{content:""; position:absolute; inset-inline-start:0; top:.55em; width:6px; height:6px; border-radius:50%; background:var(--ds-accent)}
 @media (max-width:900px){ .ds-cert-grid{grid-template-columns:1fr} }
+
+/* tool tiles: two-letter marks on light tones from grey to mint */
+.ds-tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:var(--s-3); margin:0; padding:0; list-style:none}
+.ds-tiles li{display:grid; gap:var(--s-1); justify-items:center; text-align:center}
+.ds-tiles .tl{display:grid; place-items:center; width:56px; height:56px; border-radius:var(--r-md); font-family:var(--en); font-size:22px; font-weight:var(--fw-medium); letter-spacing:-.02em; color:#0f1b17;
+  background:color-mix(in srgb,#d7dcd9 calc((1 - var(--t,0)) * 100%),#b9f0dc)}
+.ds-tiles .tn{font-size:var(--fs-xs); line-height:var(--lh-ui); color:var(--ds-muted)}
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -889,7 +896,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   <div class="ds-cols">
     <section class="ds-col">
       <h2>GIS</h2>
-      <ul class="ds-chips chips-tools"><li>ArcGIS Pro</li><li>ArcGIS</li><li>Esri Portal</li><li>MapInfo</li><li>Python · ArcPy</li></ul>
+      <ul class="ds-tiles"><li style="--t:0.00"><span class="tl">Ap</span><span class="tn">ArcGIS Pro</span></li><li style="--t:0.25"><span class="tl">Ar</span><span class="tn">ArcGIS</span></li><li style="--t:0.50"><span class="tl">Ep</span><span class="tn">Esri Portal</span></li><li style="--t:0.75"><span class="tl">Mi</span><span class="tn">MapInfo</span></li><li style="--t:1.00"><span class="tl">Py</span><span class="tn">Python · ArcPy</span></li></ul>
       <ul class="sk">
         <li><span class="ds-en">Geodatabase design from business requirements</span><span class="ds-ar">تصميم قواعد البيانات الجغرافية من متطلبات العمل</span></li>
         <li><span class="ds-en">Spatial data creation, conversion and extraction</span><span class="ds-ar">إنشاء البيانات المكانية وتحويلها واستخراجها</span></li>
@@ -901,7 +908,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 
     <section class="ds-col">
       <h2><span class="ds-en">Data and BI</span><span class="ds-ar">البيانات وذكاء الأعمال</span></h2>
-      <ul class="ds-chips chips-tools"><li>Power BI</li><li>Excel</li><li>DAX</li><li>Power Query</li><li>SQL</li></ul>
+      <ul class="ds-tiles"><li style="--t:0.00"><span class="tl">Pb</span><span class="tn">Power BI</span></li><li style="--t:0.25"><span class="tl">Ex</span><span class="tn">Excel</span></li><li style="--t:0.50"><span class="tl">Dx</span><span class="tn">DAX</span></li><li style="--t:0.75"><span class="tl">Pq</span><span class="tn">Power Query</span></li><li style="--t:1.00"><span class="tl">Sq</span><span class="tn">SQL</span></li></ul>
       <ul class="sk">
         <li><span class="ds-en">Cleaning and structuring data</span><span class="ds-ar">تنظيف البيانات وهيكلتها</span></li>
         <li><span class="ds-en">Data models and calculations in DAX</span><span class="ds-ar">نماذج البيانات والحسابات بلغة DAX</span></li>
@@ -913,7 +920,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 
     <section class="ds-col">
       <h2><span class="ds-en">3D</span><span class="ds-ar">ثلاثي الأبعاد</span></h2>
-      <ul class="ds-chips chips-tools"><li>Blender</li><li>ZBrush</li><li>Cinema 4D</li></ul>
+      <ul class="ds-tiles"><li style="--t:0.00"><span class="tl">Bl</span><span class="tn">Blender</span></li><li style="--t:0.50"><span class="tl">Zb</span><span class="tn">ZBrush</span></li><li style="--t:1.00"><span class="tl">C4</span><span class="tn">Cinema 4D</span></li></ul>
       <ul class="sk">
         <li><span class="ds-en">Modeling and digital sculpting</span><span class="ds-ar">النمذجة والنحت الرقمي</span></li>
         <li><span class="ds-en">Texturing, shading and rendering</span><span class="ds-ar">الخامات والتظليل والريندر</span></li>
@@ -924,7 +931,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 
     <section class="ds-col">
       <h2><span class="ds-en">Design and presentation</span><span class="ds-ar">التصميم والعرض</span></h2>
-      <ul class="ds-chips chips-tools"><li>PowerPoint</li><li>Photoshop</li><li>Illustrator</li></ul>
+      <ul class="ds-tiles"><li style="--t:0.00"><span class="tl">Pp</span><span class="tn">PowerPoint</span></li><li style="--t:0.50"><span class="tl">Ps</span><span class="tn">Photoshop</span></li><li style="--t:1.00"><span class="tl">Ai</span><span class="tn">Illustrator</span></li></ul>
       <ul class="sk">
         <li><span class="ds-en">Presentation design</span><span class="ds-ar">تصميم العروض</span></li>
         <li><span class="ds-en">Report formatting</span><span class="ds-ar">تنسيق التقارير</span></li>
