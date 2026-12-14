@@ -389,6 +389,16 @@
   html.d4 #d4p2 .col4{top:calc(var(--vh) * 13)} html.d4 #d4p2 .leg4{bottom:calc(var(--vh) * 7)} html.d4 #d4p2 .leg3{bottom:calc(var(--vh) * 4)}
   html.d4 #d4 .d4h .ck{display:none!important}
   html.d4 #load{display:none!important}
+  html.d4 #d4p2 .col4{display:none!important}
+  html.d4 #d4p2 .lb5{position:absolute;z-index:2;pointer-events:auto;cursor:default}
+  html.d4 #d4p2 .clus:not(.rg5) .lb5{visibility:hidden} html.d4 #d4p2 .lb5{left:0;top:0;width:max-content}
+  html.d4 #d4p2 .leg4{bottom:6px!important;width:min(86%,760px)} html.d4 #d4p2 .lb5 .bd{border-radius:50%;background:#fff;border:2px solid;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 12px -6px rgba(0,0,0,.35)} html.d4 #d4p2 .lb5 .bd img{width:76%;height:76%;object-fit:contain}
+  html.d4 #d4p2 .lb5.nm{max-width:9.5em;text-align:center} html.d4 #d4p2 .lb5.nm b{display:block;font:600 10.5px/1.25 Alexandria,sans-serif;color:#2b2f3c} html.d4 #d4p2 .lb5.nm b::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--c);margin:0 4px;vertical-align:middle}
+  html.d4.dk #d4p2 .lb5.nm b{color:#effdff;text-shadow:0 0 8px rgba(25,230,240,.45)} html.d4.dk #d4p2 .lb5 .bd{background:#0a1e28!important;box-shadow:0 0 12px rgba(25,230,240,.35)}
+  html.d4 #d4p2 .hflt{pointer-events:auto;display:flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;color:#5b6b67}
+  html.d4 #d4p2 .hflt span{margin-inline-end:4px} html.d4 #d4p2 .hflt button{font:600 10px/1 Alexandria,sans-serif;padding:4px 9px;border:0;border-radius:999px;background:rgba(8,68,57,.08);color:#084439;cursor:pointer}
+  html.d4 #d4p2 .hflt button.on{background:#084439;color:#fff}
+  html.d4.dk #d4p2 .hflt{color:#7fa9b5} html.d4.dk #d4p2 .hflt button{background:rgba(25,230,240,.1);color:#bfe9f0} html.d4.dk #d4p2 .hflt button.on{background:#19e6f0;color:#04121a;box-shadow:0 0 10px rgba(25,230,240,.6)}
   html.d4 #d4s{position:absolute;left:0;right:0;top:calc(var(--tp,0px) + var(--dh,100vh));height:var(--hs,0px);direction:rtl;isolation:isolate;background:#f0f0f0;box-sizing:border-box;padding:calc(var(--kk,.5) * 34px) 14px calc(var(--kk,.5) * 30px);font-size:max(9px,calc(var(--kk,.5) * 15px));color:#2b3a37}
   html.d4.dk #d4s{background:#000e17;color:#cfe9f0}
   html.d4 #d4s .sg{display:none}
@@ -1477,10 +1487,11 @@ const RAMP3=['#f3eeff','#d9c8ff','#b195ff','#8a5cf5','#6232d8','#3d138f'];
 const ramp3=t=>{ const f=Math.min(0.9999,Math.max(0,t))*(RAMP3.length-1), i=Math.floor(f); return '#'+new THREE.Color(RAMP3[i]).lerp(new THREE.Color(RAMP3[i+1]),f-i).getHexString(); };
 const HCLS=b=>b>=500?'A':b>=250?'B':b>=100?'C':'D';   // hospital class by bed capacity: A ≥500 · B 250–499 · C 100–249 · D <100
 function drawLogos(){
-  const box=document.querySelector('.clus'), W=box.clientWidth, H=box.clientHeight; if(W<50||H<50) return;
+  const box=document.querySelector('.clus'), W=box.clientWidth, H=box.clientHeight; if(W<50||H<50) return; let RG=null;
   let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(const d of DG) if(d.dens) for(const poly of d.p){ const r=poly[0]; for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);z0=Math.min(z0,r[i+1]);z1=Math.max(z1,r[i+1]);} }
   // map: 20 % smaller than before, in the middle band between the two badge columns, tilted back a little (perspective)
-  const top=H*0.15, side=Math.min(330,W*0.24), aw=W-2*side, ah=H-top-H*0.06, sc=0.8*Math.min(aw/(x1-x0),ah/(z1-z0)), mw=(x1-x0)*sc, mh=(z1-z0)*sc;
+  const h3b=D4?(()=>{ const h=box.parentElement&&box.parentElement.querySelector('.h3t'); return h?h.getBoundingClientRect().bottom-box.getBoundingClientRect().top:H*0.15; })():0;
+  const top=D4?h3b+H*0.075:H*0.15, side=D4?W*0.2:Math.min(330,W*0.24), aw=W-2*side, ah=H-top-(D4?H*0.135:H*0.06), sc=(D4?0.94:0.8)*Math.min(aw/(x1-x0),ah/(z1-z0)), mw=(x1-x0)*sc, mh=(z1-z0)*sc;
   const cx=W/2, cy=top+ah/2+4, T=THREE.MathUtils.degToRad(32), Fp=1500;
   const P=(x,z)=>{ const u=(x-x0)*sc-mw/2, v=(z-z0)*sc-mh/2, k=Fp/(Fp-v*Math.sin(T)); return [cx+u*k, cy+v*Math.cos(T)*k]; };
   const pth=d=>d.p.map(poly=>poly.map(r=>{let q='';for(let i=0;i<r.length;i+=2){const [a,b]=P(r[i],r[i+1]); q+=(i?'L':'M')+a.toFixed(1)+' '+b.toFixed(1);} return q+'Z';}).join('')).join('');
@@ -1500,6 +1511,21 @@ function drawLogos(){
   // badges: government on the right, private on the left, each tied to its location by a line
   const items=sec=>ALL.filter(x=>x.sector===sec&&hospInfo[x.code]).sort((a,b)=>b.beds-a.beds).slice(0,10).map(x=>{const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z); return {x,px,py};}).sort((a,b)=>HCLS(a.x.beds).localeCompare(HCLS(b.x.beds))||b.x.beds-a.x.beds);   // order: class A→D, then beds
   const mx=Math.max(...ALL.map(x=>x.beds)); let lines=`<svg viewBox="0 0 ${W} ${H}" style="pointer-events:none">`, html='';
+  if(D4){   /* one-screen board: the hospitals sit round the map on a ring — a logo if it has one, otherwise its name; small filter by class (placed after render, see ring5) */
+    const CL=window.__hcls||'all', gov=x=>x.sector==='حكومي', pool=ALL.filter(x=>hospInfo[x.code]&&(CL==='all'||HCLS(x.beds)===CL));
+    const L=CL==='all'?[...pool.filter(gov).sort((a,b)=>b.beds-a.beds).slice(0,10),...pool.filter(x=>!gov(x)).sort((a,b)=>b.beds-a.beds).slice(0,10)]:pool.sort((a,b)=>b.beds-a.beds).slice(0,20);
+    const kk=Math.max(0.55,Math.min(1.5,H/650)); RG=[];
+    { const ek=new Map(), K=(x,z)=>x.toFixed(3)+','+z.toFixed(3); for(const d of DG) for(const poly of d.p){ const r=poly[0], m=r.length; for(let i=0;i<m;i+=2){ const j=(i+2)%m, a=K(r[i],r[i+1]), b=K(r[j],r[j+1]); if(a===b) continue; const k=a<b?a+'|'+b:b+'|'+a; const o=ek.get(k); if(o) o.n++; else ek.set(k,{n:1,x0:r[i],z0:r[i+1],x1:r[j],z1:r[j+1]}); } }
+      const bp=[]; for(const e of ek.values()){ if(e.n>1) continue; const [ax,ay]=P(e.x0,e.z0), [bx,by]=P(e.x1,e.z1), st=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/3)); for(let q=0;q<st;q++){ const t=q/st, x=ax+(bx-ax)*t, y=ay+(by-ay)*t; for(const dy of [0,4.6,9.1,13.7,18.2]) bp.push(x,y+dy); } }
+      RG.bp=bp; }
+    L.forEach((x,i)=>{ const h=hospInfo[x.code], [px,py]=P(h.pos.x,h.pos.z), col=gov(x)?'#2f9e5a':'#1f8f9a';
+      const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], logo=brand&&logoURL[brand], dist=districtOf(x.code), nm=hospLabel(x,brand,dist), r=(13+8*Math.sqrt(x.beds/mx))*kk;
+      RG.push({px,py,col});
+      lines+=`<path data-i="${i}" fill="none" stroke="${col}" stroke-opacity=".55" stroke-width=".9"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.6" fill="${col}" stroke="#fff" stroke-width="1.2"/>`;
+      const tip=`${nm.full} · ${fmt(x.beds)} سرير · فئة ${HCLS(x.beds)} · ${dist}${x.depts?' — الأقسام: '+x.depts.join(' · '):''}`;
+      html+=logo?`<div class="lb5 lg" data-i="${i}" title="${tip}"><div class="bd" style="width:${(2*r).toFixed(0)}px;height:${(2*r).toFixed(0)}px;border-color:${col}"><img src="${logo}" alt=""></div></div>`
+                :`<div class="lb5 nm" data-i="${i}" style="--c:${col}" title="${tip}"><b>${nm.short}</b></div>`; });
+  } else
   for(const [sec,right,col] of [['حكومي',true,'#2f9e5a'],['خاص',false,'#1f8f9a']]){ const L=items(sec), y0=top+8, step=(H-top-36)/L.length;
     L.forEach((o,i)=>{ const x=o.x, brand0=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], hasLogo=!!(brand0&&logoURL[brand0]), r=hasLogo?12+8*Math.sqrt(x.beds/mx):2.5, by=y0+step*(i+0.5), edge=right?W-side+18:side-18;   // badge sits on the inner edge of its column, text runs outwards
       const brand=(BRAND_LOGO.find(([k,ks])=>ks.some(t=>x.name.includes(t)))||[])[0], dist=districtOf(x.code), nm=hospLabel(x,brand,dist);
@@ -1514,6 +1540,55 @@ function drawLogos(){
   const leg=`<div class="leg4"><span><i style="background:#3fae5f"></i>الغالب حكومي</span><span><i style="background:#1f9aa6"></i>الغالب خاص</span><span><i style="background:#f3f4f5;border:1px solid #d6d8dd"></i>لا منشآت</span><span><b style="color:#000">12</b> الرقم الأسود = عدد المنشآت الصحية في الحي</span><span style="color:#7a7f8c">قوة اللون = عدد المنشآت في الحي</span><span style="color:#7a7f8c">فئة المستشفى: A ≥500 سرير · B 250–499 · C 100–249 · D أقل من 100</span></div>
     <div class="col4 r">حكومي</div><div class="col4 l">خاص</div>`;
   box.innerHTML=sv+lines+html+leg;
+  if(D4&&RG){ ring5(box,W,H,cx,RG); window.__rg5=()=>{ if(box.isConnected) ring5(box,W,H,cx,RG); }; }
+}
+/* hospitals ring (board): measure every label, fit an ellipse between the title and the legend so nothing leaves the box, then pull apart any that touch */
+function ring5(box,W,H,cx0,RG){
+  /* hospitals around the map: every label keeps the SAME gap from the map's own outline, so their inner edges trace the shape of the map's frame */
+  const E=[...box.querySelectorAll('.lb5')], PA=[...box.querySelectorAll('path[data-i]')], bp=RG.bp||[]; if(!E.length||!bp.length) return;
+  try{ window.RUHLANG&&RUHLANG.tree&&RUHLANG.tree(box); }catch(_){ }
+  const B=box.getBoundingClientRect(), h3=box.parentElement&&box.parentElement.querySelector('.h3t'), lgd=box.querySelector('.leg4');
+  const t0=h3?h3.getBoundingClientRect().bottom-B.top+4:H*0.1, b0=lgd?lgd.getBoundingClientRect().top-B.top-4:H-6;
+  let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9; for(let k=0;k<bp.length;k+=2){ X0=Math.min(X0,bp[k]); X1=Math.max(X1,bp[k]); Y0=Math.min(Y0,bp[k+1]); Y1=Math.max(Y1,bp[k+1]); }
+  const cx=(X0+X1)/2, cy=(Y0+Y1)/2, gap=Math.round(Math.max(9,Math.min(18,W*0.012)));
+  // bucket grid of outline points for quick "is anything of the map closer than gap" checks
+  const CS=16, GW=Math.ceil(W/CS)+2, GH=Math.ceil(H/CS)+2, GR=new Map();
+  for(let k=0;k<bp.length;k+=2){ const gx=Math.floor(bp[k]/CS), gy=Math.floor(bp[k+1]/CS), key=gy*GW+gx; let a=GR.get(key); if(!a) GR.set(key,a=[]); a.push(bp[k],bp[k+1]); }
+  const near=(x,y,w,h,lim,circ)=>{ const g0=Math.floor((x-lim)/CS), g1=Math.floor((x+w+lim)/CS), h0=Math.floor((y-lim)/CS), h1=Math.floor((y+h+lim)/CS), l2=lim*lim, ccx=x+w/2, ccy=y+h/2, rr=w/2;
+    for(let gy=h0;gy<=h1;gy++) for(let gx=g0;gx<=g1;gx++){ const a=GR.get(gy*GW+gx); if(!a) continue;
+      for(let k=0;k<a.length;k+=2){ const px=a[k], py=a[k+1];
+        if(circ){ const d=Math.hypot(px-ccx,py-ccy)-rr; if(d<lim) return true; }
+        else { const dx=Math.max(x-px,0,px-x-w), dy=Math.max(y-py,0,py-y-h); if(dx*dx+dy*dy<l2) return true; } } }
+    return false; };
+  const sz=E.map(e=>[e.offsetWidth,e.offsetHeight]), circ=E.map(e=>e.classList.contains('lg')), n=E.length;
+  // outermost crossing of the outline along a direction (so a label never sits in a notch inside the map)
+  const outT=th=>{ const c=Math.cos(th), s=Math.sin(th); let tb=0; for(let t=0;t<Math.hypot(W,H);t+=3){ const x=cx+t*c, y=cy+t*s; if(near(x,y,0,0,4,false)) tb=t; } return tb; };
+  const OC=new Map(), fits=o=>o.x>=2&&o.x+o.w<=W-2&&o.y>=t0&&o.y+o.h<=b0;
+  // a label that would leave the box (title above, legend below) slides along the outline to the nearest spot that fits
+  const place=(i,th)=>{ const q=Math.round(th*400), key=i*100000+q; let o=OC.get(key); if(o) return o; o=place0(i,th);
+    if(!fits(o)) for(let d=0.04;d<1.2;d+=0.04){ const a=place0(i,th+d); if(fits(a)){ o=a; break; } const b=place0(i,th-d); if(fits(b)){ o=b; break; } }
+    OC.set(key,o); return o; };
+  const OC0=new Map(), place0=(i,th)=>{ const q=Math.round(th*400), key=i*100000+q; let o=OC0.get(key); if(o) return o;
+    const c=Math.cos(th), s=Math.sin(th), [w,h]=sz[i], t0_=outT(th), at=t=>[cx+t*c+c*w/2-w/2, cy+t*s+s*h/2-h/2];
+    let tt=t0_; for(let k=0;k<400;k++,tt+=2){ const [a,b]=at(tt); if(!near(a,b,w,h,gap,circ[i])) break; }
+    let lo=Math.max(t0_,tt-2), hi=tt; for(let k=0;k<7;k++){ const m=(lo+hi)/2, [a,b]=at(m); if(near(a,b,w,h,gap,circ[i])) lo=m; else hi=m; } const [x,y]=at(hi);
+    o={i,x,y,w,h,th}; OC0.set(key,o); return o; };
+  // order labels by the direction of their hospital, evenly spaced, turned to sit closest to them
+  const ord=RG.map((o,i)=>({i,a:Math.atan2(o.py-cy,o.px-cx)})).sort((a,b)=>a.a-b.a);
+  let sx=0,sy=0; ord.forEach((o,k)=>{ const d=o.a-(-Math.PI+(k+0.5)*2*Math.PI/n); sx+=Math.cos(d); sy+=Math.sin(d); }); const off=Math.atan2(sy,sx);
+  const T=ord.map((o,k)=>-Math.PI+(k+0.5)*2*Math.PI/n+off);
+  const hit=(a,b)=>a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+3&&b.y<a.y+a.h+3;
+  for(let it=0;it<160;it++){ const G=ord.map((o,k)=>place(o.i,T[k])); let moved=false;
+    for(let k=0;k<n;k++){ const j=(k+1)%n; if(hit(G[k],G[j])){ T[k]-=0.008; T[j]+=0.008; moved=true; } }
+    if(!moved) break; }
+  const G=ord.map((o,k)=>place(o.i,T[k]));
+  G.forEach(g=>{ g.x=Math.max(2,Math.min(W-g.w-2,g.x)); g.y=Math.max(t0,Math.min(b0-g.h,g.y)); const e=E[g.i], cc=Math.cos(g.th); if(!circ[g.i]) e.style.textAlign=cc<-0.3?'right':cc>0.3?'left':'center'; e.style.left=g.x.toFixed(1)+'px'; e.style.top=g.y.toFixed(1)+'px';
+    const o=RG[g.i]; let ex, ey;
+    if(circ[g.i]){ const ccx=g.x+g.w/2, ccy=g.y+g.h/2, d=Math.hypot(o.px-ccx,o.py-ccy)||1; ex=ccx+(o.px-ccx)/d*g.w/2; ey=ccy+(o.py-ccy)/d*g.h/2; }
+    else { ex=Math.max(g.x,Math.min(g.x+g.w,o.px)); ey=Math.max(g.y,Math.min(g.y+g.h,o.py)); }
+    const qx=(ex+o.px)/2+(cx-(ex+o.px)/2)*0.2, qy=(ey+o.py)/2+(cy-(ey+o.py)/2)*0.2, pa=PA.find(p=>p.dataset.i==g.i);
+    if(pa) pa.setAttribute('d',`M${ex.toFixed(1)} ${ey.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${o.px.toFixed(1)} ${o.py.toFixed(1)}`); });
+  box.classList.add('rg5');
 }
 document.querySelectorAll('.tabs').forEach(t=>t.addEventListener('click',e=>{const v=e.target.dataset.v; if(!v) return;
   TABS[t.dataset.t]=v; t.querySelectorAll('span').forEach(s=>s.classList.toggle('on',s.dataset.v===v)); (t.dataset.t==='p1'?drawP1:drawP2)();}));
@@ -1669,6 +1744,9 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
     fit(); addEventListener('resize',()=>{ fit(); resize(); fsSoon(); }); if(EMBED){ try{ parent.addEventListener('resize',()=>{ fit(); resize(); }); }catch(_){ } }
     /* plain wheel scrolls the page; Ctrl/⌘ + wheel zooms the big map */
     mapEl.addEventListener('wheel',e=>{ if(!(e.ctrlKey||e.metaKey)) e.stopPropagation(); },{capture:true});
+    { const h3=document.querySelector('.win3 .h3t'); if(h3){ const h2=h3.querySelector('h2'); if(h2) h2.innerHTML='أكبر المستشفيات <b class="p">الخاصة</b> و<b>الحكومية</b>';
+        const fl=document.createElement('div'); fl.className='hflt'; fl.innerHTML='<span>فلتر حسب الفئة</span>'+[['all','الكل'],['A','A'],['B','B'],['C','C'],['D','D']].map(([v,t])=>`<button data-c="${v}"${v==='all'?' class="on"':''}>${t}</button>`).join('');
+        fl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; window.__hcls=b.dataset.c; fl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); try{ drawLogos(); }catch(_){ } }); h3.appendChild(fl); } }
     setTimeout(()=>{ try{ drawLogos(); }catch(_){ } },400);
     const dfs=document.createElementNS('http://www.w3.org/2000/svg','svg'); dfs.setAttribute('width','0'); dfs.setAttribute('height','0'); dfs.style.position='absolute';
     dfs.innerHTML='<defs><linearGradient id="nCyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8fdff"/><stop offset=".05" stop-color="#19e6f0"/><stop offset="1" stop-color="#19e6f0" stop-opacity=".06"/></linearGradient>'+
@@ -1731,7 +1809,7 @@ var FSK=0.8, fsT=0;
 function fsScale(){ const roots=[...document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')], seen=new Set(), els=[]; const add=e=>{ if(!seen.has(e)){ seen.add(e); els.push(e); } }; for(const r of roots){ add(r); r.querySelectorAll('*').forEach(add); }   /* each element once: nested roots must not shrink twice */
   for(const e of els){ if(e.dataset&&e.dataset.fsx!==undefined){ const o=e.dataset.fsx; if(o) { const [v,pri]=o.split('|'); e.style.setProperty('font-size',v,pri||''); } else e.style.removeProperty('font-size'); delete e.dataset.fsx; } }
   const sz=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);
-  els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); }
+  els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); try{ window.__rg5&&window.__rg5(); }catch(_){ } }
 function fsSoon(){ clearTimeout(fsT); fsT=setTimeout(()=>{ fsMO&&fsMO.disconnect(); fsScale(); fsWatch(); },220); }
 var fsMO=null; function fsWatch(){ if(!fsMO) fsMO=new MutationObserver(fsSoon); for(const r of document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')) fsMO.observe(r,{childList:true,subtree:true}); }
 var TH={bg:null};
