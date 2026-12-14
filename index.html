@@ -490,6 +490,17 @@ html[lang=ar] .ds-col h2{font-weight:var(--fw-bold)}
 }
 @media (max-width:560px){ .ds-cols{grid-template-columns:1fr} }
 
+/* Achievements: the poster beside its story */
+.ds-ach{display:grid; grid-template-columns:minmax(0,420px) minmax(0,1fr); column-gap:var(--s-8); align-items:center; padding-block-start:var(--s-8)}
+.ds-ach figure{margin:0}
+.ds-ach img{display:block; width:100%; height:auto; max-height:calc(100svh - var(--s-8)); object-fit:contain; border-radius:var(--r-lg); background:var(--ds-surface)}
+.ds-ach-body{display:grid; gap:var(--s-4); align-content:center; max-width:34em}
+.ds-ach-body .when{font-size:var(--fs-xs); color:var(--ds-muted); font-variant-numeric:tabular-nums}
+.ds-ach-body h2{font-size:var(--fs-xl); font-weight:var(--fw-light); line-height:var(--lh-tight); color:var(--ds-head)}
+html[lang=ar] .ds-ach-body h2{line-height:1.5}
+.ds-ach-body p{font-size:var(--fs-md)}
+@media (max-width:900px){ .ds-ach{grid-template-columns:1fr; row-gap:var(--s-6)} .ds-ach img{max-height:none} }
+
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-9); pointer-events:none; overflow:hidden}
@@ -679,6 +690,17 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </div>
 
   <p class="ds-learn"><span class="ds-en">Training: Esri (data management, spatial analysis, mapping, Python), Python and SQL at Tuwaiq Academy, Power BI and ITIL through the Ministry of Communications and Information Technology, GEO STEPS Academy for Python in GIS.</span><span class="ds-ar">التدريب: إيسري (إدارة البيانات، التحليل المكاني، الخرائط، بايثون)، بايثون وSQL في أكاديمية طويق، Power BI وITIL عبر وزارة الاتصالات وتقنية المعلومات، وأكاديمية GEO STEPS لبايثون في نظم المعلومات الجغرافية.</span></p>
+  <section class="ds-ach" id="ds-ach" aria-label="Achievements">
+    <figure><img src="saudi-cup-poster.webp" width="1200" height="1800" loading="lazy" alt="Poster: the Saudi Cup Trophy Design Competition 2021 to 2022, with the Trainer's Cup and Jockey's Cup 3D designs"></figure>
+    <div class="ds-ach-body">
+      <span class="when"><span class="ds-en">Achievements · 2021 to 2022</span><span class="ds-ar">الإنجازات · ٢٠٢١ إلى ٢٠٢٢</span></span>
+      <h2><span class="ds-en">Saudi Cup Trophy Design Competition</span><span class="ds-ar">مسابقة تصميم كأس السعودية</span></h2>
+      <p><span class="ds-en">My 3D designs for the Group 1 Trainer’s Cup and Jockey’s Cup won the competition announced by the Ministry of Culture. After they were officially approved, I led the design oversight through hands-on workshops with HRH Princess Noura Al-Faisal, to bring them to life in gold.</span><span class="ds-ar">فازت تصاميمي ثلاثية الأبعاد لكأس المدرب وكأس الخيال (الدرجة الأولى) في المسابقة التي أعلنتها وزارة الثقافة. وبعد اعتمادها رسمياً، قدت الإشراف على التصميم عبر ورش عمل مباشرة مع صاحبة السمو الأميرة نورة الفيصل، حتى خرجت بالذهب.</span></p>
+      <p><span class="ds-en">I was honoured by HRH Prince Bandar bin Khalid Al-Faisal, Chairman of the Equestrian Authority, and Dr. Sumayah Al-Sulaiman, CEO of the Architecture and Design Commission.</span><span class="ds-ar">وكرّمني صاحب السمو الأمير بندر بن خالد الفيصل، رئيس هيئة الفروسية، ود. سمية السليمان، الرئيس التنفيذي لهيئة فنون العمارة والتصميم.</span></p>
+      <ul class="ds-chips"><li>3D modeling</li><li>Digital sculpting</li><li>Blender</li><li>ZBrush</li></ul>
+    </div>
+  </section>
+
 </div>
 </section>
 <footer data-ch-mt="" data-ch-mb="" data-ch-trim="" data-blend-m=""><span>© 2026 لمى الكلبي</span><span>بيانات المقاهي: خرائط Google · حدود الأحياء © OpenStreetMap · المرئية © Esri</span><span class="disclaimer">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span></footer>
