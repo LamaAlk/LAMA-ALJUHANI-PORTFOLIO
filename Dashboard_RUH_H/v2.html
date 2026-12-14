@@ -375,15 +375,16 @@
   html.poster .b1 #intro::before{display:none}
   html.poster .b1 #intro{padding:0 4% 0 2%!important;justify-content:center;gap:22px} html.poster .b1 #intro h2.ttl{top:0!important} html.poster .b1 #intro h2.ttl img{height:auto!important;width:100%!important;max-width:620px!important;margin:0 0 0 auto!important}
   html.poster .b1 #intro>p,html.poster .b1 #intro>.kk{top:0!important;margin-right:0!important;width:100%!important} html.poster .b1 #intro>.go{display:none}
-  /* band 2: the map in the middle, the four shape cards beside it, the statistics cards below */
-  html.poster .b2{height:calc(var(--bh,860px) * 1.55)}
-  html.poster .b2 .slot{left:22%;right:22%;top:0;height:calc(var(--bh,860px) * .96)}
-  html.poster .b2 #p2cards{display:block!important;position:absolute;left:0;right:0;top:0;height:var(--bh,860px);z-index:6;pointer-events:none}
-  html.poster .b2 #p2cards .c2{opacity:1!important;transform:none!important;height:calc(var(--vh) * 46)}
-  html.poster .b2 #c2dir{left:1.2%;top:calc(var(--vh) * 3)} html.poster .b2 #c2den{left:1.2%;bottom:calc(var(--vh) * 2)}
-  html.poster .b2 #c2mun{right:1.2%!important;top:calc(var(--vh) * 3)} html.poster .b2 #c2rng{right:1.2%!important;bottom:calc(var(--vh) * 2)}
-  html.poster .b2 .sts{position:absolute;left:3%;right:3%;top:calc(var(--bh,860px) * 1.0);height:calc(var(--bh,860px) * .5);display:flex;gap:14px;direction:rtl}
-  html.poster .b2 .sts .pn{flex:1 1 0!important;display:flex!important;min-width:0;height:100%}
+  /* band 2: a 1920 × 3000 container (scaled to the page width); the 3D map is at most 500 px tall; the cards and information sit on the container */
+  html.poster .b2{height:calc(3000px * var(--k2,1));overflow:hidden}
+  html.poster .b2 > .b2in{position:absolute;top:0;right:0;width:1920px;height:3000px;transform:scale(var(--k2,1));transform-origin:top right}
+  html.poster .b2 .slot{left:0;right:0;top:0;height:500px}
+  html.poster .b2 #p2cards{display:block!important;position:absolute;left:0;right:0;top:540px;height:700px;z-index:6;pointer-events:none}
+  html.poster .b2 #p2cards .c2{opacity:1!important;transform:none!important;height:660px!important;top:0!important;bottom:auto!important;right:auto!important}
+  html.poster .b2 #c2mun{left:calc(1920px - 40px - 440px)!important} html.poster .b2 #c2rng{left:calc(1920px - 40px - 880px - 40px)!important}
+  html.poster .b2 #c2den{left:calc(40px + 440px + 40px)!important} html.poster .b2 #c2dir{left:40px!important}
+  html.poster .b2 .sts{position:absolute;left:40px;right:40px;top:1290px;height:1660px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:40px;direction:rtl}
+  html.poster .b2 .sts .pn{display:flex!important;min-width:0;min-height:0;height:auto!important;flex:none!important}
   /* band 3: the clusters map (arch shape) with its panel */
   html.poster .b3 .slot{left:0;top:0;bottom:0;width:640px;-webkit-mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat;mask:url(data/cluster_mask.svg) 24px 50%/auto 600px no-repeat}
   html.poster .b3 #clCap{position:absolute!important;left:640px!important;right:40px!important;top:50%!important;max-height:calc(var(--bh,860px) - 40px)!important;opacity:1!important;transform:translateY(-50%)!important;pointer-events:auto!important}
@@ -582,11 +583,12 @@
   const bh=Math.max(720,Math.round((()=>{ try{ return EMB?parent.innerHeight:innerHeight; }catch(_){ return innerHeight; } })()));
   const P=document.createElement('main'); P.id='poster'; P.style.setProperty('--bh',bh+'px');
   const slot='<div class="slot"><img class="snap" alt=""><div class="wait"><i></i><span>جارِ تحميل الخريطة ثلاثية الأبعاد…</span></div></div>';
-  P.innerHTML='<section class="band b1" data-p="0">'+slot+'</section><section class="band b2" data-p="1">'+slot+'<div class="sts"></div></section><section class="band b3" data-p="4">'+slot+'</section><section class="band b4" data-p="3"></section>';
+  P.innerHTML='<section class="band b1" data-p="0">'+slot+'</section><section class="band b2" data-p="1"><div class="b2in">'+slot+'<div class="sts"></div></div></section><section class="band b3" data-p="4">'+slot+'</section><section class="band b4" data-p="3"></section>';
   document.body.prepend(P); const B=P.querySelectorAll('.band');
-  B[0].appendChild($('intro')); B[1].appendChild($('p2cards')); B[2].appendChild($('clCap')); B[3].appendChild(document.querySelector('.win3'));
+  B[0].appendChild($('intro')); B[1].querySelector('.b2in').appendChild($('p2cards')); B[2].appendChild($('clCap')); B[3].appendChild(document.querySelector('.win3'));
   for(const id of ['p3','p4','p1','pW']) B[1].querySelector('.sts').appendChild($(id));
   document.body.classList.add('pv');
+  const k2=()=>P.style.setProperty('--k2',(B[1].clientWidth/1920).toFixed(4)); k2(); new ResizeObserver(k2).observe(B[1]);
   const tell=()=>{ if(EMB){ try{ parent.postMessage({lxDash:'height',h:P.scrollHeight},'*'); }catch(_){ } } }; tell(); new ResizeObserver(tell).observe(P);
 })();
 </script>
