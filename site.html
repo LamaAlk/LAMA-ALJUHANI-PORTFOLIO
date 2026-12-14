@@ -566,7 +566,7 @@ html[dir=rtl] .al-ch .al-media,html[lang=ar] .al-ch .al-media{ direction:ltr }
 .al-row{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:center; gap:var(--s-7); padding:var(--s-4); border-radius:var(--r-lg); background:var(--ds-surface); transition:background .3s var(--ds-ease,ease), transform .3s var(--ds-ease,ease) }
 .al-row:hover,.al-row:focus-visible{ background:var(--ds-chip); transform:translateY(-4px) }
 .al-row:focus-visible{ outline:2px solid var(--ds-accent); outline-offset:4px }
-.al-thumb img{ display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center 20%; border-radius:var(--r-md) }
+.al-thumb img{ display:block; width:100%; height:auto; border-radius:var(--r-md) }
 .al-rt{ display:grid; gap:var(--s-3) }
 .al-rt strong{ font-size:var(--fs-lg); font-weight:var(--fw-medium); color:var(--ds-head) }
 .al-rd{ color:var(--ds-muted); font-size:var(--fs-md) }
@@ -579,6 +579,46 @@ html[dir=rtl] .al-ch .al-media,html[lang=ar] .al-ch .al-media{ direction:ltr }
 .al-story[hidden],.al-list[hidden]{ display:none !important }
 .al-hero{ padding-top:var(--s-10) }
 @media (max-width:900px){ .al-row{ grid-template-columns:1fr; gap:var(--s-4) } }
+
+/* 3D Projects: pure white stage */
+html body #page-3d{ --ds-bg:#fff; --ds-surface:#fff; --ds-chip:#f2f2f2; --ds-ink:#1a1a1a; --ds-head:#000; --ds-muted:#5c5c5c; --ds-accent:#0b7a5c; background:#fff }
+html body #page-3d .al-row{ background:#f6f6f6 } html body #page-3d .al-row:hover{ background:#eee }
+html body #page-3d .al-media .m:not(.fit),html body #page-3d .al-media video.m{ background:#f2f2f2 }
+html body #page-3d .al-obj img,html body #page-3d .al-pair img{ filter:drop-shadow(0 22px 26px rgba(0,0,0,.28)) }
+html body #page-3d .al-pair{ background:none }
+html body #page-3d .al-fin{ background:#fff }
+html body #page-3d .al-hero{ background:linear-gradient(180deg,rgba(10,16,15,.78) 0%,rgba(10,16,15,0) 40%,rgba(10,16,15,0) 78%,#fff 100%),url(projects/alula/alula-night.webp) center 12%/cover no-repeat #0a100f }
+html body #page-3d .al-ch .al-media .m.fit{ background:#fff }
+
+/* animated stripe-style gradient: white, grey, green */
+.al-grad{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; filter:blur(18px) saturate(1.05); transform:scale(1.08) }
+.al-gbar{ position:relative; isolation:isolate; overflow:hidden; border-radius:var(--r-lg); padding:var(--s-9) var(--s-7) var(--s-7) }
+.al-gbar .al-lh{ position:relative; z-index:1 }
+html body #page-3d .al-fin{ position:relative; isolation:isolate; overflow:hidden; background:#fff }
+.al-fin .al-fin-in{ position:relative; z-index:1 }
+html body #page-3d .al-story,html body #page-3d .al-stage,html body #page-3d .al-list{ background:#fff }
+@media (prefers-reduced-motion:reduce){ .al-grad{ filter:blur(18px) } }
+
+/* full-bleed media: picture area = browser width */
+html body #page-3d .al-ch,html body #page-3d .al-ch.rev{ grid-template-columns:1fr; min-height:0; gap:var(--s-6); padding-block:var(--s-8) }
+html body #page-3d .al-ch .al-txt,html body #page-3d .al-ch.rev .al-txt{ order:0; max-width:560px }
+html body #page-3d .al-ch .al-media{ width:100vw; margin-inline:calc(50% - 50vw); direction:ltr }
+html body #page-3d .al-media .m{ width:100%; max-height:85svh; border-radius:0; aspect-ratio:auto }
+html body #page-3d .al-media img.m:not(.fit){ height:min(90svh,900px); object-fit:cover; object-position:center 35% }
+html body #page-3d .al-media video.m{ height:auto; max-height:85svh; aspect-ratio:1086/934; object-fit:cover }
+html body #page-3d .al-media .m.fit{ height:auto; object-fit:contain }
+html body #page-3d .al-media .al-pair{ width:100%; padding-block:var(--s-6); background:#f2f2f2; justify-content:center; gap:var(--s-9) }
+html body #page-3d .al-fin .al-scenes{ width:100vw; margin-inline:calc(50% - 50vw); gap:0 }
+html body #page-3d .al-fin .al-scenes img{ border-radius:0 }
+html body #page-3d .al-fin .al-fin-in{ gap:var(--s-6); padding-inline:0 }
+html body #page-3d .al-fin .al-txt{ padding-inline:max(var(--s-5),calc(50vw - 640px)) }
+html body #page-3d .al-row{ grid-template-columns:1fr; gap:var(--s-5); padding:0; background:none; border-radius:0 }
+html body #page-3d .al-row:hover{ background:none; transform:none }
+html body #page-3d .al-thumb{ display:block; width:100vw; margin-inline:calc(50% - 50vw) }
+html body #page-3d .al-thumb img{ width:100%; border-radius:0; transition:transform .8s var(--ds-ease,ease) }
+html body #page-3d .al-row:hover .al-thumb img{ transform:scale(1.015) }
+html body #page-3d .al-thumb{ overflow:hidden }
+html body #page-3d .al-row .al-rt{ padding-inline:0 }
 /* AlUla motion: answers the viewer, one reveal per object */
 .al-obj img{ transition:transform .6s var(--ds-ease,ease), filter .6s var(--ds-ease,ease) }
 .al-obj:hover img{ transform:translateY(-8px) scale(1.02); filter:drop-shadow(0 40px 44px rgba(0,0,0,.5)) }
@@ -666,10 +706,10 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </header>
 
 <section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
- <h1 class="al-lh"><span class="ds-en">3D Projects</span><span class="ds-ar">مشاريع الثري دي</span></h1>
+ <div class="al-gbar"><canvas class="al-grad" data-al-grad aria-hidden="true"></canvas><h1 class="al-lh"><span class="ds-en">3D Projects</span><span class="ds-ar">مشاريع الثري دي</span></h1></div>
  <div class="al-rows">
   <button type="button" class="al-row" id="al-open" aria-label="AlUla Project">
-   <span class="al-thumb"><img src="projects/alula/alula-night.webp" alt="" loading="lazy"></span>
+   <span class="al-thumb"><img src="projects/alula/alula-cover.webp" alt="ALULA PROJECT" loading="lazy"></span>
    <span class="al-rt"><strong><span class="ds-en">AlUla Project</span><span class="ds-ar">مشروع العلا</span></strong>
    <span class="al-rd"><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid. Open the story.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد. افتحي القصة.</span></span>
    <span class="ds-chips"><span class="al-chip">ZBrush</span><span class="al-chip">Cinema 4D</span><span class="al-chip"><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></span></span></span>
@@ -691,7 +731,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="al-ch al-pad "><div class="al-txt"><span class="al-n">3 / 6</span><h2><span class="ds-en">Then the rock gets its skin</span><span class="ds-ar">ثم يكتسي الصخر جلده</span></h2><p><span class="ds-en">In ZBrush the facade is sculpted into rough stone, with every crack and chisel mark carved by hand. It plays as you reach it.</span><span class="ds-ar">في ZBrush تُنحت الواجهة في حجر خشن، بكل شق وأثر إزميل. ويبدأ العرض عند وصولك إليها.</span></p></div><div class="al-media"><video class="m" src="projects/alula/alula-sculpt.mp4" poster="projects/alula/alula-sculpt-poster.jpg" muted loop playsinline preload="none" controls></video></div></section>
 <section class="al-ch al-pad rev"><div class="al-txt"><span class="al-n">4 / 6</span><h2><span class="ds-en">One facade, two objects</span><span class="ds-ar">واجهة واحدة، قطعتان</span></h2><p><span class="ds-en">The same relief wraps a mug and sits on a phone case, each with its own band of Lihyanite signs.</span><span class="ds-ar">النقش نفسه يلتف حول كوب ويستقر على كفر جوال، ولكل منهما شريطه من علامات لحيان.</span></p></div><div class="al-media"><div class="al-pair"><img src="projects/alula/alula-mug-cut.webp" alt="" loading="lazy"><img src="projects/alula/alula-case-cut.webp" alt="" loading="lazy"></div></div></section>
 <section class="al-ch al-pad "><div class="al-txt"><span class="al-n">5 / 6</span><h2><span class="ds-en">It leaves the screen</span><span class="ds-ar">يخرج من الشاشة</span></h2><p><span class="ds-en">The mug is 3D printed, and the screen version becomes something you can hold.</span><span class="ds-ar">يُطبع الكوب ثلاثي الأبعاد، فتصير النسخة التي على الشاشة قطعة تُمسك باليد.</span></p></div><div class="al-media"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"></div></section>
-<section class="al-fin"><div class="al-pad al-fin-in"><div class="al-txt"><span class="al-n">6 / 6</span><h2><span class="ds-en">Back to the desert</span><span class="ds-ar">وعودة إلى الصحراء</span></h2><p><span class="ds-en">Placed on a mirror plinth under an AlUla night sky.</span><span class="ds-ar">على منصة مرايا تحت ليل العلا.</span></p></div><div class="al-scenes"><img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy"><img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy"><img src="projects/alula/alula-top.webp" alt="" loading="lazy"></div></div>
+<section class="al-fin"><canvas class="al-grad" data-al-grad aria-hidden="true"></canvas><div class="al-pad al-fin-in"><div class="al-txt"><span class="al-n">6 / 6</span><h2><span class="ds-en">Back to the desert</span><span class="ds-ar">وعودة إلى الصحراء</span></h2><p><span class="ds-en">Placed on a mirror plinth under an AlUla night sky.</span><span class="ds-ar">على منصة مرايا تحت ليل العلا.</span></p></div><div class="al-scenes"><img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy"><img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy"><img src="projects/alula/alula-top.webp" alt="" loading="lazy"></div></div>
 </div></section>
 </div>
 </section>
@@ -4890,6 +4930,21 @@ var L=document.getElementById('al-list'),S=document.getElementById('al-story'),o
 function show(story){L.hidden=story; S.hidden=!story; var pg=document.getElementById('page-3d'); if(pg&&pg.scrollIntoView)pg.scrollIntoView({behavior:'auto'}); var v=S.querySelector('video'); if(v&&!story)v.pause()}
 o.addEventListener('click',function(){show(true)}); b.addEventListener('click',function(){show(false)});
 window.addEventListener('hashchange',function(){if(!S.hidden)show(false)});
+}catch(e){}})();</script>
+<script id="al-grad">(function(){try{
+var cv=[].slice.call(document.querySelectorAll('canvas[data-al-grad]')); if(!cv.length)return;
+var C=[[255,255,255],[214,219,216],[120,126,122],[63,217,174],[11,122,92]];
+var W=96,H=54, still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function pal(v){v=Math.min(.9999,Math.max(0,v))*(C.length-1); var i=v|0; return mix(C[i],C[i+1],v-i)}
+cv.forEach(function(c){ c.width=W; c.height=H; var x=c.getContext('2d'),im=x.createImageData(W,H),vis=true,t0=Math.random()*50;
+ if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(c);
+ function draw(t){ var d=im.data,k=0;
+  for(var y=0;y<H;y++)for(var xx=0;xx<W;xx++){ var u=xx/W,v=y/H;
+   var w=Math.sin(u*3.1+t*.35+Math.sin(v*2.3+t*.28)*1.4)+Math.sin(u*1.7-v*2.6+t*.22)*.8+Math.sin((u+v)*2.2-t*.3)*.6;
+   var p=pal(.5+w*.26+(u-.5)*.55), q=k*4; d[q]=p[0];d[q+1]=p[1];d[q+2]=p[2];d[q+3]=255;k++ }
+  x.putImageData(im,0,0) }
+ (function loop(ts){ if(vis||still) draw(t0+ts/1000); if(!still) requestAnimationFrame(loop) })(0) });
 }catch(e){}})();</script>
 <script id="al-motion">(function(){try{
 var st=document.querySelector('#page-3d .al-stage'); if(!st||!('IntersectionObserver' in window))return;
