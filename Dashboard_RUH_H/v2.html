@@ -408,7 +408,7 @@
   html.d4 .d4C #clCap :is(#clList,.s,#clCats,.sec,.bar){display:none} html.d4 .d4C #clCap .n{font-size:15px} html.d4 .d4C #clCap .kp b{font-size:15px} html.d4 .d4C #clCap{width:min(300px,38%)!important}
   html.d4 .d4B #p1{flex:.85 1 0!important} html.d4 .d4B #p3{flex:1.05 1 0!important}
   html.d4 .d4cl{flex:1.3 1 0;display:flex;flex-direction:column;min-width:0;position:relative}
-  html.d4 #d4 > .d4sq{position:absolute;z-index:3;width:300px;height:255px;overflow:visible;background:none;filter:drop-shadow(0 12px 12px rgba(8,68,57,.3))}   /* a cut-out disc of ground; the buildings rise above its edge */
+  html.d4 #d4 > .d4sq{position:absolute;z-index:3;width:300px;height:330px;overflow:visible;background:none;filter:drop-shadow(0 12px 12px rgba(8,68,57,.3))}   /* a cut-out disc of ground; the buildings rise above its edge */
   html.d4 .d4sq canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
   html.d4 .d4sq .ttl{position:absolute;right:50%;transform:translateX(50%);top:-6px;white-space:nowrap;font-size:11px;font-weight:700;color:#084439;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
   html.d4 .d4sq .rng{position:absolute;left:50%;transform:translateX(-50%);bottom:-8px;white-space:nowrap;font-size:10px;color:#284a44;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;direction:rtl}
@@ -1507,7 +1507,7 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   const o=mapEl.getBoundingClientRect(), a=Rr.getBoundingClientRect().right-o.left, b=L.getBoundingClientRect().left-o.left, top=Hd.getBoundingClientRect().bottom-o.top, bot=Bt.getBoundingClientRect().top-o.top;
   const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02*1.3;   /* big map 30% larger */
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
-  const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-14-255)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
+  const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-10-330)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
 function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
@@ -1530,7 +1530,7 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
   D4C.disc.position.set(D4C.tgt.x,0,D4C.tgt.z); D4C.disc.scale.set(RD,TH,RD); D4C.bg.position.set(0,0,0);
   { const M=new THREE.Matrix4(); let n=0; for(const i of (D4C.grp||[])){ if(n>=8) break; const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
       M.makeScale(r,1,r).setPosition(f.ex,0.022,f.ez);   /* above the low city blocks, under the tall buildings */ D4C.buf.setMatrixAt(n++,M); } D4C.buf.count=n; D4C.buf.instanceMatrix.needsUpdate=true; }
-  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
+  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/255)*180/Math.PI;   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
   const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
   const bg0=scene.background, fg0=scene.fog; scene.background=D4C.key; scene.fog=null; D4C.disc.visible=true; D4C.bg.visible=true; renderer.clippingPlanes=D4C.planes; const hv=D4C.hide.map(o=>o.visible); D4C.hide.forEach(o=>o.visible=false);
   renderer.setScissorTest(true); renderer.setViewport(0,0,ww,hh); renderer.setScissor(0,0,ww,hh); renderer.render(scene,c);
