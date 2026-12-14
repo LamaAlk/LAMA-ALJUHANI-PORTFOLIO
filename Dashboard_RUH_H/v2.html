@@ -356,15 +356,15 @@
 
   /* ===================== DASHBOARD LAYOUT (v4): one screen — header, left column, 3D clusters in the middle, charts below, right column ===================== */
   #d4{display:none}
-  html.d4, html.d4 body{height:100%;overflow:hidden;background:#f4f7f6}
+  html.d4, html.d4 body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#f4f7f6}
   html.d4 #sc1, html.d4 #sc3, html.d4 #dots, html.d4 #hdr, html.d4 #load{display:none!important}
-  html.d4 #d4{display:grid;position:fixed;inset:0;direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(210px,31%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
+  html.d4 #d4{display:grid;position:absolute;left:0;right:0;top:0;height:var(--dh,100vh);direction:rtl;grid-template-columns:minmax(200px,18.4%) 1fr minmax(200px,18.4%);grid-template-rows:62px 1fr minmax(210px,31%);gap:12px;padding:0 14px 14px;box-sizing:border-box;font-family:Alexandria,system-ui,sans-serif;color:#13332c}
   html.d4 .d4h{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 6px;border-bottom:1px solid #dfe9e5}
   html.d4 .d4h img{height:40px;width:auto} html.d4 .d4h h1{margin:0;font-size:clamp(14px,1.25vw,19px);font-weight:700;color:#084439;letter-spacing:.2px}
   html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
   html.d4 .d4L, html.d4 .d4R{grid-row:2/4;display:flex;flex-direction:column;gap:12px;min-height:0}
   html.d4 .d4L{grid-column:1} html.d4 .d4R{grid-column:3}
-  html.d4 .d4C{position:fixed;inset:0;z-index:0;background:#fff}   /* the main map fills the screen; the cards sit on it */
+  html.d4 .d4C{position:absolute;inset:0;z-index:0;background:#fff}   /* the main map fills the screen; the cards sit on it */
   html.d4 #d4 > :not(.d4C){position:relative;z-index:2}
   html.d4 .d4box,html.d4 #d4 .pn{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   html.d4 .d4h{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:0 -14px;padding:0 20px}
@@ -381,6 +381,10 @@
   /* maps on the left: no card behind them, each with its own title on top */
   html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn){background:transparent!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;border-radius:0!important;box-shadow:none!important;border:0!important}   /* side cards: blur only, sharp edges */
   html.d4 #d4 :is(.d4L,.d4R) :is(.d4box,.pn) :is(.tiles > div,.gg,.kp > div){border-radius:0!important}
+  html.d4 #d4p2{position:absolute;left:0;right:0;top:var(--dh,100vh);height:var(--h2,3920px);overflow:hidden;--vh:calc(var(--h2,3920px) / 100);direction:rtl}   /* the hospitals page, full size under the board */
+  html.d4 #d4p2 .win3{position:absolute!important;inset:0!important;right:0!important}
+  html.d4 #d4p2 .h3t{padding:calc(var(--vh) * 3) clamp(24px,3vw,50px) 0} html.d4 #d4p2 .clus{padding:var(--vh) 2vw calc(var(--vh) * 3)}
+  html.d4 #d4p2 .col4{top:calc(var(--vh) * 13)} html.d4 #d4p2 .leg4{bottom:calc(var(--vh) * 7)} html.d4 #d4p2 .leg3{bottom:calc(var(--vh) * 4)}
   html.d4 #d4 .d4hold{position:absolute;left:-9999px;top:0;width:320px;height:900px;visibility:hidden;display:flex;flex-direction:column}
   html.d4 #d4 .d4B #p2cards{display:flex!important;position:relative!important;inset:auto!important;width:100%;height:100%;justify-content:space-between;align-items:flex-start;direction:ltr;pointer-events:none;z-index:auto}
   html.d4 #d4 .d4B #p2cards .c2{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;opacity:1!important;transform:none!important;height:74%!important;flex:none}
@@ -404,7 +408,7 @@
   html.d4 .d4C #clCap :is(#clList,.s,#clCats,.sec,.bar){display:none} html.d4 .d4C #clCap .n{font-size:15px} html.d4 .d4C #clCap .kp b{font-size:15px} html.d4 .d4C #clCap{width:min(300px,38%)!important}
   html.d4 .d4B #p1{flex:.85 1 0!important} html.d4 .d4B #p3{flex:1.05 1 0!important}
   html.d4 .d4cl{flex:1.3 1 0;display:flex;flex-direction:column;min-width:0;position:relative}
-  html.d4 #d4 > .d4sq{position:fixed;z-index:3;width:300px;height:255px;overflow:visible;background:none;filter:drop-shadow(0 12px 12px rgba(8,68,57,.3))}   /* a cut-out disc of ground; the buildings rise above its edge */
+  html.d4 #d4 > .d4sq{position:absolute;z-index:3;width:300px;height:255px;overflow:visible;background:none;filter:drop-shadow(0 12px 12px rgba(8,68,57,.3))}   /* a cut-out disc of ground; the buildings rise above its edge */
   html.d4 .d4sq canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
   html.d4 .d4sq .ttl{position:absolute;right:50%;transform:translateX(50%);top:-6px;white-space:nowrap;font-size:11px;font-weight:700;color:#084439;background:rgba(255,255,255,.85);padding:2px 8px;border-radius:6px}
   html.d4 .d4sq .rng{position:absolute;left:50%;transform:translateX(-50%);bottom:-8px;white-space:nowrap;font-size:10px;color:#284a44;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px;direction:rtl}
@@ -1473,6 +1477,14 @@ function d4Place(){ if(!d4Labs.length) return; const w=mapEl.clientWidth, h=mapE
   for(const L of d4Labs){ _pv.copy(L.p).project(cam); const vis=_pv.z<1&&Math.abs(_pv.x)<1.1&&Math.abs(_pv.y)<1.1; L.el.style.display=vis?'flex':'none';
     if(vis) L.el.style.transform=`translate(${((_pv.x+1)/2*w).toFixed(1)}px,${((1-_pv.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`; } }
 async function d4Init(){ window.__poster=true; const D=$('d4');
+  { const P2=document.createElement('section'); P2.id='d4p2'; document.body.appendChild(P2); P2.appendChild(document.querySelector('.win3'));
+    const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, T=Math.round(W*5000/1920), dh=Math.min(vh,T-200);
+      document.documentElement.style.setProperty('--dh',dh+'px'); document.documentElement.style.setProperty('--h2',(T-dh)+'px'); document.body.style.height=T+'px';
+      if(EMBED){ try{ parent.postMessage({lxDash:'height',h:T},'*'); }catch(_){ } } };
+    fit(); addEventListener('resize',()=>{ fit(); resize(); }); if(EMBED){ try{ parent.addEventListener('resize',()=>{ fit(); resize(); }); }catch(_){ } }
+    /* plain wheel scrolls the page; Ctrl/⌘ + wheel zooms the big map */
+    mapEl.addEventListener('wheel',e=>{ if(!(e.ctrlKey||e.metaKey)) e.stopPropagation(); },{capture:true});
+    setTimeout(()=>{ try{ drawLogos(); }catch(_){ } },400); }
   D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
   const govN=FAC.filter(f=>f.s===0).length;
   $('d4n1').textContent=fmt(FAC.length); $('d4n2').textContent=fmt(NT); $('d4n3').textContent=fmt(BEDS); $('d4n4').textContent=fmt(CLG.length);
@@ -1492,7 +1504,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   drawAll(); D.classList.add('ready'); }
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
 function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document.querySelector('#d4 .d4L'), Rr=document.querySelector('#d4 .d4R'), Bt=document.querySelector('#d4 .d4B'), Hd=document.querySelector('#d4 .d4h'); if(!L||!W) return;
-  const a=Rr.getBoundingClientRect().right, b=L.getBoundingClientRect().left, top=Hd.getBoundingClientRect().bottom, bot=Bt.getBoundingClientRect().top;
+  const o=mapEl.getBoundingClientRect(), a=Rr.getBoundingClientRect().right-o.left, b=L.getBoundingClientRect().left-o.left, top=Hd.getBoundingClientRect().bottom-o.top, bot=Bt.getBoundingClientRect().top-o.top;
   const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02*1.3;   /* big map 30% larger */
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
   const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-14-255)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
