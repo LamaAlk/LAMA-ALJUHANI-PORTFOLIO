@@ -1512,7 +1512,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
     setTimeout(()=>{ try{ drawLogos(); }catch(_){ } },400); }
   { const bt=document.createElement('button'); bt.className='d4th'; bt.title='الوضع الفاتح / الداكن'; bt.innerHTML='<span>☀</span><span>☾</span>';
     document.getElementById('d4t').appendChild(bt); let dk=false; try{ dk=localStorage.getItem('ruhTheme')==='dark'; }catch(_){ }
-    bt.onclick=()=>{ dk=!dk; d4Theme(dk); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; if(dk) d4Theme(true); }
+    bt.onclick=()=>{ dk=!dk; d4Theme(dk); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; if(dk) setTimeout(()=>d4Theme(true),1200); }
   D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
   const govN=FAC.filter(f=>f.s===0).length;
   $('d4n1').textContent=fmt(FAC.length); $('d4n2').textContent=fmt(NT); $('d4n3').textContent=fmt(BEDS); $('d4n4').textContent=fmt(CLG.length);
@@ -1533,7 +1533,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
 /* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
 const TH={saved:null, bg:null};
-function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark);
+function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark;
   if(!TH.saved){ TH.saved=[]; scene.traverse(o=>{ if(!o.isMesh||!o.material) return; for(const m of [].concat(o.material)){ if(!m.color||m.isShaderMaterial||o===D4C.buf||TH.saved.some(x=>x.m===m)) continue; TH.saved.push({m,c:m.color.clone(),e:m.emissive?m.emissive.clone():null,ei:m.emissiveIntensity}); } }); TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.h=hemi.intensity; TH.s=sun.intensity; }
   for(const x of TH.saved){ const m=x.m; if(!dark){ m.color.copy(x.c); if(x.e){ m.emissive.copy(x.e); m.emissiveIntensity=x.ei; } continue; }
     const hsl={}; x.c.getHSL(hsl); if(hsl.s>0.28&&hsl.l<0.85){ m.color.copy(x.c); if(x.e){ m.emissive.copy(x.c).offsetHSL(0,0.25,0.12); m.emissiveIntensity=1.1; } }   /* coloured = facility: neon */
@@ -1547,7 +1547,8 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
   const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-10-330)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
-function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
+function d4Corner(dt){ if(TH.dark&&scene.background&&scene.background.getHex()!==0x05090b){ scene.background=new THREE.Color(0x05090b); scene.fog.color.set(0x05090b); }   /* other code resets the sky: keep it dark */
+ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
   if(D4C.auto) D4C.az+=dt*0.06; D4C.tgt.lerp(D4C.tgt0,0.08);
