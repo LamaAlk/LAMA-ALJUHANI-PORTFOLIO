@@ -473,14 +473,14 @@ footer > span{flex:1 1 auto} footer > .disclaimer{flex-basis:100%!important}
   window.__lxApply=apply; window.__lxTr=tr;
   let EN=true; try{ EN=localStorage.getItem('lx-lang')!=='ar'; }catch(_){}   /* the site opens in English; «ع» switches to Arabic and is remembered */
   const frames=()=>[...document.querySelectorAll('iframe')];
-  const applyFrame=f=>{ try{ apply(f.contentDocument,EN); }catch(_){ } };
+  const applyFrame=f=>{ if(f.dataset.noLx) return; try{ apply(f.contentDocument,EN); }catch(_){ } };   /* the Riyadh poster keeps its own layout and language */
   function setLang(en){ EN=en; try{ localStorage.setItem('lx-lang',en?'en':'ar'); }catch(_){}
     apply(document,en); frames().forEach(applyFrame); btn.textContent=en?'ع':'A'; btn.setAttribute('aria-label',en?'التبديل إلى العربية':'Switch to English'); btn.title=btn.getAttribute('aria-label'); }
   document.addEventListener('load',e=>{ if(e.target&&e.target.tagName==='IFRAME') applyFrame(e.target); },true);
   const btn=document.createElement('button'); btn.type='button'; btn.id='lx-switch';
   const css=document.createElement('style'); css.textContent='#lx-switch{position:fixed;top:14px;right:14px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:1px solid rgba(11,110,91,.25);background:#fff;color:rgb(11,110,91);font:700 18px/1 system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 10px 24px -12px rgba(11,110,91,.6);cursor:pointer;transition:transform .2s}#lx-switch:hover{transform:translateY(-2px)}';
   btn.onclick=()=>setLang(!EN);
-  const init=()=>{ document.head.appendChild(css); document.body.appendChild(btn); btn.textContent='A'; if(EN) setLang(true); else setLang(false); setInterval(()=>{ if(EN) frames().forEach(f=>{ try{ const d=f.contentDocument; if(d&&d.body&&!(d.__lx&&d.__lx.mo)) apply(d,true); }catch(_){ } }); },1500); };
+  const init=()=>{ document.head.appendChild(css); document.body.appendChild(btn); btn.textContent='A'; if(EN) setLang(true); else setLang(false); setInterval(()=>{ if(EN) frames().forEach(f=>{ if(f.dataset.noLx) return; try{ const d=f.contentDocument; if(d&&d.body&&!(d.__lx&&d.__lx.mo)) apply(d,true); }catch(_){ } }); },1500); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 </script>
@@ -4415,7 +4415,7 @@ window.isSectionMode = false;   /* ← نعم / لا */
   /* a chapter that lives at its own address (data-src): shown as-is in a full-height frame */
   function asExternal(slot,id){ const title=slot.dataset.title||id;
     const sec=document.createElement('section'); sec.className='web-dashboard'; sec.dataset.chapter=id; sec.dataset.title=title; sec.setAttribute('aria-label',title); if(slot.dataset.anchor) sec.id=slot.dataset.anchor;
-    const f=document.createElement('iframe'); f.title=title; f.loading='lazy'; f.src=(location.protocol==='file:'&&slot.dataset.srcAbs)?slot.dataset.srcAbs:slot.dataset.src;   /* same site when online; the live link when opened from disk */ f.allow='fullscreen; autoplay'; f.setAttribute('allowfullscreen','');
+    const f=document.createElement('iframe'); f.title=title; f.loading='lazy'; f.src=(location.protocol==='file:'&&slot.dataset.srcAbs)?slot.dataset.srcAbs:slot.dataset.src;   /* same site when online; the live link when opened from disk */ f.allow='fullscreen; autoplay'; f.setAttribute('allowfullscreen',''); f.dataset.noLx='1';
     f.style.cssText='display:block;width:100vw;height:100vh;border:0;margin-inline:calc(50% - 50vw)'; sec.style.overflow='hidden';
     sec.appendChild(f); slot.replaceWith(sec); }
   /* the Riyadh dashboard pages itself with the wheel; at its first/last page it hands scrolling back to this page */
