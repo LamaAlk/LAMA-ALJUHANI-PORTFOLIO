@@ -1493,7 +1493,9 @@ new ResizeObserver(()=>requestAnimationFrame(buildFrost)).observe($('vrow'));
     fi.append(ff,bk); v.appendChild(fi);  });
   setTimeout(()=>{ if(window.drawAll) drawAll(); drawMini(); buildFrost(); },80); }
 const ORDER=[0,1,2,4,3];   /* clusters come before the last page */
-function goStep(d){ const i=ORDER.indexOf(PAGE)+d; if(i>=0&&i<ORDER.length) goPage(ORDER[i]); }
+const EMBED=window.parent!==window;   /* shown inside Lama's profile page */
+function goStep(d){ const i=ORDER.indexOf(PAGE)+d; if(i>=0&&i<ORDER.length) goPage(ORDER[i]);
+  else if(EMBED){ try{ parent.postMessage({lxDash:'scroll',dir:d},'*'); }catch(_){ } } }   /* past the first/last page: hand the scroll back to the profile page */
 function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev=PAGE; PAGE=n; window.__pg=n; navT=performance.now(); stT.forEach(clearTimeout); stT=[];
   const W=$('win'); document.body.classList.toggle('p3',n===3);
   document.querySelectorAll('#dots i').forEach(d=>d.classList.toggle('on',+d.dataset.p===n));
