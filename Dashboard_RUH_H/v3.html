@@ -364,7 +364,10 @@
   html.d4 .d4h .ck{margin-inline-start:auto;display:flex;align-items:baseline;gap:14px;direction:ltr;font-variant-numeric:tabular-nums;color:#284a44} html.d4 .d4h .ck b{font-size:22px;color:#084439}
   html.d4 .d4L, html.d4 .d4R{grid-row:2/4;display:flex;flex-direction:column;gap:12px;min-height:0}
   html.d4 .d4L{grid-column:1} html.d4 .d4R{grid-column:3}
-  html.d4 .d4C{grid-column:2;grid-row:2;position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 10px 30px -18px rgba(8,68,57,.35)}
+  html.d4 .d4C{position:fixed;inset:0;z-index:0;background:#fff}   /* the main map fills the screen; the cards sit on it */
+  html.d4 #d4 > :not(.d4C){position:relative;z-index:2}
+  html.d4 .d4box,html.d4 #d4 .pn{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  html.d4 .d4h{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin:0 -14px;padding:0 20px}
   html.d4 .d4B{grid-column:2;grid-row:3;display:flex;gap:12px;min-height:0}
   html.d4 .d4box,html.d4 .pn{background:#fff!important;border-radius:12px!important;box-shadow:0 8px 24px -18px rgba(8,68,57,.45)!important;border:0!important}
   html.d4 .d4box{padding:12px 14px} html.d4 .d4box h4{margin:0 0 10px;font-size:12.5px;color:#084439;display:flex;align-items:center;gap:8px} html.d4 .d4box h4::before{content:'';width:4px;height:14px;border-radius:2px;background:#10c97a}
@@ -1456,6 +1459,11 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   const cv=$('d4cv'); cv.addEventListener('wheel',e=>{ e.preventDefault(); D4C.dist=THREE.MathUtils.clamp(D4C.dist*(e.deltaY>0?1.08:0.93),20,35); },{passive:false});
   let dr=null; cv.addEventListener('pointerdown',e=>{ dr=e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove',e=>{ if(dr!=null){ D4C.az-=(e.clientX-dr)*0.008; dr=e.clientX; D4C.auto=false; } }); cv.addEventListener('pointerup',()=>{ dr=null; });
   drawAll(); D.classList.add('ready'); }
+/* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
+function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document.querySelector('#d4 .d4L'), Rr=document.querySelector('#d4 .d4R'), Bt=document.querySelector('#d4 .d4B'), Hd=document.querySelector('#d4 .d4h'); if(!L||!W) return;
+  const a=Rr.getBoundingClientRect().right, b=L.getBoundingClientRect().left, top=Hd.getBoundingClientRect().bottom, bot=Bt.getBoundingClientRect().top;
+  const cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx, dy=H/2-cy; cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02;
+  cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix(); }
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:28,az:-0.6,auto:true,fr:0};
 function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
@@ -1692,7 +1700,7 @@ function goPage(n){ n=Math.max(0,Math.min(4,n)); if(n===PAGE) return; const prev
   if(n===1&&prev>1){ setHold(!(FZ||FB)); if(holdMode) fly(holdView(),false,2400); }   /* back to page 2 from a later page: frozen at 100 km again */
   if(n===3) drawLogos();
   if(n===4){ document.body.classList.remove('pv','ps'); W.classList.remove('intro','introT'); viewOffT=0; setHold(false); stopTour(); clusterShow(true); } }
-function applyViewOff(){ viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
+function applyViewOff(){ if(D4){ d4Offset(); return; } viewOff+=(viewOffT-viewOff)*0.045; if(Math.abs(viewOffT-viewOff)<1e-4) viewOff=viewOffT;
   const w=mapEl.clientWidth,h=mapEl.clientHeight; if(viewOff>1e-4) cam.setViewOffset(w,h,w*viewOff,0,w,h); else if(cam.view&&cam.view.enabled) cam.clearViewOffset(); }
 const canNav=()=>performance.now()-navT>(PAGE===1?2600:1100);
 addEventListener('wheel',e=>{ const side=Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.2&&Math.abs(e.deltaX)>12;
