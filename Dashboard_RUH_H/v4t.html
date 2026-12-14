@@ -1501,7 +1501,7 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
   renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); D4C.disc.visible=false; D4C.bg.visible=false; scene.background=bg0; scene.fog=fg0;
   const g=D4C.g||(D4C.g=cv.getContext('2d',{willReadFrequently:true})), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
   const im=g.getImageData(0,0,cv.width,cv.height), d=im.data; for(let k=0;k<d.length;k+=4){ if(d[k]>200&&d[k+2]>200&&d[k+1]<140) d[k+3]=0; } g.putImageData(im,0,0);   /* only the disc and the buildings stay; the rest is see-through */
-  { const g0=D4C.g||[], V=new THREE.Vector3(), path=new Path2D();   /* buffer: 2000 m outside each building of the shown cluster */
+  { const g0=D4C.grp||[], V=new THREE.Vector3(), path=new Path2D();   /* buffer: 2000 m outside each building of the shown cluster */
     for(const i of g0){ const f=FAC[i], hb=f.bh?HB.find(b=>b.h===f.bh):null, r=(hb?hb.r/1.25:0.02)+2.0;
       for(let k=0;k<=96;k++){ const a=k/96*Math.PI*2; let x=f.ex+Math.cos(a)*r, z=f.ez+Math.sin(a)*r; const dx=x-D4C.tgt.x, dz=z-D4C.tgt.z, dd=Math.hypot(dx,dz);
         if(dd>RD){ x=D4C.tgt.x+dx/dd*RD; z=D4C.tgt.z+dz/dd*RD; }   /* kept inside the disc */
@@ -1949,7 +1949,7 @@ function clusterStep(){ if(!clOn||!CLG.length) return; const g=CLG[clIdx%CLG.len
   const zc=new Map(); for(const i of g){ const z=FAC[i].d&&FAC[i].d.z; if(z) zc.set(z,(zc.get(z)||0)+1); } const zone=[...zc].sort((a,b)=>b[1]-a[1])[0]?.[0];
   if(!D4) zoneClip(zone);
   let ext=0; for(const i of g) ext=Math.max(ext,Math.hypot(FAC[i].x-cx,FAC[i].z-cz));
-  if(D4){ D4C.g=g; D4C.tgt0.copy(c); if(!D4C.fr) D4C.tgt.copy(c); } else fly(view(c,20,60,az),false,2600);
+  if(D4){ D4C.grp=g; D4C.tgt0.copy(c); if(!D4C.fr) D4C.tgt.copy(c); } else fly(view(c,20,60,az),false,2600);
   const gov=g.filter(i=>FAC[i].s===0).length, dist=[...new Set(g.map(i=>FAC[i].d&&(FAC[i].d.n||FAC[i].d)).filter(Boolean))], cats=new Map();
   for(const i of g){ const n=FCATS[FAC[i].c]; cats.set(n,(cats.get(n)||0)+1); }
   $('clCap').querySelector('.t').textContent=`استعراض العناقيد · ${k+1} من ${CLG.length}`;
