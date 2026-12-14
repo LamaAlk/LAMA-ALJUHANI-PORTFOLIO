@@ -558,6 +558,27 @@ html[lang=ar] .al-sec h2{line-height:1.5}
 .al-fin-in{ display:grid; gap:var(--s-7) }
 html[dir=rtl] .al-ch .al-media,html[lang=ar] .al-ch .al-media{ direction:ltr }
 @media (max-width:900px){ .al-ch,.al-ch.rev{ grid-template-columns:1fr; gap:var(--s-6); min-height:0 } .al-ch.rev .al-txt{order:0} .al-scenes{grid-template-columns:1fr} .al-scenes .tall{grid-row:auto} }
+
+/* projects list */
+.al-lh{ margin:0; font-size:var(--fs-xl); font-weight:var(--fw-light); color:var(--ds-head); line-height:var(--lh-tight) }
+.al-list{ align-content:start; padding-top:var(--s-9) }
+.al-rows{ display:grid; gap:var(--s-5) }
+.al-row{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); align-items:center; gap:var(--s-7); padding:var(--s-4); border-radius:var(--r-lg); background:var(--ds-surface); transition:background .3s var(--ds-ease,ease), transform .3s var(--ds-ease,ease) }
+.al-row:hover,.al-row:focus-visible{ background:var(--ds-chip); transform:translateY(-4px) }
+.al-row:focus-visible{ outline:2px solid var(--ds-accent); outline-offset:4px }
+.al-thumb img{ display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:center 20%; border-radius:var(--r-md) }
+.al-rt{ display:grid; gap:var(--s-3) }
+.al-rt strong{ font-size:var(--fs-lg); font-weight:var(--fw-medium); color:var(--ds-head) }
+.al-rd{ color:var(--ds-muted); font-size:var(--fs-md) }
+.al-rt .ds-chips{ display:flex; flex-wrap:wrap; gap:var(--s-2) }
+.al-chip{ padding:var(--s-1) var(--s-3); border-radius:var(--r-pill); background:var(--ds-chip); color:var(--ds-accent); font-size:var(--fs-sm) }
+.al-row:hover .al-chip{ background:var(--ds-surface) }
+.al-back{ all:unset; cursor:pointer; position:absolute; z-index:3; top:var(--s-5); inset-inline-start:max(var(--s-5),calc(50vw - 640px)); padding:var(--s-2) var(--s-4); border-radius:var(--r-pill); background:rgba(10,16,15,.55); color:#f3fffb; font-size:var(--fs-sm); backdrop-filter:blur(8px) }
+.al-back:focus-visible{ outline:2px solid var(--ds-accent) }
+.al-story{ position:relative }
+.al-story[hidden],.al-list[hidden]{ display:none !important }
+.al-hero{ padding-top:var(--s-10) }
+@media (max-width:900px){ .al-row{ grid-template-columns:1fr; gap:var(--s-4) } }
 /* AlUla motion: answers the viewer, one reveal per object */
 .al-obj img{ transition:transform .6s var(--ds-ease,ease), filter .6s var(--ds-ease,ease) }
 .al-obj:hover img{ transform:translateY(-8px) scale(1.02); filter:drop-shadow(0 40px 44px rgba(0,0,0,.5)) }
@@ -644,7 +665,20 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 </script>
   </header>
 
-<section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-stage">
+<section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><div class="gis-tabs" role="tablist"><a href="#gis" data-g="dash" role="tab">داشبوردات</a><a href="#gis-other" data-g="other" role="tab">أخرى</a></div><div class="gis-group" data-group="dash"><div class="libs"><span>المكتبات:</span><b>three.js</b><b>postprocessing</b><b>N8AO</b></div><div class="chapter-slot" data-chapter="Dashboard_RUH_H" data-anchor="riyadh" data-title="مؤشرات الرفاهية المكانية للخدمات الصحية بأحياء منطقة الرياض (لوحة معلومات ثلاثية الأبعاد)" data-src="Dashboard_RUH_H/v4.html?v=37" data-src-abs="https://lamaalk.github.io/LAMA-ALJUHANI-PORTFOLIO/Dashboard_RUH_H/v4.html"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_C"></div><div class="libs"><span>المكتبات:</span><b>D3.js</b><b>Leaflet</b></div><div class="chapter-slot" data-chapter="Dashboard_MED_H"></div></div><div class="gis-group" data-group="other" hidden><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
+ <h1 class="al-lh"><span class="ds-en">3D Projects</span><span class="ds-ar">مشاريع الثري دي</span></h1>
+ <div class="al-rows">
+  <button type="button" class="al-row" id="al-open" aria-label="AlUla Project">
+   <span class="al-thumb"><img src="projects/alula/alula-night.webp" alt="" loading="lazy"></span>
+   <span class="al-rt"><strong><span class="ds-en">AlUla Project</span><span class="ds-ar">مشروع العلا</span></strong>
+   <span class="al-rd"><span class="ds-en">A mug and phone case sculpted from Qasr al-Farid. Open the story.</span><span class="ds-ar">كوب وكفر جوال منحوتان من قصر الفريد. افتحي القصة.</span></span>
+   <span class="ds-chips"><span class="al-chip">ZBrush</span><span class="al-chip">Cinema 4D</span><span class="al-chip"><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></span></span></span>
+  </button>
+ </div>
+</div>
+<div class="al-story" id="al-story" hidden>
+ <button type="button" class="al-back" id="al-back"><span class="ds-en">Back to projects</span><span class="ds-ar">العودة إلى المشاريع</span></button>
+<div class="al-stage">
 <section class="al-hero al-pad">
  <div class="al-hero-in">
   <h1><span class="ds-en">AlUla Mug</span><span class="ds-ar">كوب العلا</span></h1>
@@ -657,7 +691,8 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="al-ch al-pad "><div class="al-txt"><span class="al-n">3 / 6</span><h2><span class="ds-en">Then the rock gets its skin</span><span class="ds-ar">ثم يكتسي الصخر جلده</span></h2><p><span class="ds-en">In ZBrush the facade is sculpted into rough stone, with every crack and chisel mark carved by hand. It plays as you reach it.</span><span class="ds-ar">في ZBrush تُنحت الواجهة في حجر خشن، بكل شق وأثر إزميل. ويبدأ العرض عند وصولك إليها.</span></p></div><div class="al-media"><video class="m" src="projects/alula/alula-sculpt.mp4" poster="projects/alula/alula-sculpt-poster.jpg" muted loop playsinline preload="none" controls></video></div></section>
 <section class="al-ch al-pad rev"><div class="al-txt"><span class="al-n">4 / 6</span><h2><span class="ds-en">One facade, two objects</span><span class="ds-ar">واجهة واحدة، قطعتان</span></h2><p><span class="ds-en">The same relief wraps a mug and sits on a phone case, each with its own band of Lihyanite signs.</span><span class="ds-ar">النقش نفسه يلتف حول كوب ويستقر على كفر جوال، ولكل منهما شريطه من علامات لحيان.</span></p></div><div class="al-media"><div class="al-pair"><img src="projects/alula/alula-mug-cut.webp" alt="" loading="lazy"><img src="projects/alula/alula-case-cut.webp" alt="" loading="lazy"></div></div></section>
 <section class="al-ch al-pad "><div class="al-txt"><span class="al-n">5 / 6</span><h2><span class="ds-en">It leaves the screen</span><span class="ds-ar">يخرج من الشاشة</span></h2><p><span class="ds-en">The mug is 3D printed, and the screen version becomes something you can hold.</span><span class="ds-ar">يُطبع الكوب ثلاثي الأبعاد، فتصير النسخة التي على الشاشة قطعة تُمسك باليد.</span></p></div><div class="al-media"><img class="m" src="projects/alula/alula-printed.webp" alt="" loading="lazy"></div></section>
-<section class="al-fin"><div class="al-pad al-fin-in"><div class="al-txt"><span class="al-n">6 / 6</span><h2><span class="ds-en">Back to the desert</span><span class="ds-ar">وعودة إلى الصحراء</span></h2><p><span class="ds-en">Placed on a mirror plinth under an AlUla night sky.</span><span class="ds-ar">على منصة مرايا تحت ليل العلا.</span></p></div><div class="al-scenes"><img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy"><img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy"><img src="projects/alula/alula-top.webp" alt="" loading="lazy"></div></div></section>
+<section class="al-fin"><div class="al-pad al-fin-in"><div class="al-txt"><span class="al-n">6 / 6</span><h2><span class="ds-en">Back to the desert</span><span class="ds-ar">وعودة إلى الصحراء</span></h2><p><span class="ds-en">Placed on a mirror plinth under an AlUla night sky.</span><span class="ds-ar">على منصة مرايا تحت ليل العلا.</span></p></div><div class="al-scenes"><img class="tall" src="projects/alula/alula-close.webp" alt="" loading="lazy"><img src="projects/alula/alula-top-wide.webp" alt="" loading="lazy"><img src="projects/alula/alula-top.webp" alt="" loading="lazy"></div></div>
+</div></section>
 </div>
 </section>
 </div>
@@ -4850,6 +4885,12 @@ window.__uhFit=uhFit; addEventListener("resize",uhFit); addEventListener("load",
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 </script>
+<script id="al-nav">(function(){try{
+var L=document.getElementById('al-list'),S=document.getElementById('al-story'),o=document.getElementById('al-open'),b=document.getElementById('al-back'); if(!L||!S)return;
+function show(story){L.hidden=story; S.hidden=!story; var pg=document.getElementById('page-3d'); if(pg&&pg.scrollIntoView)pg.scrollIntoView({behavior:'auto'}); var v=S.querySelector('video'); if(v&&!story)v.pause()}
+o.addEventListener('click',function(){show(true)}); b.addEventListener('click',function(){show(false)});
+window.addEventListener('hashchange',function(){if(!S.hidden)show(false)});
+}catch(e){}})();</script>
 <script id="al-motion">(function(){try{
 var st=document.querySelector('#page-3d .al-stage'); if(!st||!('IntersectionObserver' in window))return;
 document.documentElement.classList.add('al-js');
