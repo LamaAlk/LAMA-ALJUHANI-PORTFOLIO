@@ -1728,7 +1728,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
 /* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
 /* every font on the page 20 % smaller than its stylesheet size: originals are measured fresh each pass, so redraws and the theme switch stay right */
 var FSK=0.8, fsT=0;
-function fsScale(){ const roots=[...document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')], els=[]; for(const r of roots){ els.push(r); r.querySelectorAll('*').forEach(e=>els.push(e)); }
+function fsScale(){ const roots=[...document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')], seen=new Set(), els=[]; const add=e=>{ if(!seen.has(e)){ seen.add(e); els.push(e); } }; for(const r of roots){ add(r); r.querySelectorAll('*').forEach(add); }   /* each element once: nested roots must not shrink twice */
   for(const e of els){ if(e.dataset&&e.dataset.fsx!==undefined){ const o=e.dataset.fsx; if(o) { const [v,pri]=o.split('|'); e.style.setProperty('font-size',v,pri||''); } else e.style.removeProperty('font-size'); delete e.dataset.fsx; } }
   const sz=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);
   els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); }
