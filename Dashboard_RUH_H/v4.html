@@ -388,6 +388,7 @@
   html.d4 #d4p2 .h3t{padding:calc(var(--vh) * 3) clamp(24px,3vw,50px) 0} html.d4 #d4p2 .clus{padding:var(--vh) 2vw calc(var(--vh) * 3)}
   html.d4 #d4p2 .col4{top:calc(var(--vh) * 13)} html.d4 #d4p2 .leg4{bottom:calc(var(--vh) * 7)} html.d4 #d4p2 .leg3{bottom:calc(var(--vh) * 4)}
   html.d4 #d4 .d4h .ck{display:none!important}
+  html.d4 #d4t, html.d4 #d4p2 .win3{isolation:isolate} html.d4 .d4geo{position:absolute;inset:0;z-index:-1;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat}   /* faint line art behind everything */
   /* ===== dark neon theme (the reference "big screen" style), frameless ===== */
   html.d4:not(.dk) .gd, html.d4.dk .gl{display:none}
   html.d4:not(.dk) .d4th span:first-child{background:#084439;color:#fff}
@@ -1594,8 +1595,8 @@ function d4Place(){ if(!d4Labs.length) return; const w=mapEl.clientWidth, h=mapE
   for(const L of d4Labs){ _pv.copy(L.p).project(cam); const vis=_pv.z<1&&Math.abs(_pv.x)<1.1&&Math.abs(_pv.y)<1.1; L.el.style.display=vis?'flex':'none';
     if(vis) L.el.style.transform=`translate(${((_pv.x+1)/2*w).toFixed(1)}px,${((1-_pv.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`; } }
 async function d4Init(){ window.__poster=true; const D=$('d4');
-  { const P2=document.createElement('section'); P2.id='d4p2'; document.body.appendChild(P2); P2.appendChild(document.querySelector('.win3'));
-    const TB=document.createElement('header'); TB.id='d4t'; TB.innerHTML='<div class="tt"><h1>مؤشرات الرفاهية المكانية للخدمات الصحية<br>بأحياء منطقة الرياض</h1><p>لوحة معلومات ثلاثية الأبعاد</p></div>'; document.body.appendChild(TB);
+  { const P2=document.createElement('section'); P2.id='d4p2'; document.body.appendChild(P2); P2.appendChild(document.querySelector('.win3')); { const gz=document.createElement('div'); gz.className='d4geo'; P2.querySelector('.win3').prepend(gz); }
+    const TB=document.createElement('header'); TB.id='d4t'; TB.innerHTML='<div class="d4geo"></div><div class="tt"><h1>مؤشرات الرفاهية المكانية للخدمات الصحية<br>بأحياء منطقة الرياض</h1><p>لوحة معلومات ثلاثية الأبعاد</p></div>'; document.body.appendChild(TB);
     /* 1920-wide design scaled to the screen: 300 px title band, the one-screen board, then the large hospitals at 1080 px */
     const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, k=W/1920, tp=Math.round(300*k), dh=vh, h2=Math.round(1080*k), T=tp+dh+h2;
       const st=document.documentElement.style; st.setProperty('--tp',tp+'px'); st.setProperty('--dh',dh+'px'); st.setProperty('--h2',h2+'px'); document.body.style.height=T+'px';
@@ -1612,7 +1613,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
     document.body.appendChild(dfs); }
   { const bt=document.createElement('button'); bt.className='d4th'; bt.title='الوضع الفاتح / الداكن'; bt.innerHTML='<span>☀</span><span>☾</span>';
     document.getElementById('d4t').appendChild(bt); let dk=false; try{ dk=localStorage.getItem('ruhTheme')==='dark'; }catch(_){ }
-    bt.onclick=()=>{ dk=!dk; d4Theme(dk); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; if(dk) setTimeout(()=>d4Theme(true),1200); }
+    bt.onclick=()=>{ dk=!dk; d4Theme(dk); try{ localStorage.setItem('ruhTheme',dk?'dark':'light'); }catch(_){ } }; setTimeout(()=>d4Theme(dk),1200); }
   D.querySelector('.slot').appendChild(mapEl); resize(); controls.enableZoom=true;
   const govN=FAC.filter(f=>f.s===0).length;
   $('d4n1').textContent=fmt(FAC.length); $('d4n2').textContent=fmt(NT); $('d4n3').textContent=fmt(BEDS); $('d4n4').textContent=fmt(CLG.length);
@@ -1633,6 +1634,41 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
 /* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
 var TH={bg:null};
+/* background line art about maps and buildings: outline only, very faint (map grid with coordinate ticks, contour lines,
+   wireframe buildings, street network, compass rose, map pins, scale bar) */
+function geoArt(w,h,dark,fill){ const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d');
+  if(fill){ x.fillStyle=fill; x.fillRect(0,0,w,h); }
+  const k=Math.max(w/1700,0.55), C=a=>dark?`rgba(25,230,240,${a})`:`rgba(8,68,57,${(a*0.7).toFixed(3)})`; let sd=11; const rnd=()=>((sd=(sd*16807)%2147483647)/2147483647);
+  x.lineWidth=Math.max(1,1.1*k); x.lineJoin='round'; x.lineCap='round';
+  const step=120*k; x.strokeStyle=C(0.04); x.beginPath(); for(let gx=step/2;gx<w;gx+=step){ x.moveTo(gx,0); x.lineTo(gx,h); } for(let gy=step/2;gy<h;gy+=step){ x.moveTo(0,gy); x.lineTo(w,gy); } x.stroke();
+  x.strokeStyle=C(0.12); x.beginPath(); for(let gx=step/2;gx<w;gx+=step){ x.moveTo(gx,0); x.lineTo(gx,10*k); x.moveTo(gx,h); x.lineTo(gx,h-10*k); } for(let gy=step/2;gy<h;gy+=step){ x.moveTo(0,gy); x.lineTo(10*k,gy); x.moveTo(w,gy); x.lineTo(w-10*k,gy); } x.stroke();
+  for(const [hx,hy,s2] of [[w*0.16,h*0.3,1],[w*0.86,h*0.8,0.85]]) for(let r=1;r<=9;r++){ x.strokeStyle=C(r%3===0?0.11:0.055); x.beginPath();
+    for(let i=0;i<=90;i++){ const a=i/90*Math.PI*2, rr=r*26*k*s2*(1+0.18*Math.sin(a*3+r*0.7)+0.1*Math.cos(a*5-r)); const px=hx+Math.cos(a)*rr*1.35, py=hy+Math.sin(a)*rr; i?x.lineTo(px,py):x.moveTo(px,py); } x.closePath(); x.stroke(); }
+  const iso=(bx,by,wd,dp,ht,a)=>{ const c30=Math.cos(Math.PI/6), P=(u,v,z)=>[bx+(u-v)*c30,by+(u+v)*0.5-z], B=[[0,0],[wd,0],[wd,dp],[0,dp]]; x.strokeStyle=C(a); x.beginPath();
+    for(const z of [0,ht]){ B.forEach(([u,v],i)=>{ const [px,py]=P(u,v,z); i?x.lineTo(px,py):x.moveTo(px,py); }); x.closePath(); }
+    for(const [u,v] of B){ const [ax,ay]=P(u,v,0), [tx,ty]=P(u,v,ht); x.moveTo(ax,ay); x.lineTo(tx,ty); }
+    for(let z=ht*0.14;z<ht*0.95;z+=Math.max(ht/8,6*k)){ const [p1x,p1y]=P(0,dp,z), [p2x,p2y]=P(wd,dp,z), [p3x,p3y]=P(wd,0,z); x.moveTo(p1x,p1y); x.lineTo(p2x,p2y); x.lineTo(p3x,p3y); } x.stroke(); };
+  const city=(ox,oy,n,sc,a)=>{ for(let i=n-1;i>=0;i--){ const u=(i%4)*46*sc, v=Math.floor(i/4)*46*sc; iso(ox+(u-v)*0.87,oy+(u+v)*0.5,30*sc,30*sc,(40+rnd()*120)*sc,a*(0.6+0.4*rnd())); } };
+  city(w*0.07,h*0.66,12,k,0.13); city(w*0.76,h*0.05,8,k*0.85,0.11); city(w*0.42,h*0.9,4,k*0.7,0.09);
+  x.strokeStyle=C(0.07); x.beginPath(); const sx0=w*0.52, sy0=h*0.03, sw=w*0.2, shh=h*0.17;
+  for(let i=0;i<=6;i++){ const yy=sy0+shh*i/6+rnd()*6*k; x.moveTo(sx0,yy); x.lineTo(sx0+sw,yy+(rnd()-0.5)*14*k); } for(let i=0;i<=9;i++){ const xx=sx0+sw*i/9; x.moveTo(xx,sy0); x.lineTo(xx+(rnd()-0.5)*18*k,sy0+shh); } x.stroke();
+  x.lineWidth*=2.2; x.strokeStyle=C(0.1); x.beginPath(); x.moveTo(sx0-20*k,sy0+shh*0.9); x.quadraticCurveTo(sx0+sw*0.5,sy0+shh*0.05,sx0+sw+20*k,sy0+shh*0.45); x.stroke(); x.lineWidth/=2.2;
+  const cr=(cx,cy,r)=>{ x.strokeStyle=C(0.14); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.stroke(); x.beginPath(); x.arc(cx,cy,r*0.72,0,Math.PI*2); x.stroke(); x.beginPath();
+    for(let i=0;i<4;i++){ const a=i*Math.PI/2-Math.PI/2; x.moveTo(cx+Math.cos(a)*r*1.3,cy+Math.sin(a)*r*1.3); x.lineTo(cx+Math.cos(a+0.4)*r*0.3,cy+Math.sin(a+0.4)*r*0.3); x.lineTo(cx,cy); x.lineTo(cx+Math.cos(a-0.4)*r*0.3,cy+Math.sin(a-0.4)*r*0.3); x.closePath(); } x.stroke(); };
+  cr(w*0.93,h*0.22,46*k);
+  const pin=(px,py,s2,a)=>{ x.strokeStyle=C(a); x.beginPath(); x.moveTo(px,py); x.bezierCurveTo(px-s2*0.9,py-s2*1.1,px-s2*0.75,py-s2*2.1,px,py-s2*2.1); x.bezierCurveTo(px+s2*0.75,py-s2*2.1,px+s2*0.9,py-s2*1.1,px,py); x.stroke();
+    x.beginPath(); x.arc(px,py-s2*1.45,s2*0.32,0,Math.PI*2); x.stroke(); x.beginPath(); x.ellipse(px,py,s2*0.7,s2*0.22,0,0,Math.PI*2); x.stroke(); };
+  pin(w*0.3,h*0.22,16*k,0.13); pin(w*0.64,h*0.86,14*k,0.12); pin(w*0.2,h*0.48,11*k,0.1);
+  x.strokeStyle=C(0.14); x.beginPath(); const bx0=w*0.035, by0=h*0.955, L=160*k; x.moveTo(bx0,by0); x.lineTo(bx0+L,by0); for(let i=0;i<=4;i++){ x.moveTo(bx0+L*i/4,by0); x.lineTo(bx0+L*i/4,by0-(i%2?5:9)*k); } x.stroke();
+  return cv; }
+const BGP={tex:null,key:''};
+function bgEnsure(){ if(!TH||!TH.bg) return; const cvv=renderer.domElement, W=cvv.width, H=cvv.height, dk=!!TH.dark, key=W+'x'+H+':'+dk;
+  if(BGP.key!==key){ BGP.key=key; if(BGP.tex) BGP.tex.dispose(); BGP.tex=new THREE.CanvasTexture(geoArt(W,H,dk,dk?'#06121a':'#'+TH.bg.getHexString())); BGP.tex.colorSpace=THREE.SRGBColorSpace;
+  }
+  if(scene.background!==BGP.tex) scene.background=BGP.tex;
+  for(const el of document.querySelectorAll('.d4geo')){ if(el.dataset.k===key) continue; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue;   /* each overlay redraws once per theme / size */
+    const pr=Math.min(2,devicePixelRatio||1); el.style.backgroundImage=`url(${geoArt(Math.round(r.width*pr),Math.round(r.height*pr),dk,null).toDataURL()})`; el.dataset.k=key; } }
+
 const NBG=0x06121a, NCY=0x19e6f0, NAM=0xffc94d;
 /* dark neon mode (the reference "big screen" style): holographic city, light pillars on the largest hospitals, pulse rings, stronger bloom */
 const NX={built:false, beams:[], rings:[]};
@@ -1672,7 +1708,7 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
   const q=document.querySelector('#d4 .d4sq'); if(q){ q.style.left=(b-16-300)+'px'; q.style.top=(bot-10-330)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
-function d4Corner(dt){ if(TH&&TH.dark&&scene.background&&scene.background.getHex()!==NBG){ scene.background=new THREE.Color(NBG); scene.fog.color.set(NBG); }   /* other code resets the sky: keep it dark */
+function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark */
  const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
