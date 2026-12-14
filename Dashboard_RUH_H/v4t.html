@@ -1550,7 +1550,7 @@ function d4Grad(mesh,bot,top){ const g=mesh.geometry, P=g.attributes.position; i
 function d4Theme(dark){ document.documentElement.classList.toggle('dk',dark); TH.dark=dark;
   if(!TH.bg){ TH.bg=scene.background&&scene.background.isColor?scene.background.clone():new THREE.Color(0xffffff); TH.fog=scene.fog.color.clone(); TH.gc=groundMesh.material.color.clone(); }
   const bg=dark?new THREE.Color(0x05090b):TH.bg; scene.background=bg.clone(); scene.fog.color.copy(dark?bg:TH.fog);
-  if(FRM){ const fm=FRM.material; if(!TH.fc) TH.fc=fm.color.clone(); if(dark){ d4Grad(FRM,new THREE.Color(0x05090b),TH.fc); fm.vertexColors=true; fm.color.set(0xffffff); } else { fm.vertexColors=false; fm.color.copy(TH.fc); } fm.needsUpdate=true; }
+  if(FRM){ const fm=FRM.material; if(!TH.fc) TH.fc=fm.color.clone(); fm.vertexColors=false; if(dark) fm.color.set(0x24332f); else fm.color.copy(TH.fc);   /* the walls already fade into the background at the bottom: dark mode gives them one darker tone */ fm.needsUpdate=true; }
   const gm=groundMesh.material; if(dark){ d4Grad(groundMesh,new THREE.Color(0x05090b),TH.gc); gm.vertexColors=true; gm.color.set(0xffffff); } else { gm.vertexColors=false; gm.color.copy(TH.gc); } gm.needsUpdate=true;
   if(D4C.disc){ const rim=D4C.disc.children[0], rm=rim.material, cap=D4C.disc.children[1].material.color;
     if(dark){ d4Grad(rim,new THREE.Color(0x05090b),cap.clone().multiplyScalar(0.92)); rm.vertexColors=true; rm.color.set(0xffffff); } else { rm.vertexColors=false; rm.color.set(0x56625f); } rm.needsUpdate=true; } }
