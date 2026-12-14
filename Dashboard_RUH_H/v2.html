@@ -1494,6 +1494,12 @@ function d4Corner(dt){ const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%
   renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); D4C.disc.visible=false; scene.background=bg0; scene.fog=fg0;
   const g=D4C.g||(D4C.g=cv.getContext('2d',{willReadFrequently:true})), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
   const im=g.getImageData(0,0,cv.width,cv.height), d=im.data; for(let k=0;k<d.length;k+=4){ if(d[k]>200&&d[k+2]>200&&d[k+1]<140) d[k+3]=0; } g.putImageData(im,0,0);   /* only the disc and the buildings stay; the rest is see-through */
+  /* cluster links drawn on top, dark grey, ~2.5 px */
+  g.save(); g.lineWidth=2.5*pr; g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#3b4240'; g.beginPath(); const P=new THREE.Vector3(), Q=new THREE.Vector3(), R2=RD*RD;
+  for(const [i,j] of CL_E){ const fa=FAC[i], fb=FAC[j]; if((fa.x-D4C.tgt.x)**2+(fa.z-D4C.tgt.z)**2>R2||(fb.x-D4C.tgt.x)**2+(fb.z-D4C.tgt.z)**2>R2) continue;
+    P.set(fa.x,(fa.top||0)+0.01,fa.z).project(c); Q.set(fb.x,(fb.top||0)+0.01,fb.z).project(c);
+    g.moveTo((P.x+1)/2*cv.width,(1-P.y)/2*cv.height); g.lineTo((Q.x+1)/2*cv.width,(1-Q.y)/2*cv.height); }
+  g.stroke(); g.restore();
   renderer.setScissorTest(false); renderer.setViewport(0,0,W,H); $('d4cr').textContent='البعد '+D4C.dist.toFixed(0)+' كم'; }
 /* ---------- POSTER MODE: the dashboard laid out as one long page (one renderer; the live map moves to the band in view, the other bands show its last picture) ---------- */
 const POSTER=document.documentElement.dataset.poster==='1'||/[?&]poster\b/.test(location.search);
