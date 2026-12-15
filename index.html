@@ -763,18 +763,19 @@ html body #page-3d .al-fin{ padding-block:var(--s-9) }
 .q-txt ul{margin:0; padding:0 0 0 var(--s-4); list-style:disc; display:grid; gap:var(--s-2); font:400 var(--fs-md)/var(--lh-body) var(--en); color:#1a2622}
 @media (max-width:760px){ .q-row{grid-template-columns:1fr; gap:var(--s-5)} .q-row:nth-child(odd) .q-txt{padding-inline-start:0} .ds-quick{gap:var(--s-8)} }
 
-/* under the banner: a light #F2F2F2 stage that every page sits on */
-html body main.wrap>.page{ --ds-bg:#f2f2f2; --ds-surface:#ffffff; --ds-chip:#e7ebe9; --ds-ink:#10312b; --ds-head:#0b3d34; --ds-muted:#566d67; --ds-accent:#0b6e5b; --ds-on-accent:#ffffff; --chbg:#f2f2f2; color-scheme:light; background:#f2f2f2!important; color:var(--ds-ink) }
-html body .page .ds-page,html body .page .al-list{ background:transparent }
-html body .page .al-story,html body .page .al-stage{ background:#fff }
-html body .page .ds-hl-about,html body .page .ds-about{ background:transparent }
-html body .page .ds-role,html body .page .ds-cbox,html body .page .ds-work-row:nth-child(even),html body .page .ds-id{ background:#fff }
-html body .page .lg img{ filter:invert(1) brightness(.15) }
-html body .page .ds-tiles .tl{ color:#0f1b17 }
-html body .page .ds-ach{ background:#fff }
+/* under the banner: a light #F2F2F2 stage that every page sits on (About keeps the dark green of the site theme) */
+html body main.wrap>.page:not(#page-about){ --ds-bg:#f2f2f2; --ds-surface:#ffffff; --ds-chip:#e7ebe9; --ds-ink:#10312b; --ds-head:#0b3d34; --ds-muted:#566d67; --ds-accent:#0b6e5b; --ds-on-accent:#ffffff; --chbg:#f2f2f2; color-scheme:light; background:#f2f2f2!important; color:var(--ds-ink) }
+html body .page:not(#page-about) .ds-page,html body .page:not(#page-about) .al-list{ background:transparent }
+html body .page:not(#page-about) .al-story,html body .page:not(#page-about) .al-stage{ background:#fff }
+html body .page:not(#page-about) .ds-hl-about,html body .page:not(#page-about) .ds-about{ background:transparent }
+html body .page:not(#page-about) .ds-role,html body .page:not(#page-about) .ds-cbox,html body .page:not(#page-about) .ds-work-row:nth-child(even),html body .page:not(#page-about) .ds-id{ background:#fff }
+html body .page:not(#page-about) .lg img{ filter:invert(1) brightness(.15) }
+html body .page:not(#page-about) .ds-tiles .tl{ color:#0f1b17 }
+html body .page:not(#page-about) .ds-ach{ background:#fff }
 html body main.wrap>.page{ width:100vw!important; margin-inline:calc(50% - 50vw)!important; padding-top:var(--s-8)!important; padding-bottom:var(--s-9)!important; box-sizing:border-box!important }
 html body main.wrap>.page::after{ display:none!important }
 html body main.wrap{ background:#f2f2f2!important }
+html body main.wrap>#page-about{ background:var(--ds-bg)!important; color:var(--ds-ink) }
 html body footer{ margin-top:0!important }
 html body #page-gis .ds-quick{ margin-top:var(--s-8) }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
