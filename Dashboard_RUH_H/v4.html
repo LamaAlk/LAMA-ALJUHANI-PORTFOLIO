@@ -840,7 +840,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
 </style>
 <style id="v40">
   /* v40 (Lama): the close-up disc shows whole with room either side, sits 70px higher, no labels above it; the ZOOM IN / ZOOM OUT arcs are drawn with the disc */
-  html.d4 body #d4 > .d4sq{width:calc(445px * var(--kk,1))!important;height:calc(430px * var(--kk,1))!important;margin-left:calc(-50px * var(--kk,1))!important;transform:translateY(calc(-95px * var(--kk,1)))!important}
+  html.d4 body #d4 > .d4sq{width:calc(580px * var(--kk,1))!important;height:calc(560px * var(--kk,1))!important;margin-left:calc(-185px * var(--kk,1))!important;transform:translateY(calc(-175px * var(--kk,1)))!important}
   html.d4 body #d4 > .d4sq :is(.ttl,.rng,.zm){display:none!important}
 </style>
 </head>
@@ -2125,7 +2125,7 @@ function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark 
     if(dk){ D4C.edge.position.set(D4C.tgt.x,-0.0015,D4C.tgt.z); D4C.edge.scale.set(RD*1.002,0.004,RD*1.002);
       const f=(performance.now()/1000*0.35)%1; let k=0; for(const i of (D4C.grp||[])){ if(k>=8) break; const F=FAC[i], hb=F.bh?HB.find(b=>b.h===F.bh):null, r=((hb?hb.r/1.25:0.02)+2.0)*f;
         M.makeScale(Math.max(r,0.01),1,Math.max(r,0.01)).setPosition(F.ex,0.024,F.ez); D4C.rip.setMatrixAt(k++,M); } D4C.rip.count=k; D4C.rip.instanceMatrix.needsUpdate=true; D4C.rip.material.opacity=(1-f)*0.85; } }
-  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/(255*Math.max(0.2,document.documentElement.clientWidth/1920)))*180/Math.PI;   /* scale with the page (kk) so the disc never outgrows its frame */   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
+  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/(332*Math.max(0.2,document.documentElement.clientWidth/1920)))*180/Math.PI;   /* scale with the page (kk) so the disc never outgrows its frame */   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
   const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
   { const k0=D4C.tgt0.x.toFixed(2)+','+D4C.tgt0.z.toFixed(2); if(D4C.satKey!==k0&&!D4C.satBusy) d4SatBuild(D4C.tgt0.x,D4C.tgt0.z); }
   const SAT=(D4C.satM&&D4C.satKey===D4C.tgt0.x.toFixed(2)+','+D4C.tgt0.z.toFixed(2))?THREE.MathUtils.clamp((5-D4C.dist)/0.5,0,1):0;   /* imagery under 5 km */
