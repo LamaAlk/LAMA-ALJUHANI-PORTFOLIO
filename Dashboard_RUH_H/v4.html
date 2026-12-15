@@ -1083,7 +1083,7 @@ canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); window.__ctx
   m.style.cssText='position:fixed;inset:auto 0 24px 0;margin:auto;width:max-content;max-width:90vw;padding:10px 16px;border-radius:10px;background:rgba(8,68,57,.92);color:#fff;font:600 13px Alexandria,sans-serif;z-index:99;direction:rtl';
   m.textContent='توقف الرسم مؤقتًا بسبب ذاكرة كرت الشاشة… جارِ الاستعادة'; document.body.appendChild(m); } },false);
 canvas.addEventListener('webglcontextrestored',()=>{ location.reload(); },false);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio((matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820)?0.8:Math.min(devicePixelRatio,1.5));
 renderer.toneMapping=THREE.NoToneMapping;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
@@ -2636,7 +2636,7 @@ function clusterStep(){ const LS=(D4&&CLGF)?CLGF:CLG; if(!clOn||!LS.length) retu
 { const mark=()=>{ window.__zu=performance.now(); }; canvas.addEventListener('wheel',mark,{passive:true}); canvas.addEventListener('pointerdown',mark);
   document.querySelectorAll('#zIn,#zOut,#zr').forEach(e=>{ e.addEventListener('input',mark); e.addEventListener('click',mark); }); }
 /* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
-let farRes=null; const NEAR_PR=Math.min(2,Math.max(devicePixelRatio,1.5));   /* full quality at every distance (slight supersampling smooths the fine blocks) */
+let farRes=null; const NEAR_PR=(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820)?0.8:Math.min(2,Math.max(devicePixelRatio,1.5));   /* phones: the page is shown at about a quarter of its size, so 0.8 is sharp enough and keeps the 3D within the phone's memory */   /* full quality at every distance (slight supersampling smooths the fine blocks) */
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
   renderer.setPixelRatio(NEAR_PR); n8ao.configuration.intensity=far?1.1:1.9; resize(); }   /* far views: gentler occlusion, no gritty speckle */
 addEventListener('resize',()=>{ farRes=null; });
