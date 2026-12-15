@@ -1990,7 +1990,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
     cv.addEventListener('pointerdown',e=>{ dragA=ang(e); cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
     cv.addEventListener('pointermove',e=>{ if(dragA===null) return; const a=ang(e); let d=a-dragA; if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; dragA=a; dialTo((D4C.rot||0)+d); });
     const up=()=>{ dragA=null; cv.style.cursor='grab'; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); }
-  let dr=null; cv.addEventListener('pointerdown',e=>{ dr=e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove',e=>{ if(dr!=null){ D4C.zt=null; D4C.dist=THREE.MathUtils.clamp(D4C.dist+(e.clientX-dr)*0.008*18/Math.PI,2,20); D4C.hold=performance.now()/1000+6; D4C.syncPh=true; dr=e.clientX; } }); cv.addEventListener('pointerup',()=>{ dr=null; });
+  let dr=null; cv.addEventListener('pointerdown',e=>{ dr=e.clientX; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove',e=>{ if(dr!=null){ D4C.zt=null; D4C.dist=THREE.MathUtils.clamp(D4C.dist-(e.clientX-dr)*0.008*18/Math.PI,2,20); D4C.hold=performance.now()/1000+6; D4C.syncPh=true; dr=e.clientX; } }); cv.addEventListener('pointerup',()=>{ dr=null; });
   drawAll(); D.classList.add('ready'); }
 /* the model is shown smaller and centred in the open middle of the screen (between the columns, above the bottom cards) */
 /* dark neon mode: the city goes deep slate, the health facilities glow; light mode puts every colour back */
@@ -2102,7 +2102,7 @@ function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark 
  const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
-  if(D4C.az0==null) D4C.az0=D4C.az; D4C.az=D4C.az0+(20-D4C.dist)/18*Math.PI;   /* v43 (Lama): the disc turns with the zoom: half a turn from farthest (20 km) to closest (2 km), then back; no endless spin */ D4C.tgt.lerp(D4C.tgt0,0.08);
+  if(D4C.az0==null) D4C.az0=D4C.az; D4C.az=D4C.az0-(20-D4C.dist)/18*Math.PI;   /* v43 (Lama): the disc turns with the zoom: half a turn from farthest (20 km) to closest (2 km), then back; no endless spin */ D4C.tgt.lerp(D4C.tgt0,0.08);
   if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<33;i++) D4C.planes.push(new THREE.Plane());
     const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
     rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
