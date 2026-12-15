@@ -591,8 +591,9 @@ html,body{overflow-x:hidden}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style id="lx-white-bg">#cars-p,#health,#uhud-p,#project,#jeddah-p{--chbg:#fff!important}</style>
 <script id="dash-k">/* k = page width / 1920: every size on this page is drawn for a 1920 × 2608 page */
-(function(){ const H=document.documentElement, set=()=>H.style.setProperty('--k',(H.clientWidth/1920).toFixed(5)); set(); addEventListener('resize',set); try{ new ResizeObserver(set).observe(H); }catch(_){} })();</script>
+(function(){ const H=document.documentElement, set=()=>H.style.setProperty('--k',(H.clientWidth/1920).toFixed(5)); if(/[?&]thumb\b/.test(location.search)) H.classList.add('thumb'); set(); addEventListener('resize',set); try{ new ResizeObserver(set).observe(H); }catch(_){} })();</script>
 <style id="dash-unify">
+  html.thumb #lx-switch, html.thumb #zoombar, html.thumb #tapHint{display:none!important}   /* shown as a window in the site's menu: no floating buttons */
   /* shared dashboard frame: 1920 × 2608, margins 120, title 48 px at y 184 */
   html body{margin:0!important;padding:0!important;min-height:calc(2608px * var(--k,1))}
   html body main.wrap{width:auto!important;max-width:none!important;margin:0 calc(60px * var(--k,1))!important;padding:calc(184px * var(--k,1)) 0 0!important;box-sizing:border-box}
