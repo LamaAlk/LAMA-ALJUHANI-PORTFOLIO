@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1440,viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#050807">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lama Alkalbi">
+<link rel="apple-touch-icon" href="../app/icon-180.png">
 <title>التوزيع المكاني للخدمات الصحية في المدينة المنورة</title>
 <meta name="description" content="تشمل 292 منشأة صحية حكومية وخاصة · مستشفيات وعيادات ومراكز">
 <meta name="chapter-id" content="Dashboard_MED_H">
@@ -1231,5 +1238,68 @@ window.__pagedBars=function(card,svg,rows,o){ if(!card||!svg||!window.d3)return;
 })();
 </script>
 <footer class="dash-ft" translate="no"><p><span class="ar">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span><span class="en">Disclaimer: This website was built to showcase how Geographic Information Science can put data to work and maximize its value through spatial insight. The data shown is for demonstration only; I accept no responsibility for its accuracy or for keeping it up to date, and it is not an official source.</span></p><p><span class="ar">للتواصل:</span><span class="en">Contact:</span> <a href="mailto:lama.alkalbi@outlook.sa">lama.alkalbi@outlook.sa</a></p></footer>
+<script>/* tap-to-zoom: on touch screens, tapping a dashboard card enlarges it; tap outside, ✕ or Back returns */
+(function(){
+  var force=/[?&]tz=1\b/.test(location.search);
+  if(!force && !(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches)) return;
+  var LW=1440, LH=900, cur=null, busy=false, html=document.documentElement;
+  var css=document.createElement('style');
+  css.textContent=
+    'body.tz-anim{transition:transform .45s cubic-bezier(.2,.8,.2,1)!important;transform-origin:0 0!important}'+
+    'html.tz-on,html.tz-on body{overflow:hidden!important;touch-action:none}'+
+    'html.tz-on .tz-cur{touch-action:auto}'+
+    '#tz-shade{position:fixed;inset:0;background:rgba(5,8,7,.0);pointer-events:none;transition:background .45s;z-index:2147483000}'+
+    'html.tz-on #tz-shade{background:rgba(5,8,7,.0)}'+
+    '#tz-x{position:fixed;z-index:2147483001;border:0;border-radius:50%;background:rgba(5,8,7,.72);color:#fff;'+
+    'display:none;align-items:center;justify-content:center;font:300 1em/1 system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'+
+    'html.tz-on #tz-x{display:flex}';
+  (document.head||html).appendChild(css);
+  var x=document.createElement('button'); x.id='tz-x'; x.type='button'; x.setAttribute('aria-label','Close'); x.textContent='✕';
+  html.appendChild(x);
+
+  function vv(){var v=window.visualViewport;return v?{w:v.width,h:v.height,l:v.offsetLeft,t:v.offsetTop,s:v.scale}:{w:innerWidth,h:innerHeight,l:0,t:0,s:1}}
+  function pick(el){
+    var best=null;
+    for(var e=el;e&&e!==document.body&&e!==html;e=e.parentElement){
+      var r=e.getBoundingClientRect();
+      if(r.width>LW*0.62||r.height>LH) break;
+      if(r.width>=120&&r.height>=80) best=e;
+    }
+    return best;
+  }
+  function place(){
+    var v=vv(), k=44/(v.s||1);
+    x.style.width=x.style.height=k+'px'; x.style.fontSize=(k*0.45)+'px';
+    x.style.left=(v.l+v.w-k*1.3)+'px'; x.style.top=(v.t+k*0.3)+'px';
+  }
+  function zoom(el){
+    busy=true; cur=el; el.classList.add('tz-cur');
+    var b=document.body, v=vv(), r=el.getBoundingClientRect(), br=b.getBoundingClientRect();
+    var k=Math.min(v.w*0.94/r.width, v.h*0.86/r.height, 6);
+    // card centre and body origin, both in viewport (layout) coords
+    var cx=r.left+r.width/2, cy=r.top+r.height/2, bx=br.left, by=br.top;
+    var tx=(v.l+v.w/2)-bx-k*(cx-bx), ty=(v.t+v.h/2)-by-k*(cy-by);
+    b.classList.add('tz-anim'); html.classList.add('tz-on'); place();
+    b.style.transform='translate('+tx+'px,'+ty+'px) scale('+k+')';
+    try{history.pushState({tz:1},'')}catch(e){}
+    setTimeout(function(){busy=false},460);
+  }
+  function unzoom(fromPop){
+    if(!cur) return; busy=true;
+    var b=document.body; b.style.transform='';
+    html.classList.remove('tz-on'); cur.classList.remove('tz-cur'); cur=null;
+    setTimeout(function(){b.classList.remove('tz-anim');busy=false;try{window.dispatchEvent(new Event('resize'))}catch(e){}},460);
+    if(!fromPop){try{if(history.state&&history.state.tz)history.back()}catch(e){}}
+  }
+  document.addEventListener('click',function(e){
+    if(e.target===x){e.preventDefault();e.stopPropagation();unzoom();return}
+    if(busy){e.preventDefault();e.stopPropagation();return}
+    if(cur){ if(!cur.contains(e.target)){e.preventDefault();e.stopPropagation();unzoom()} return }
+    var el=pick(e.target); if(!el) return;
+    e.preventDefault(); e.stopPropagation(); zoom(el);
+  },true);
+  window.addEventListener('popstate',function(){ if(cur) unzoom(true) });
+})();
+</script>
 </body>
 </html>
