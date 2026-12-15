@@ -597,7 +597,8 @@ html,body{overflow-x:hidden}
   html body{margin:0!important;padding:0!important;min-height:calc(2608px * var(--k,1))}
   html body main.wrap{width:auto!important;max-width:none!important;margin:0 calc(60px * var(--k,1))!important;padding:calc(184px * var(--k,1)) 0 0!important;box-sizing:border-box}
   html body #health .h-title2{padding:0!important;gap:calc(10px / 1.2)!important}
-  html body #health .h-title2 h2{font-size:40px!important;line-height:1.35!important;margin:0!important}   /* the stage is drawn at 1.2 × k: 40 → 48 px */
+  html body #health .h-title2 h2{font-size:40px!important;line-height:1.35!important;margin:0!important}
+  html[lang="en"] body #health .h-title2{direction:ltr!important;text-align:left!important;align-items:flex-start!important}   /* English: the title starts from the left margin */   /* the stage is drawn at 1.2 × k: 40 → 48 px */
 </style>
 </head>
 <body>
