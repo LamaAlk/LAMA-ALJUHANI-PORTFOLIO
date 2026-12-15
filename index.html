@@ -824,6 +824,9 @@ html body .wrap > footer{flex-direction:column; align-items:center; text-align:c
 html body .wrap > footer .disclaimer{max-width:980px}
 html body .wrap > footer .ft-mail a{color:inherit; text-decoration:none; border-bottom:1px dotted currentColor}
 @media (prefers-reduced-motion:reduce){ html body #page-gis .ds-quick .q-card{animation:none} }
+/* no frame around the dashboard window: the glass rim goes, the card floats on its shadow alone */
+html body #page-gis .ds-quick .q-card,html body #page-gis .ds-quick .q-card.tilting{padding:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 26px 40px -22px rgba(11,61,52,.45)!important}
+html body #page-gis .ds-quick .q-img{border-radius:0}
 html[lang=ar] .q-h{font-family:var(--font); letter-spacing:0}
 html[lang=ar] .q-txt i{font:700 clamp(22px,2vw,30px)/1.5 var(--font); letter-spacing:0}
 html[lang=ar] .q-txt ul{font-family:var(--font)}
