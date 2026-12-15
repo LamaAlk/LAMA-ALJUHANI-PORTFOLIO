@@ -801,6 +801,8 @@ html body #page-gis .q-row:nth-child(odd) .q-txt{padding-inline-start:0}
 html body #page-gis .q-txt i{font-size:clamp(24px,2vw,32px); letter-spacing:.08em}
 html body #page-gis .q-txt ul{font-size:20px; gap:var(--s-3)}   /* larger type (Lama) */
 @media (max-width:1100px){ html body #page-gis .ds-quick{grid-template-columns:minmax(0,1fr)} }
+/* phones: the laptop rule above kept two columns and squeezed the text to 0 width; stack card then text, same look */
+@media (max-width:760px){ html body #page-gis .ds-quick{column-gap:0; row-gap:var(--s-8)} html body #page-gis .q-row{grid-template-columns:minmax(0,1fr); gap:var(--s-5)} html body #page-gis .q-row .q-txt{max-width:none} }
 /* GIS menu cards: flat and still at rest (no float, no resting tilt, no arrow pill). The only effect is the 3D tilt card:
    the card turns toward the pointer (12deg at the edge) with a soft glare that follows it (sundrymill.com/library/tilt-card) */
 html body #page-gis .ds-quick .q-card{animation:none; will-change:transform; transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)); transition:transform .5s cubic-bezier(.05,.7,.1,1)}
