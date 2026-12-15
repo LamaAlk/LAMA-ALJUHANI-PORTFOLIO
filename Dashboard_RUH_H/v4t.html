@@ -958,7 +958,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   /* every font 20 % smaller right away (same bookkeeping as the live code) */
   requestAnimationFrame(()=>{ const els=[]; for(const r of document.querySelectorAll('#d4,#d4s')){ els.push(r); r.querySelectorAll('*').forEach(e=>els.push(e)); }
     const sz=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);
-    els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset||e.dataset.fsx!==undefined) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*0.8).toFixed(2)+'px','important'); }); });
+    els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset||e.dataset.fsx!==undefined||(e.closest&&e.closest('.d4h .tt'))) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*0.8).toFixed(2)+'px','important'); }); });
   const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'], z=n=>String(n).padStart(2,'0');
   const tick=()=>{ const d=new Date(); $('d4date').textContent=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate()); $('d4day').textContent=days[d.getDay()]; $('d4time').textContent=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }; tick(); setInterval(tick,1000);
 })();
@@ -1962,7 +1962,7 @@ var FSK=0.8, fsT=0;
 function fsScale(){ const roots=[...document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')], seen=new Set(), els=[]; const add=e=>{ if(!seen.has(e)){ seen.add(e); els.push(e); } }; for(const r of roots){ add(r); r.querySelectorAll('*').forEach(add); }   /* each element once: nested roots must not shrink twice */
   for(const e of els){ if(e.dataset&&e.dataset.fsx!==undefined){ const o=e.dataset.fsx; if(o) { const [v,pri]=o.split('|'); e.style.setProperty('font-size',v,pri||''); } else e.style.removeProperty('font-size'); delete e.dataset.fsx; } }
   const sz=els.map(e=>parseFloat(getComputedStyle(e).fontSize)||0);
-  els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset) return; const v0=e.style.getPropertyValue('font-size'); e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); try{ window.__rg5&&window.__rg5(); }catch(_){ } }
+  els.forEach((e,i)=>{ if(!sz[i]||!e.style||!e.dataset||(e.closest&&e.closest('.d4h .tt'))) return; const v0=e.style.getPropertyValue('font-size');   /* the page title keeps the size shared by every dashboard */ e.dataset.fsx=v0?v0+'|'+e.style.getPropertyPriority('font-size'):''; e.style.setProperty('font-size',(sz[i]*FSK).toFixed(2)+'px','important'); }); try{ window.__rg5&&window.__rg5(); }catch(_){ } }
 function fsSoon(){ clearTimeout(fsT); fsT=setTimeout(()=>{ fsMO&&fsMO.disconnect(); fsScale(); fsWatch(); },220); }
 var fsMO=null; function fsWatch(){ if(!fsMO) fsMO=new MutationObserver(fsSoon); for(const r of document.querySelectorAll('#d4t,#d4,#d4s,#d4p2')) fsMO.observe(r,{childList:true,subtree:true}); }
 var TH={bg:null};
@@ -2039,6 +2039,7 @@ function d4Offset(){ const W=mapEl.clientWidth, H=mapEl.clientHeight, L=document
   const kq=document.documentElement.clientWidth/1920, MZ=window.__d4Z||1.3, MX=window.__d4X!=null?window.__d4X:90, MY=window.__d4Y!=null?window.__d4Y:0, cx=(a+b)/2, cy=(top+bot)/2, dx=W/2-cx+MX*kq, dy=H/2-cy+MY*kq;   /* map size and place as in Lama's reference (x 175–1280, y 385–1175) */ cam.zoom=Math.min((b-a)/W,(bot-top)/H)*1.02*MZ;
   cam.setViewOffset(W,H,dx,dy,W,H); cam.updateProjectionMatrix();
   const q=document.querySelector('#d4 .d4sq'); if(q){ const QX=window.__d4qx!=null?window.__d4qx:1160, QY=window.__d4qy!=null?window.__d4qy:870; q.style.left=(QX*kq)+'px'; q.style.top=(QY*kq)+'px'; } }   /* the close-up sits inside the big map, bottom-right */
+window.__d4dbg={get cam(){ return cam; }, renderer, get composer(){ return composer; }, d4Offset, mapEl};   /* TEST COPY ONLY */
 const D4C={cam:new THREE.PerspectiveCamera(26,1,0.05,3000),tgt:new THREE.Vector3(),tgt0:new THREE.Vector3(),dist:15,az:-0.6,auto:true,fr:0};
 function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark */
  const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
