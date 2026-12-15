@@ -1267,7 +1267,7 @@ renderer.setAnimationLoop(()=>{
   css.textContent=
     'body.tz-anim{transition:transform .45s cubic-bezier(.2,.8,.2,1)!important;transform-origin:0 0!important}'+
     'html.tz-on,html.tz-on body{overflow:hidden!important;touch-action:none}'+
-    'html.tz-on .tz-cur{touch-action:auto}'+
+    'html.tz-on .tz-cur{touch-action:auto;z-index:2147482000!important;box-shadow:0 0 0 300vmax var(--tz-bg,#f4f6f5)!important;transition:box-shadow .45s}'+
     '#tz-shade{position:fixed;inset:0;background:rgba(5,8,7,.0);pointer-events:none;transition:background .45s;z-index:2147483000}'+
     'html.tz-on #tz-shade{background:rgba(5,8,7,.0)}'+
     '#tz-x{position:fixed;z-index:2147483001;border:0;border-radius:50%;background:rgba(5,8,7,.72);color:#fff;'+
@@ -1293,7 +1293,10 @@ renderer.setAnimationLoop(()=>{
     x.style.left=(v.l+v.w-k*1.3)+'px'; x.style.top=(v.t+k*0.3)+'px';
   }
   function zoom(el){
-    busy=true; cur=el; el.classList.add('tz-cur');
+    busy=true; cur=el;
+    var cs=getComputedStyle(el); el.__tzPos=el.style.position; if(cs.position==='static') el.style.position='relative';
+    var bg=getComputedStyle(document.body).backgroundColor; if(!bg||bg==='rgba(0, 0, 0, 0)'||bg==='transparent') bg=getComputedStyle(html).backgroundColor; if(!bg||bg==='rgba(0, 0, 0, 0)') bg='#f4f6f5';
+    el.style.setProperty('--tz-bg',bg); el.classList.add('tz-cur');
     var b=document.body, v=vv(), r=el.getBoundingClientRect(), br=b.getBoundingClientRect();
     var k=Math.min(v.w*0.94/r.width, v.h*0.86/r.height, 6);
     // card centre and body origin, both in viewport (layout) coords
@@ -1307,7 +1310,7 @@ renderer.setAnimationLoop(()=>{
   function unzoom(fromPop){
     if(!cur) return; busy=true;
     var b=document.body; b.style.transform='';
-    html.classList.remove('tz-on'); cur.classList.remove('tz-cur'); cur=null;
+    html.classList.remove('tz-on'); var c=cur; cur=null; c.classList.remove('tz-cur'); c.style.position=c.__tzPos||'';
     setTimeout(function(){b.classList.remove('tz-anim');busy=false;try{window.dispatchEvent(new Event('resize'))}catch(e){}},460);
     if(!fromPop){try{if(history.state&&history.state.tz)history.back()}catch(e){}}
   }
