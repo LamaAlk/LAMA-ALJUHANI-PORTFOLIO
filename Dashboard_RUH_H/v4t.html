@@ -819,8 +819,9 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   /* v39 · every statistics card: frosted glass with sharp corners */
   html.d4 body #d4 .d4L > :is(.d4box,.pn), html.d4 body #d4s .rowA > .sc, html.d4 body #d4s .stk > .sc, html.d4 body #d4s .rowB > :is(.sc,.pn,.d4box,.d4cl), html.d4 body #d4s .rowC > #p4{position:relative!important;overflow:hidden!important;background:linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.40))!important;-webkit-backdrop-filter:blur(18px) saturate(1.2)!important;backdrop-filter:blur(18px) saturate(1.2)!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
   html.d4.dk body #d4 .d4L > :is(.d4box,.pn), html.d4.dk body #d4s .rowA > .sc, html.d4.dk body #d4s .stk > .sc, html.d4.dk body #d4s .rowB > :is(.sc,.pn,.d4box,.d4cl), html.d4.dk body #d4s .rowC > #p4{background:linear-gradient(180deg,rgba(120,255,220,.07),rgba(120,255,220,.025))!important}
-  /* the close-up disc: ZOOM OUT / ZOOM IN on the title's row */
-  html.d4 #d4 .d4sq .zm{position:absolute;top:-14px;z-index:4;display:flex;align-items:center;gap:6px;margin:0;padding:2px 4px;border:0;background:none;cursor:pointer;font:500 13px/1 Alexandria,system-ui,sans-serif;letter-spacing:.04em;color:#1d2b28;direction:ltr;white-space:nowrap}
+  /* the close-up disc: ZOOM OUT · distance · ZOOM IN in one row under the title */
+  html.d4 body #d4 .d4sq .rng{top:calc(30px * var(--kk,1))!important;bottom:auto!important}   /* the distance sits between the two markers, clear of the cards below */
+  html.d4 #d4 .d4sq .zm, html.d4.dk body #d4 .d4sq .zm{position:absolute;top:calc(22px * var(--kk,1));z-index:4;display:flex;align-items:center;gap:6px;margin:0;padding:2px 4px;border:0!important;background:none!important;box-shadow:none!important;outline-offset:2px;cursor:pointer;font:500 13px/1 Alexandria,system-ui,sans-serif;letter-spacing:.04em;color:#1d2b28;direction:ltr;white-space:nowrap}
   html.d4 #d4 .d4sq .zm.zo{left:2%} html.d4 #d4 .d4sq .zm.zi{right:2%}
   html.d4 #d4 .d4sq .zm svg{width:32px;height:26px;flex:none;color:#5f6b68;transition:color .2s}
   html.d4.dk #d4 .d4sq .zm{color:#e3f3ee} html.d4.dk #d4 .d4sq .zm svg{color:rgba(207,240,232,.72)}
