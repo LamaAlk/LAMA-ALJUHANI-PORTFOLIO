@@ -1162,6 +1162,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   const btn=document.createElement('button'); btn.type='button'; btn.id='lx-switch';
   const css=document.createElement('style'); css.textContent='#lx-switch{position:fixed;top:14px;right:14px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:0;background:var(--ds-chip);color:var(--ds-accent);font:700 18px/1 system-ui,"Segoe UI",Tahoma,sans-serif;cursor:pointer;transition:transform .2s}#lx-switch:hover{transform:translateY(-2px)}';
   btn.onclick=()=>setLang(!EN);
+  addEventListener('storage',e=>{ if(e.key==='lx-lang'&&(e.newValue==='en'||e.newValue==='ar')&&(e.newValue==='en')!==EN) setLang(e.newValue==='en'); });   /* a dashboard (another tab) switched language: the site follows */
   const init=()=>{ document.head.appendChild(css); document.body.appendChild(btn); btn.textContent='A'; if(EN) setLang(true); else setLang(false); setInterval(()=>{ if(EN) frames().forEach(f=>{ if(f.dataset.noLx) return; try{ const d=f.contentDocument; if(d&&d.body&&!(d.__lx&&d.__lx.mo)) apply(d,true); }catch(_){ } }); },1500); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
