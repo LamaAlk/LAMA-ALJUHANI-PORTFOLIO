@@ -777,6 +777,27 @@ html body #page-about .ds-about > .ds-exp{grid-area:exp!important}
 .q-txt i{display:block; font:italic 700 clamp(22px,2vw,30px)/1.35 Georgia,"Times New Roman",serif; color:#2e8a66; letter-spacing:.12em}
 .q-txt ul{margin:0; padding:0 0 0 var(--s-4); list-style:disc; display:grid; gap:var(--s-2); font:400 var(--fs-md)/var(--lh-body) var(--en); color:#1a2622}
 @media (max-width:760px){ .q-row{grid-template-columns:1fr; gap:var(--s-5)} .q-row:nth-child(odd) .q-txt{padding-inline-start:0} .ds-quick{gap:var(--s-8)} }
+/* GIS menu: each card is a live window on the latest dashboard, in the page's language (the board itself reads the site language); the cards move like the nav cards above */
+.ds-quick .q-card{position:relative; display:block; padding:10px; border-radius:var(--r-md); overflow:hidden; text-decoration:none;
+  background:radial-gradient(ellipse 80% 24px at 50% 100%,rgba(11,110,91,.28),rgba(11,110,91,0) 100%),linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.55) 60%,rgba(255,255,255,.62) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 34px -18px rgba(11,110,91,.45);
+  transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) scale(var(--ts,1)); transition:transform .4s cubic-bezier(.03,.98,.52,.99),box-shadow .4s}
+.ds-quick .q-card::before{content:''; position:absolute; left:12%; right:12%; bottom:-1px; height:2px; border-radius:2px; z-index:2; background:linear-gradient(90deg,transparent,#19b68d,transparent); box-shadow:0 0 14px 2px rgba(25,182,141,.6); pointer-events:none}
+.ds-quick .q-card::after{content:''; position:absolute; inset:-50%; z-index:2; pointer-events:none; opacity:0; transition:opacity .3s; background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.5),rgba(255,255,255,0) 40%)}
+.ds-quick .q-card.tilting{transition:transform .08s linear,box-shadow .4s; box-shadow:inset 0 1px 0 #fff,0 24px 40px -16px rgba(11,110,91,.55)}
+.ds-quick .q-card.tilting::after{opacity:1}
+.ds-quick .q-img{position:relative; direction:ltr; border-radius:2px}
+.ds-quick .q-live{position:absolute; top:0; left:0; width:1920px; height:2608px!important; border:0; margin:0; transform:scale(var(--qs,.2)); transform-origin:0 0; pointer-events:none; opacity:0; transition:opacity .8s; background:transparent}
+.ds-quick .q-live.on{opacity:1}
+@media (prefers-reduced-motion:reduce){ .ds-quick .q-card{transform:none!important; transition:none} }
+/* Arabic: the rows read from the right, Arabic titles and lists */
+html[lang=ar] .ds-quick{direction:rtl}
+html[lang=ar] .q-h{font-family:var(--font); letter-spacing:0}
+html[lang=ar] .q-txt i{font:700 clamp(22px,2vw,30px)/1.5 var(--font); letter-spacing:0}
+html[lang=ar] .q-txt ul{font-family:var(--font)}
+.q-txt ul{padding:0; padding-inline-start:var(--s-4)}
+
 
 /* under the banner: a light #F2F2F2 stage that every page sits on (About keeps the dark green of the site theme) */
 html body main.wrap>.page:not(#page-about){ --ds-bg:#f2f2f2; --ds-surface:#ffffff; --ds-chip:#e7ebe9; --ds-ink:#10312b; --ds-head:#0b3d34; --ds-muted:#566d67; --ds-accent:#0b6e5b; --ds-on-accent:#ffffff; --chbg:#f2f2f2; color-scheme:light; background:#f2f2f2!important; color:var(--ds-ink) }
@@ -878,18 +899,18 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </header>
 
 <section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><nav class="ds-quick" aria-label="Geospatial dashboards">
-  <h2 class="q-h">GEOSPATIAL DASHBOARD</h2>
+  <h2 class="q-h"><span class="ds-en">GEOSPATIAL DASHBOARD</span><span class="ds-ar">لوحات المعلومات الجغرافية المكانية</span></h2>
   <article class="q-row">
-    <a class="q-card" href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener" aria-label="Riyadh City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"></span></a>
-    <div class="q-txt"><a href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener"><i>Riyadh City Healthcare Service Indicators</i></a><ul><li>Population Density</li><li>Healthcare Facilities Count</li><li>Healthcare Facility Category (A, B, C, D)</li><li>Healthcare Facility Type</li><li>Healthcare Facility Size</li><li>Number of Beds</li><li>Geographic Coordinates</li></ul></div>
+    <a class="q-card" href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener" aria-label="Riyadh City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"><iframe class="q-live" src="Dashboard_RUH_H/v4.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe></span></a>
+    <div class="q-txt"><a href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener"><i><span class="ds-en">Riyadh City Healthcare Service Indicators</span><span class="ds-ar">مؤشرات خدمات الرعاية الصحية في مدينة الرياض</span></i></a><ul><li><span class="ds-en">Population Density</span><span class="ds-ar">الكثافة السكانية</span></li><li><span class="ds-en">Healthcare Facilities Count</span><span class="ds-ar">عدد المنشآت الصحية</span></li><li><span class="ds-en">Healthcare Facility Category (A, B, C, D)</span><span class="ds-ar">فئة المنشأة الصحية (A، B، C، D)</span></li><li><span class="ds-en">Healthcare Facility Type</span><span class="ds-ar">نوع المنشأة الصحية</span></li><li><span class="ds-en">Healthcare Facility Size</span><span class="ds-ar">حجم المنشأة الصحية</span></li><li><span class="ds-en">Number of Beds</span><span class="ds-ar">عدد الأسرّة</span></li><li><span class="ds-en">Geographic Coordinates</span><span class="ds-ar">الإحداثيات الجغرافية</span></li></ul></div>
   </article>
   <article class="q-row">
-    <a class="q-card" href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener" aria-label="Madinah City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"></span></a>
-    <div class="q-txt"><a href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener"><i>Madinah City Healthcare Service Indicators</i></a><ul><li>Population Density</li><li>Healthcare Facilities Count</li><li>Healthcare Facility Category (A, B, C, D)</li><li>Healthcare Facility Type</li><li>Healthcare Facility Size</li><li>Number of Beds</li><li>Geographic Coordinates</li></ul></div>
+    <a class="q-card" href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener" aria-label="Madinah City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"><iframe class="q-live" src="chapters/Dashboard_MED_H.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe></span></a>
+    <div class="q-txt"><a href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener"><i><span class="ds-en">Madinah City Healthcare Service Indicators</span><span class="ds-ar">مؤشرات خدمات الرعاية الصحية في المدينة المنورة</span></i></a><ul><li><span class="ds-en">Population Density</span><span class="ds-ar">الكثافة السكانية</span></li><li><span class="ds-en">Healthcare Facilities Count</span><span class="ds-ar">عدد المنشآت الصحية</span></li><li><span class="ds-en">Healthcare Facility Category (A, B, C, D)</span><span class="ds-ar">فئة المنشأة الصحية (A، B، C، D)</span></li><li><span class="ds-en">Healthcare Facility Type</span><span class="ds-ar">نوع المنشأة الصحية</span></li><li><span class="ds-en">Healthcare Facility Size</span><span class="ds-ar">حجم المنشأة الصحية</span></li><li><span class="ds-en">Number of Beds</span><span class="ds-ar">عدد الأسرّة</span></li><li><span class="ds-en">Geographic Coordinates</span><span class="ds-ar">الإحداثيات الجغرافية</span></li></ul></div>
   </article>
   <article class="q-row">
-    <a class="q-card" href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener" aria-label="Madinah City Cafés Spatial Indicators"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"></span></a>
-    <div class="q-txt"><a href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener"><i>Madinah City Cafés Spatial Indicators</i></a><ul><li>Cafés Count</li><li>Café Category (Café, Roastery, Tea House, Lounge)</li><li>Ownership (Independent, Local Chain, International)</li><li>Opening Status (24 Hours, Open, Closed)</li><li>Google Rating &amp; Reviews</li><li>Geographic Coordinates</li></ul></div>
+    <a class="q-card" href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener" aria-label="Madinah City Cafés Spatial Indicators"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"><iframe class="q-live" src="chapters/Dashboard_MED_C.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe></span></a>
+    <div class="q-txt"><a href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener"><i><span class="ds-en">Madinah City Cafés Spatial Indicators</span><span class="ds-ar">المؤشرات المكانية للمقاهي في المدينة المنورة</span></i></a><ul><li><span class="ds-en">Cafés Count</span><span class="ds-ar">عدد المقاهي</span></li><li><span class="ds-en">Café Category (Café, Roastery, Tea House, Lounge)</span><span class="ds-ar">فئة المقهى (مقهى، محمصة، مقهى شاي، استراحة)</span></li><li><span class="ds-en">Ownership (Independent, Local Chain, International)</span><span class="ds-ar">الملكية (مستقل، سلسلة محلية، علامة عالمية)</span></li><li><span class="ds-en">Opening Status (24 Hours, Open, Closed)</span><span class="ds-ar">حالة التشغيل (24 ساعة، مفتوح، مغلق)</span></li><li><span class="ds-en">Google Rating &amp; Reviews</span><span class="ds-ar">تقييم Google والمراجعات</span></li><li><span class="ds-en">Geographic Coordinates</span><span class="ds-ar">الإحداثيات الجغرافية</span></li></ul></div>
   </article>
 </nav>
 </section><section class="page" id="page-maps" data-page="maps" aria-label="Maps and posters" hidden><div class="gis-group" data-group="other"><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
@@ -1117,6 +1138,15 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 </section>
 <footer data-ch-mt="" data-ch-mb="" data-ch-trim="" data-blend-m=""><span>© 2026 لمى الكلبي</span><span>بيانات المقاهي: خرائط Google · حدود الأحياء © OpenStreetMap · المرئية © Esri</span><span class="disclaimer">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span></footer>
 </main>
+<script id="q-live">
+/* the dashboard windows in the GIS menu: scaled from 1920 px to the card, shown once the board has drawn */
+(function(){ const fit=()=>document.querySelectorAll('.ds-quick .q-img').forEach(b=>b.style.setProperty('--qs',(b.clientWidth/1920).toFixed(5)));
+  const ready=f=>{ try{ const d=f.contentDocument; if(!d||d.readyState!=='complete') return false; const r=d.getElementById('d4'); return r?r.classList.contains('ready'):true; }catch(_){ return true; } };
+  const watch=f=>{ let n=0; const t=setInterval(()=>{ if(ready(f)||++n>60){ clearInterval(t); setTimeout(()=>f.classList.add('on'),f.src.includes('RUH')?2500:1200); } },500); };
+  const go=()=>{ fit(); try{ new ResizeObserver(fit).observe(document.querySelector('.ds-quick')); }catch(_){ addEventListener('resize',fit); }
+    document.querySelectorAll('.ds-quick .q-live').forEach(f=>f.addEventListener('load',()=>watch(f))); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go,{once:true}); else go(); })();
+</script>
 <script id="nav-tilt">
 /* glassy nav cards: tilt toward the pointer (max 15°), slight lift, moving glare; settle back on leave */
 (function(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
