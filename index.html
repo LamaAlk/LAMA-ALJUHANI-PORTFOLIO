@@ -748,6 +748,13 @@ html body .hero.has-banner .hb-card::after{display:none!important}
 html body .hero.has-banner .site-nav{background:transparent!important}
 /* About: the training cards and the footer line keep the same side margins as the sections above */
 html body .page > .ds-cert,html body .page > .ds-about-foot{box-sizing:border-box!important;padding-inline:max(var(--s-5),calc(50vw - 640px))!important}
+/* About: the first row splits in two halves: the introduction | education, then the employers; professional experience runs full width below */
+html body #page-about .ds-about{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:'head edu' 'head work' 'exp exp'!important;align-content:start!important;align-items:start!important;column-gap:var(--s-8)!important}
+html body #page-about .ds-about > .ds-about-head{grid-area:head!important}
+html body #page-about .ds-about > .ds-edu{grid-area:edu!important}
+html body #page-about .ds-about > .ds-work{grid-area:work!important}
+html body #page-about .ds-about > .ds-exp{grid-area:exp!important}
+@media (max-width:900px){ html body #page-about .ds-about{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'head' 'edu' 'work' 'exp'!important} }
 .hero.hero-img .hb-org img.cup{border-radius:var(--r-sm); object-fit:cover}
 .hb-org b{display:block; font-weight:600; color:#f1fff8}
 .hb-org small{display:block; font-size:.86em; color:#a9e9d2}
