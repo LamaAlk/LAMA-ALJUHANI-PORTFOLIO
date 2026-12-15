@@ -808,14 +808,21 @@ html[lang=ar] body #page-gis .ds-quick .q-card{--qby:12deg}
 html body #page-gis .ds-quick .q-row:nth-child(3) .q-card{animation-delay:-2.2s} html body #page-gis .ds-quick .q-row:nth-child(4) .q-card{animation-delay:-4.3s}
 @keyframes qFloat{0%,100%{translate:0 0; rotate:0deg} 50%{translate:0 -14px; rotate:-1.2deg}}
 .ds-quick .q-gw{position:absolute; left:15%; width:70%; top:54%; aspect-ratio:220/80; z-index:3; pointer-events:none}
-.ds-quick .q-go{position:absolute; inset:0; border-radius:999px; background:rgba(255,255,255,.10); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -12px rgba(0,0,0,.35)}
+.ds-quick .q-go{position:absolute; inset:0; border-radius:999px; background:rgba(11,61,52,.20); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px -12px rgba(0,0,0,.35)}
 .ds-quick .q-ar,.ds-quick .q-sh{position:absolute; top:22%; height:56%; aspect-ratio:.62; clip-path:polygon(0 0,46% 0,100% 50%,46% 100%,0 100%,54% 50%); transition:translate .45s cubic-bezier(.2,.7,.2,1)}
 .ds-quick .q-ar{background:rgba(255,255,255,.26); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px)}
 .ds-quick .q-sh{background:rgba(0,0,0,.14); margin:1.5px 0 0 1.5px}   /* a faint edge so the clear arrows read on white boards too */
-.ds-quick .a1,.ds-quick .s1{left:48%} .ds-quick .a2,.ds-quick .s2{left:66%}
+.ds-quick .q-gw .q-a1,.ds-quick .q-gw .q-s1{left:46%} .ds-quick .q-gw .q-a2,.ds-quick .q-gw .q-s2{left:64%}
 html[lang=ar] .ds-quick .q-gw{scale:-1 1}   /* Arabic: the arrows point left */
-.ds-quick .q-card:hover :is(.a1,.a2,.s1,.s2){translate:8% 0}
-.ds-quick .q-card:hover .a2,.ds-quick .q-card:hover .s2{translate:22% 0}
+.ds-quick .q-card:hover :is(.q-a1,.q-a2,.q-s1,.q-s2){translate:8% 0}
+.ds-quick .q-card:hover .q-a2,.ds-quick .q-card:hover .q-s2{translate:22% 0}
+/* About: breathing room above the buttons; the e-mail button carries an envelope */
+html body #page-about .ds-about-foot{margin-top:var(--s-8)!important}
+.ds-cta a svg{margin-inline-end:var(--s-2); flex:none}
+/* footer (every page): the disclaimer and the contact e-mail only */
+html body .wrap > footer{flex-direction:column; align-items:center; text-align:center; gap:var(--s-2)}
+html body .wrap > footer .disclaimer{max-width:980px}
+html body .wrap > footer .ft-mail a{color:inherit; text-decoration:none; border-bottom:1px dotted currentColor}
 @media (prefers-reduced-motion:reduce){ html body #page-gis .ds-quick .q-card{animation:none} }
 html[lang=ar] .q-h{font-family:var(--font); letter-spacing:0}
 html[lang=ar] .q-txt i{font:700 clamp(22px,2vw,30px)/1.5 var(--font); letter-spacing:0}
@@ -925,15 +932,15 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><nav class="ds-quick" aria-label="Geospatial dashboards">
   <h2 class="q-h"><span class="ds-en">GEOSPATIAL DASHBOARD</span><span class="ds-ar">لوحات المعلومات الجغرافية المكانية</span></h2>
   <article class="q-row">
-    <a class="q-card" href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener" aria-label="Madinah City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"><iframe class="q-live" src="chapters/Dashboard_MED_H.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe><span class="q-gw" aria-hidden="true"><span class="q-go"></span><i class="q-sh s1"></i><i class="q-sh s2"></i><i class="q-ar a1"></i><i class="q-ar a2"></i></span></span></a>
+    <a class="q-card" href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener" aria-label="Madinah City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"><iframe class="q-live" src="chapters/Dashboard_MED_H.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe><span class="q-gw" aria-hidden="true"><span class="q-go"></span><i class="q-sh q-s1"></i><i class="q-sh q-s2"></i><i class="q-ar q-a1"></i><i class="q-ar q-a2"></i></span></span></a>
     <div class="q-txt"><a href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener"><i><span class="ds-en">Madinah City Healthcare Service Indicators</span><span class="ds-ar">مؤشرات خدمات الرعاية الصحية في المدينة المنورة</span></i></a><ul><li><span class="ds-en">Population Density</span><span class="ds-ar">الكثافة السكانية</span></li><li><span class="ds-en">Healthcare Facilities Count</span><span class="ds-ar">عدد المنشآت الصحية</span></li><li><span class="ds-en">Healthcare Facility Category (A, B, C, D)</span><span class="ds-ar">فئة المنشأة الصحية (A، B، C، D)</span></li><li><span class="ds-en">Healthcare Facility Type</span><span class="ds-ar">نوع المنشأة الصحية</span></li><li><span class="ds-en">Healthcare Facility Size</span><span class="ds-ar">حجم المنشأة الصحية</span></li><li><span class="ds-en">Number of Beds</span><span class="ds-ar">عدد الأسرّة</span></li><li><span class="ds-en">Geographic Coordinates</span><span class="ds-ar">الإحداثيات الجغرافية</span></li></ul></div>
   </article>
   <article class="q-row">
-    <a class="q-card" href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener" aria-label="Madinah City Cafés Spatial Indicators"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"><iframe class="q-live" src="chapters/Dashboard_MED_C.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe><span class="q-gw" aria-hidden="true"><span class="q-go"></span><i class="q-sh s1"></i><i class="q-sh s2"></i><i class="q-ar a1"></i><i class="q-ar a2"></i></span></span></a>
+    <a class="q-card" href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener" aria-label="Madinah City Cafés Spatial Indicators"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"><iframe class="q-live" src="chapters/Dashboard_MED_C.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe><span class="q-gw" aria-hidden="true"><span class="q-go"></span><i class="q-sh q-s1"></i><i class="q-sh q-s2"></i><i class="q-ar q-a1"></i><i class="q-ar q-a2"></i></span></span></a>
     <div class="q-txt"><a href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener"><i><span class="ds-en">Madinah City Cafés Spatial Indicators</span><span class="ds-ar">المؤشرات المكانية للمقاهي في المدينة المنورة</span></i></a><ul><li><span class="ds-en">Cafés Count</span><span class="ds-ar">عدد المقاهي</span></li><li><span class="ds-en">Café Category (Café, Roastery, Tea House, Lounge)</span><span class="ds-ar">فئة المقهى (مقهى، محمصة، مقهى شاي، استراحة)</span></li><li><span class="ds-en">Ownership (Independent, Local Chain, International)</span><span class="ds-ar">الملكية (مستقل، سلسلة محلية، علامة عالمية)</span></li><li><span class="ds-en">Opening Status (24 Hours, Open, Closed)</span><span class="ds-ar">حالة التشغيل (24 ساعة، مفتوح، مغلق)</span></li><li><span class="ds-en">Google Rating &amp; Reviews</span><span class="ds-ar">تقييم Google والمراجعات</span></li><li><span class="ds-en">Geographic Coordinates</span><span class="ds-ar">الإحداثيات الجغرافية</span></li></ul></div>
   </article>
   <article class="q-row">
-    <a class="q-card" href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener" aria-label="Riyadh City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"><iframe class="q-live" src="Dashboard_RUH_H/v4.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe><span class="q-gw" aria-hidden="true"><span class="q-go"></span><i class="q-sh s1"></i><i class="q-sh s2"></i><i class="q-ar a1"></i><i class="q-ar a2"></i></span></span></a>
+    <a class="q-card" href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener" aria-label="Riyadh City Healthcare Service Indicators"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"><iframe class="q-live" src="Dashboard_RUH_H/v4.html?thumb=1" loading="lazy" tabindex="-1" aria-hidden="true" scrolling="no" data-no-lx="1" title=""></iframe><span class="q-gw" aria-hidden="true"><span class="q-go"></span><i class="q-sh q-s1"></i><i class="q-sh q-s2"></i><i class="q-ar q-a1"></i><i class="q-ar q-a2"></i></span></span></a>
     <div class="q-txt"><a href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener"><i><span class="ds-en">Riyadh City Healthcare Service Indicators</span><span class="ds-ar">مؤشرات خدمات الرعاية الصحية في مدينة الرياض</span></i></a><ul><li><span class="ds-en">Population Density</span><span class="ds-ar">الكثافة السكانية</span></li><li><span class="ds-en">Healthcare Facilities Count</span><span class="ds-ar">عدد المنشآت الصحية</span></li><li><span class="ds-en">Healthcare Facility Category (A, B, C, D)</span><span class="ds-ar">فئة المنشأة الصحية (A، B، C، D)</span></li><li><span class="ds-en">Healthcare Facility Type</span><span class="ds-ar">نوع المنشأة الصحية</span></li><li><span class="ds-en">Healthcare Facility Size</span><span class="ds-ar">حجم المنشأة الصحية</span></li><li><span class="ds-en">Number of Beds</span><span class="ds-ar">عدد الأسرّة</span></li><li><span class="ds-en">Geographic Coordinates</span><span class="ds-ar">الإحداثيات الجغرافية</span></li></ul></div>
   </article>
 </nav>
@@ -1135,7 +1142,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
   </section>
   <div class="ds-about-foot">
     <div class="ds-cta">
-      <a class="p" href="mailto:lama.alkalbi@outlook.sa"><span class="ds-en">Say hello</span><span class="ds-ar">تواصلوا معي</span></a>
+      <a class="p" href="mailto:lama.alkalbi@outlook.sa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span class="ds-en">Send Email</span><span class="ds-ar">أرسل بريدًا</span></a>
       <a href="#highlights"><span class="ds-en">Achievements</span><span class="ds-ar">الإنجازات</span></a>
     </div>
   </div>
@@ -1160,7 +1167,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 
 </div>
 </section>
-<footer data-ch-mt="" data-ch-mb="" data-ch-trim="" data-blend-m=""><span>© 2026 لمى الكلبي</span><span>بيانات المقاهي: خرائط Google · حدود الأحياء © OpenStreetMap · المرئية © Esri</span><span class="disclaimer">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span></footer>
+<footer data-ch-mt="" data-ch-mb="" data-ch-trim="" data-blend-m=""><span class="disclaimer">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span><span class="ft-mail"><span class="ds-en">Contact:</span><span class="ds-ar">للتواصل:</span> <a href="mailto:lama.alkalbi@outlook.sa" translate="no">lama.alkalbi@outlook.sa</a></span></footer>
 </main>
 <script id="q-live">
 /* the dashboard windows in the GIS menu: scaled from 1920 px to the card, shown once the board has drawn */
