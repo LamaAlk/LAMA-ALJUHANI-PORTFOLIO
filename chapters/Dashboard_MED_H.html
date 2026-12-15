@@ -1304,5 +1304,31 @@ window.__pagedBars=function(card,svg,rows,o){ if(!card||!svg||!window.d3)return;
   window.addEventListener('popstate',function(){ if(cur) unzoom(true) });
 })();
 </script>
+<!-- lx-home: back-to-home button (standalone view only; hidden in site thumbnails/iframes) -->
+<style id="lx-home-css">
+#lx-home{position:fixed;top:16px;left:16px;right:auto;bottom:auto;z-index:2147483000;display:none;align-items:center;gap:8px;
+padding:10px 18px 10px 14px;border:0;outline:0;border-radius:999px;background:rgba(10,14,13,.62);
+-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;text-decoration:none;direction:ltr;
+font:600 14px/1 system-ui,"Segoe UI",Tahoma,sans-serif;letter-spacing:.2px;box-shadow:0 6px 18px rgba(0,0,0,.18);
+transition:transform .2s,background .2s}
+#lx-home:hover{transform:translateY(-2px);background:rgba(10,14,13,.82)}
+#lx-home svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#lx-home.on{display:inline-flex}
+</style>
+<a id="lx-home" dir="ltr" href="../" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span>Home</span></a>
+<script id="lx-home-js">
+(function(){
+  try{ if(/[?&]thumb\b/.test(location.search) || window.self!==window.top) return; }catch(_){ return; }
+  var a=document.getElementById('lx-home'); if(!a) return;
+  function lang(){ var v=null; try{ v=localStorage.getItem('lx-lang'); }catch(_){}
+    try{ var q=new URLSearchParams(location.search).get('lang'); if(q) v=q; }catch(_){}
+    return v==='ar'?'ar':'en'; }
+  function paint(){ var ar=lang()==='ar'; var s=a.querySelector('span'); s.textContent=ar?'الرئيسية':'Home';
+    a.setAttribute('aria-label',ar?'العودة إلى الصفحة الرئيسية':'Back to home page'); }
+  paint(); a.classList.add('on');
+  addEventListener('storage',function(e){ if(e.key==='lx-lang') paint(); });
+  addEventListener('ruhlang',paint);
+})();
+</script>
 </body>
 </html>
