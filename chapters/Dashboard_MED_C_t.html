@@ -859,7 +859,8 @@ html,body{overflow-x:hidden}
   #satbig{box-sizing:border-box;width:calc(1680px * var(--k,1))!important;max-width:none!important;justify-self:center;margin:calc(30px * var(--k,1)) auto 0!important;position:relative;z-index:1}
   #satbig .sb-map{width:100%;height:calc(680px * var(--k,1));background:#0b1a17}
   #satbig .sb-key{position:absolute;top:calc(18px * var(--k,1));inset-inline-start:calc(18px * var(--k,1));z-index:500;padding:calc(12px * var(--k,1)) calc(16px * var(--k,1));background:rgba(6,18,15,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#EAF5EE;font:500 calc(13px * var(--k,1))/1.5 var(--font,'Tajawal',sans-serif);pointer-events:none}
-  #satbig .sb-key h3{margin:0 0 calc(4px * var(--k,1));font-size:calc(18px * var(--k,1));font-weight:500;color:#EAF5EE}
+  #satbig .leaflet-tile-pane{filter:none!important}
+  #satbig .sb-key h3{white-space:nowrap;margin:0 0 calc(4px * var(--k,1));font-size:calc(18px * var(--k,1));font-weight:500;color:#EAF5EE}
   #satbig .sb-key .n{margin:0 0 calc(8px * var(--k,1));color:rgba(234,245,238,.75)}
   #satbig .sb-key .n b{color:#C6F27A;font-weight:600}
   #satbig .sb-key ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(3px * var(--k,1))}
@@ -1876,10 +1877,10 @@ function _insights(){
   dvp.after(sec);
   const size=()=>{ const top=sec.getBoundingClientRect().top+scrollY, h=Math.max(520*k(), 2488*k()-top); sec.querySelector('.sb-map').style.height=Math.round(h)+'px'; if(window.__sbMap) window.__sbMap.invalidateSize(); };
   const go=()=>{ if(!window.L){ setTimeout(go,300); return; } size();
-    const m=L.map('satbigMap',{zoomControl:true,scrollWheelZoom:false,doubleClickZoom:true,preferCanvas:true,attributionControl:true}); window.__sbMap=m; m.attributionControl.setPrefix(false);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}).addTo(m);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.45}).addTo(m);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8}).addTo(m);
+    const m=L.map('satbigMap',{zoomControl:false,scrollWheelZoom:false,doubleClickZoom:true,preferCanvas:true,attributionControl:true}); window.__sbMap=m; m.attributionControl.setPrefix(false); L.control.zoom({position:'bottomright'}).addTo(m);
+    new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}).addTo(m);   /* the real imagery (the board's own map draws relief instead) */
+    new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.45}).addTo(m);
+    new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.8}).addTo(m);
     const col={}; KEY.forEach(([o,_,c])=>col[o]=c); const cv=L.canvas({padding:.3});
     for(const d of pts){ const en=document.documentElement.lang==='en';
       L.circleMarker([d.lat,d.lng],{renderer:cv,radius:3.4,weight:1,color:'#06120F',opacity:.85,fillColor:col[d.org]||'#F1F7F6',fillOpacity:.95})
