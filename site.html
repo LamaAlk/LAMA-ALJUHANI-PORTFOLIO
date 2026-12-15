@@ -776,6 +776,22 @@ html body main.wrap>.page::after{ display:none!important }
 html body main.wrap{ background:#f2f2f2!important }
 html body footer{ margin-top:0!important }
 html body #page-gis .ds-quick{ margin-top:var(--s-8) }
+
+/* dashboard cards: the nav buttons' glass and tilt, on the light stage */
+.ds-quick .q-card{position:relative; padding:var(--s-3); border-radius:var(--r-md); overflow:hidden;
+  background:radial-gradient(ellipse 80% 24px at 50% 100%,rgba(11,110,91,.28),rgba(11,110,91,0) 100%),linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.55) 60%,rgba(255,255,255,.62) 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 34px -18px rgba(11,110,91,.45);
+  transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) scale(var(--ts,1)); transition:transform .4s cubic-bezier(.03,.98,.52,.99),box-shadow .4s; will-change:transform}
+.ds-quick .q-card::before{content:''; position:absolute; left:12%; right:12%; bottom:-1px; height:2px; border-radius:2px; background:linear-gradient(90deg,transparent,#19b68d,transparent); box-shadow:0 0 14px 2px rgba(25,182,141,.6); pointer-events:none}
+.ds-quick .q-card::after{content:''; position:absolute; inset:-50%; pointer-events:none; opacity:0; transition:opacity .3s; background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),rgba(255,255,255,0) 40%)}
+.ds-quick .q-card.tilting{transition:transform .08s linear,box-shadow .4s; box-shadow:inset 0 1px 0 #fff,0 24px 40px -16px rgba(11,110,91,.55)}
+.ds-quick .q-card.tilting::after{opacity:1}
+.ds-quick .q-card .q-img{transform:translateZ(24px); box-shadow:0 10px 24px -14px rgba(0,0,0,.35)}
+.ds-quick .q-card i{display:block; transform:translateZ(16px); padding:var(--s-3) var(--s-2) var(--s-1)}
+.ds-quick a:hover,.ds-quick a:focus-visible{transform:none}
+.q-h{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.6)); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:inset 0 1px 0 #fff,0 12px 28px -22px rgba(11,110,91,.4); border-radius:var(--r-md)}
+@media (prefers-reduced-motion:reduce){ .ds-quick .q-card{transform:none!important; transition:none} }
 /* chapter blend: the light chapter fades into the page, a breath of contour lines, then fades into the next */
 html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 50vw)!important}
 .ch-blend{position:relative; width:100vw; margin-inline:calc(50% - 50vw); height:var(--s-10); overflow:hidden; display:grid; place-items:center}
@@ -863,9 +879,9 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 <section class="page" id="page-gis" data-page="gis" aria-label="GIS Projects"><nav class="ds-quick" aria-label="Geospatial dashboards">
   <h2 class="q-h">GEOSPATIAL DASHBOARD</h2>
   <div class="q-grid">
-  <a href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"></span><i>Madinah City Healthcare Service Indicators</i></a>
-  <a href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"></span><i>Madinah City Cafés Spatial Indicators</i></a>
-  <a href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"></span><i>Riyadh City Healthcare Service Indicators</i></a>
+  <a class="q-card" href="chapters/Dashboard_MED_H.html" target="_blank" rel="noopener"><span class="q-img"><img src="projects/quick-med-h.webp" alt="" loading="lazy"></span><i>Madinah City Healthcare Service Indicators</i></a>
+  <a class="q-card" href="chapters/Dashboard_MED_C.html" target="_blank" rel="noopener"><span class="q-img"><img src="projects/quick-med-c.webp" alt="" loading="lazy"></span><i>Madinah City Cafés Spatial Indicators</i></a>
+  <a class="q-card" href="Dashboard_RUH_H/v4.html" target="_blank" rel="noopener"><span class="q-img"><img src="projects/quick-ruh.webp" alt="" loading="lazy"></span><i>Riyadh City Healthcare Service Indicators</i></a>
   </div>
 </nav>
 </section><section class="page" id="page-maps" data-page="maps" aria-label="Maps and posters" hidden><div class="gis-group" data-group="other"><div class="chapter-slot" data-chapter="JED_poster"></div><div class="chapter-slot" data-chapter="UHUD_poster"></div><div class="chapter-slot" data-chapter="Cars"></div></div></section><section class="page" id="page-3d" data-page="3d" aria-label="3D Projects" hidden><div class="al-list ds-page" id="al-list">
@@ -1100,7 +1116,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
       a.classList.add('tilting'); a.style.setProperty('--ty',((px-.5)*2*MAX).toFixed(2)+'deg'); a.style.setProperty('--tx',(-(py-.5)*2*MAX).toFixed(2)+'deg'); a.style.setProperty('--ts',String(SC));
       a.style.setProperty('--gx',(px*100).toFixed(1)+'%'); a.style.setProperty('--gy',(py*100).toFixed(1)+'%'); });
     a.addEventListener('pointerleave',()=>{ a.classList.remove('tilting'); ['--tx','--ty','--ts'].forEach(k=>a.style.removeProperty(k)); }); };
-  const go=()=>{ document.querySelectorAll('.site-nav a:not(.gis-menu a)').forEach(x=>on(x)); document.querySelectorAll('.hb-card').forEach(x=>on(x,6,1.015)); };
+  const go=()=>{ document.querySelectorAll('.site-nav a:not(.gis-menu a)').forEach(x=>on(x)); document.querySelectorAll('.hb-card').forEach(x=>on(x,6,1.015)); document.querySelectorAll('.ds-quick .q-card').forEach(x=>on(x,8,1.03)); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go,{once:true}); else go(); })();
 </script>
 <script id="lx-lang">
