@@ -6,8 +6,8 @@
   window.ruhBootDone=function(){ var H=document.documentElement; if(!H.classList.contains('ruh-boot')) return; H.classList.add('ruh-ready'); setTimeout(function(){ H.classList.remove('ruh-boot','ruh-ready'); var c=document.getElementById('ruh-boot'); if(c&&c.parentNode) c.parentNode.removeChild(c); },700); };
   setTimeout(function(){ if(window.ruhBootDone) window.ruhBootDone(); },20000); /* never trap the visitor if a library fails */
 }catch(e){} })();</script>
-<style id="ruh-boot-css">html.ruh-boot{background:#00202c}html.ruh-boot:not(.dk){background:#f4f7f6}
-#ruh-boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#00202c;transition:opacity .6s ease}
+<style id="ruh-boot-css">html.ruh-boot{background:#001016}html.ruh-boot:not(.dk){background:#f4f7f6}
+#ruh-boot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#001016;transition:opacity .6s ease}
 html:not(.dk) #ruh-boot{background:#f4f7f6}
 html.ruh-ready #ruh-boot{opacity:0;pointer-events:none}
 html:not(.ruh-boot) #ruh-boot{display:none}
@@ -477,8 +477,8 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4 .d4lg{display:flex;gap:2px;padding:3px;border-radius:999px;border:0;background:rgba(255,255,255,.85);cursor:pointer;font:700 11px/1 Alexandria,Rajdhani,sans-serif;pointer-events:auto}
   html.d4 .d4lg span{min-width:26px;height:26px;padding:0 7px;box-sizing:border-box;display:grid;place-items:center;border-radius:999px;color:#084439}
   html.d4 .d4lg:not(.en) span:first-child, html.d4 .d4lg.en span:last-child{background:#084439;color:#fff}
-  html.d4.dk .d4lg{background:rgba(8,26,36,.7)} html.d4.dk .d4lg span{color:#7fb5a8}
-  html.d4.dk .d4lg:not(.en) span:first-child, html.d4.dk .d4lg.en span:last-child{background:#22e6c2;color:#0d2229;box-shadow:0 0 14px #22e6c2}
+  html.d4.dk .d4lg{background:rgba(4,13,18,.7)} html.d4.dk .d4lg span{color:#7fb5a8}
+  html.d4.dk .d4lg:not(.en) span:first-child, html.d4.dk .d4lg.en span:last-child{background:#22e6c2;color:#061115;box-shadow:0 0 14px #22e6c2}
   html.d4 #d4s .d4ft{margin-top:auto;text-align:center;font-size:max(9px,calc(var(--kk,.5) * 12px));color:#7d8c88;letter-spacing:.02em}
   html.d4 #d4s .d4ft a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor} html.d4.dk #d4s .d4ft{color:#7fb5a8}
   /* English: text reads left to right inside the cards; the board keeps its arrangement */
@@ -510,7 +510,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4 #d4p2 .hflt{pointer-events:auto;display:flex;align-items:center;gap:4px;margin-top:6px;font-size:10px;color:#5b6b67}
   html.d4 #d4p2 .hflt span{margin-inline-end:4px} html.d4 #d4p2 .hflt button{font:600 10px/1 Alexandria,sans-serif;padding:4px 9px;border:0;border-radius:999px;background:rgba(8,68,57,.08);color:#084439;cursor:pointer}
   html.d4 #d4p2 .hflt button.on{background:#084439;color:#fff}
-  html.d4.dk #d4p2 .hflt{color:#7fb5a8} html.d4.dk #d4p2 .hflt button{background:rgba(25,230,240,.1);color:#bfe9f0} html.d4.dk #d4p2 .hflt button.on{background:#22e6c2;color:#0d2229;box-shadow:0 0 10px rgba(25,230,240,.6)}
+  html.d4.dk #d4p2 .hflt{color:#7fb5a8} html.d4.dk #d4p2 .hflt button{background:rgba(25,230,240,.1);color:#bfe9f0} html.d4.dk #d4p2 .hflt button.on{background:#22e6c2;color:#061115;box-shadow:0 0 10px rgba(25,230,240,.6)}
   html.d4 #d4s{position:absolute;left:0;right:0;top:calc(var(--tp,0px) + var(--dh,100vh));height:var(--hs,0px);direction:rtl;isolation:isolate;background:#f0f0f0;box-sizing:border-box;padding:calc(var(--kk,.5) * 34px) 14px calc(var(--kk,.5) * 30px);font-size:max(9px,calc(var(--kk,.5) * 15px));color:#2b3a37}
   html.d4.dk #d4s{background:#000e17;color:#cff0e8}
   html.d4 #d4s .sg{display:none}
@@ -520,10 +520,10 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4 #d4s .hslot{position:relative;min-width:0;min-height:0;overflow:hidden} html.d4 #d4s .stk{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0} html.d4 #d4s .stk > .sc{flex:1 1 0}
   html.d4 #d4s .rowB > :is(.pn,.d4box){position:relative!important;inset:auto!important;display:flex!important;flex-direction:column;min-width:0;min-height:0;width:auto!important;height:auto!important;padding:.9em 1em;box-sizing:border-box;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden;box-shadow:none;border:0;border-radius:0}
   html.d4 #d4s .rowB .pn .ch{flex:1;min-height:0} html.d4 #d4s .rowB .d4cl #clCap{flex:1}
-  html.d4.dk #d4s .rowB > :is(.pn,.d4box){background:linear-gradient(180deg,rgba(10,34,46,.62),rgba(6,20,28,.42))!important}
+  html.d4.dk #d4s .rowB > :is(.pn,.d4box){background:linear-gradient(180deg,rgba(5,17,23,.62),rgba(3,10,14,.42))!important}
   html.d4.dk #d4s .rowB :is(.d4box > h4,.pn > h3){padding-bottom:5px;background:linear-gradient(to left,#22e6c2,rgba(25,230,240,0)) right bottom/72px 1.5px no-repeat}
   html.d4 #d4s .sc{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.45em;padding:.9em 1em;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden}
-  html.d4.dk #d4s .sc{background:linear-gradient(180deg,rgba(10,34,46,.62),rgba(6,20,28,.42))}
+  html.d4.dk #d4s .sc{background:linear-gradient(180deg,rgba(5,17,23,.62),rgba(3,10,14,.42))}
   html.d4 #d4s h4{margin:0 0 .2em;font-size:1.05em;font-weight:700;color:#084439;display:flex;align-items:center;gap:7px} html.d4 #d4s h4::before{content:'';width:4px;height:1.1em;border-radius:2px;background:#10c97a}
   html.d4.dk #d4s h4{color:#effffb;text-shadow:0 0 10px rgba(25,230,240,.5);padding-bottom:5px;background:linear-gradient(to left,#22e6c2,rgba(25,230,240,0)) right bottom/72px 1.5px no-repeat} html.d4.dk #d4s h4::before{background:#22e6c2;box-shadow:0 0 8px #22e6c2;transform:skewX(-18deg)}
   html.d4 #d4s p{margin:0;font-size:.82em;color:#5b6b67;line-height:1.5} html.d4.dk #d4s p{color:#7fb5a8}
@@ -554,9 +554,9 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   /* ===== dark neon theme (the reference "big screen" style), frameless ===== */
   html.d4:not(.dk) .gd, html.d4.dk .gl{display:none}
   html.d4:not(.dk) .d4th span:first-child{background:#084439;color:#fff}
-  html.d4.dk .d4th{background:rgba(8,26,36,.7);border-color:transparent} html.d4.dk .d4th span{color:#7fb5a8} html.d4.dk .d4th span:last-child{background:#22e6c2;color:#0d2229;box-shadow:0 0 14px #22e6c2}
-  html.d4.dk, html.d4.dk body{background:#00202c!important;scrollbar-color:#22e6c255 #00202c}
-  html.d4.dk .d4C{background:#00202c!important}
+  html.d4.dk .d4th{background:rgba(4,13,18,.7);border-color:transparent} html.d4.dk .d4th span{color:#7fb5a8} html.d4.dk .d4th span:last-child{background:#22e6c2;color:#061115;box-shadow:0 0 14px #22e6c2}
+  html.d4.dk, html.d4.dk body{background:#001016!important;scrollbar-color:#22e6c255 #001016}
+  html.d4.dk .d4C{background:#001016!important}
   html.d4.dk #d4, html.d4.dk #d4p2{color:#cff0e8}
   
   html.d4.dk :is(#d4,#d4s) .d4h .tt{position:relative}
@@ -566,7 +566,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4.dk :is(#d4,#d4s) .d4h .tt::before{right:calc(100% + 26px);background:linear-gradient(to left,#22e6c2,rgba(25,230,240,0));box-shadow:0 0 8px #22e6c2}
   html.d4.dk :is(#d4,#d4s) .d4h .tt::after{right:calc(100% + 26px);background:linear-gradient(to left,#22e6c2,rgba(25,230,240,0));box-shadow:0 0 8px #22e6c2}   /* light line runs from the title towards the left */
   /* panels: dark glass, no frame; titles glow with a short fading underline */
-  html.d4.dk :is(#d4,#d4s) :is(.d4L,.d4R) :is(.d4box,.pn){background:linear-gradient(180deg,rgba(10,34,46,.62),rgba(6,20,28,.42))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;box-shadow:none!important;border:0!important}
+  html.d4.dk :is(#d4,#d4s) :is(.d4L,.d4R) :is(.d4box,.pn){background:linear-gradient(180deg,rgba(5,17,23,.62),rgba(3,10,14,.42))!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important;box-shadow:none!important;border:0!important}
   html.d4.dk :is(#d4,#d4s) :is(.d4box > h4,.pn > h3,.pk h6,.blk h6){color:#effffb!important;text-shadow:0 0 10px rgba(25,230,240,.5)}
   html.d4.dk :is(#d4,#d4s) :is(.d4L,.d4R) :is(.d4box > h4,.pn > h3){padding-bottom:5px;background:linear-gradient(to left,#22e6c2,rgba(25,230,240,0)) right bottom/72px 1.5px no-repeat}
   html.d4.dk :is(#d4,#d4s) .d4box h4::before{background:#22e6c2!important;box-shadow:0 0 8px #22e6c2;transform:skewX(-18deg)}
@@ -579,7 +579,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   /* charts */
   html.d4.dk :is(#d4,#d4s) .ch svg line[stroke="#e4e6f1"]{stroke:rgba(25,230,240,.13);stroke-dasharray:2 3}
   html.d4.dk :is(#d4,#d4s) .ch svg line[stroke="#2f9e7d"]{stroke:#e3ebef;stroke-dasharray:4 3}
-  html.d4.dk :is(#d4,#d4s) .ch svg text{fill:#7fb5a8!important;stroke:#00202c!important}
+  html.d4.dk :is(#d4,#d4s) .ch svg text{fill:#7fb5a8!important;stroke:#001016!important}
   html.d4.dk :is(#d4,#d4s) #p3 rect.bar, html.d4.dk :is(#d4,#d4s) rect.bar[fill*="4fbf6e"]{fill:url(#nCyG)!important;filter:drop-shadow(0 0 4px rgba(25,230,240,.55))}
   html.d4.dk :is(#d4,#d4s) rect.bar[fill*="084439"]:not(#p3 rect){fill:url(#nAmG)!important;filter:drop-shadow(0 0 4px rgba(227,235,239,.5))}
   html.d4.dk :is(#d4,#d4s) i[style*="#4fbf6e"]{background:#22e6c2!important;box-shadow:0 0 6px #22e6c2} html.d4.dk :is(#d4,#d4s) i[style*="#084439"]{background:#e3ebef!important;box-shadow:0 0 6px #e3ebef}
@@ -589,28 +589,28 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4.dk :is(#d4,#d4s) .wr i{background:linear-gradient(to left,#22e6c2,#e3ebef)!important;box-shadow:0 0 8px rgba(25,230,240,.45)}
   html.d4.dk :is(#d4,#d4s) .ws h6{color:#effffb!important}
   html.d4.dk :is(#d4,#d4s) .tabs span{color:#7fb5a8!important;border-color:transparent!important} html.d4.dk :is(#d4,#d4s) .tabs span.on{color:#22e6c2!important;border-bottom-color:#22e6c2!important;text-shadow:0 0 8px rgba(25,230,240,.6)}
-  html.d4.dk :is(#d4,#d4s) select, html.d4.dk :is(#d4,#d4s) button:not(.d4th){background:rgba(8,26,36,.8)!important;color:#cff0e8!important;border-color:rgba(25,230,240,.25)!important}
+  html.d4.dk :is(#d4,#d4s) select, html.d4.dk :is(#d4,#d4s) button:not(.d4th){background:rgba(4,13,18,.8)!important;color:#cff0e8!important;border-color:rgba(25,230,240,.25)!important}
   /* cluster card */
   html.d4.dk :is(#d4,#d4s) :is(#clCap,.d4cl .d4box){background:transparent!important;box-shadow:none!important;color:#cff0e8!important}
   html.d4.dk :is(#d4,#d4s) #clGov{background:#22e6c2!important;box-shadow:0 0 8px #22e6c2} html.d4.dk :is(#d4,#d4s) #clPrv{background:#e3ebef!important}
   html.d4.dk :is(#d4,#d4s) :is(#clCats,#clList) *{color:#cff0e8!important}
   /* close-up disc labels */
   html.d4.dk :is(#d4,#d4s) .d4sq{filter:drop-shadow(0 0 16px rgba(25,230,240,.22))}
-  html.d4.dk :is(#d4,#d4s) .d4sq :is(.ttl,.rng){background:rgba(6,18,26,.82)!important;color:#22e6c2!important;box-shadow:none!important;text-shadow:0 0 8px rgba(25,230,240,.6)}
+  html.d4.dk :is(#d4,#d4s) .d4sq :is(.ttl,.rng){background:rgba(3,9,13,.82)!important;color:#22e6c2!important;box-shadow:none!important;text-shadow:0 0 8px rgba(25,230,240,.6)}
   /* bottom map slabs: neon thickness and glow */
   html.d4.dk :is(#d4,#d4s) #p2cards .sla > canvas.thk{filter:brightness(.2) sepia(1) hue-rotate(150deg) saturate(2.4)}
   html.d4.dk :is(#d4,#d4s) #p2cards .sla{filter:drop-shadow(0 0 10px rgba(25,230,240,.28))}
   html.d4.dk :is(#d4,#d4s) #p2cards .pk :is(span,div,b){color:#9fcfc3!important}
-  html.d4.dk :is(#d4,#d4s) #p2cards .ov text{fill:#cff0e8!important;stroke:#00202c!important}
+  html.d4.dk :is(#d4,#d4s) #p2cards .ov text{fill:#cff0e8!important;stroke:#001016!important}
   /* large hospitals page */
-  html.d4.dk #d4p2 .win3{background:radial-gradient(rgba(25,230,240,.07) 1px,transparent 1.2px) 0 0/22px 22px,radial-gradient(ellipse 60% 50% at 50% 55%,rgba(25,230,240,.08),rgba(6,18,26,0) 70%),#00202c!important}
+  html.d4.dk #d4p2 .win3{background:radial-gradient(rgba(25,230,240,.07) 1px,transparent 1.2px) 0 0/22px 22px,radial-gradient(ellipse 60% 50% at 50% 55%,rgba(25,230,240,.08),rgba(3,9,13,0) 70%),#001016!important}
   html.d4.dk #d4p2 .h3t h2{color:#effffb!important;text-shadow:0 0 14px rgba(25,230,240,.5)} html.d4.dk #d4p2 .h3t h2 b{color:#22e6c2!important;text-shadow:0 0 12px #22e6c2!important} html.d4.dk #d4p2 .h3t h2 b.p{color:#e3ebef!important;text-shadow:0 0 12px rgba(227,235,239,.8)!important} html.d4.dk #d4p2 .h3t .tg{color:#7fb5a8!important}
   html.d4.dk #d4p2 .clus svg path[fill="#ffffff"]{fill:#0d4a55;stroke:#0d4a55}
   html.d4.dk #d4p2 .clus svg path[stroke="#8d92a0"]{stroke:#22e6c2;stroke-width:1.4}
   html.d4.dk #d4p2 .clus svg g[stroke="#ffffff"]{stroke:rgba(25,230,240,.35)}
   html.d4.dk #d4p2 .clus svg path[fill^="#"]:not([fill="#ffffff"]){filter:url(#nTeal)}
-  html.d4.dk #d4p2 .clus svg path[stroke="#2f9e5a"]{stroke:#22e6c2} html.d4.dk #d4p2 .clus svg circle[fill="#2f9e5a"]{fill:#22e6c2;stroke:#00202c}
-  html.d4.dk #d4p2 .clus svg path[stroke="#1f9a84"]{stroke:#e3ebef} html.d4.dk #d4p2 .clus svg circle[fill="#1f9a84"]{fill:#e3ebef;stroke:#00202c}
+  html.d4.dk #d4p2 .clus svg path[stroke="#2f9e5a"]{stroke:#22e6c2} html.d4.dk #d4p2 .clus svg circle[fill="#2f9e5a"]{fill:#22e6c2;stroke:#001016}
+  html.d4.dk #d4p2 .clus svg path[stroke="#1f9a84"]{stroke:#e3ebef} html.d4.dk #d4p2 .clus svg circle[fill="#1f9a84"]{fill:#e3ebef;stroke:#001016}
   html.d4.dk #d4p2 .clus svg text{fill:#9fcfc3}
   html.d4.dk #d4p2 .lb4 .tx b{color:#effffb!important} html.d4.dk #d4p2 .lb4 .tx{color:#7fb5a8!important}
   html.d4.dk #d4p2 .lb4 .pill{background:rgba(25,230,240,.09)!important;color:#bfe9f0!important}
@@ -819,7 +819,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4.dk body #d4s .rowC .pn > h3{padding-bottom:5px;background:linear-gradient(to left,#22e6c2,rgba(25,230,240,0)) right bottom/72px 1.5px no-repeat}
   html.d4.en.dk body #d4s .rowC .pn > h3{background-position:left bottom;background-image:linear-gradient(to right,#22e6c2,rgba(25,230,240,0))}
   html.d4.en body #d4s .rowC{direction:rtl}
-  html.d4.dk body #d4s{background:#00202c!important}   /* one page colour from top to bottom: no seam under the cards strip */
+  html.d4.dk body #d4s{background:#001016!important}   /* one page colour from top to bottom: no seam under the cards strip */
   html.d4 body #d4 > .d4sq{width:calc(345px * var(--kk,1))!important;height:calc(380px * var(--kk,1))!important}   /* the close-up disc as large as in the reference */
 </style>
 <style id="v39">
@@ -2030,13 +2030,13 @@ function geoArt(w,h,dark,fill){ const cv=document.createElement('canvas'); cv.wi
   return cv; }
 const BGP={tex:null,key:''};
 function bgEnsure(){ if(!TH||!TH.bg) return; const cvv=renderer.domElement, W=cvv.width, H=cvv.height, dk=!!TH.dark, key=W+'x'+H+':'+dk;
-  if(BGP.key!==key){ BGP.key=key; if(BGP.tex) BGP.tex.dispose(); BGP.tex=new THREE.CanvasTexture(geoArt(W,H,dk,dk?'#0f2630':'#'+TH.bg.getHexString())); BGP.tex.colorSpace=THREE.SRGBColorSpace;
+  if(BGP.key!==key){ BGP.key=key; if(BGP.tex) BGP.tex.dispose(); BGP.tex=new THREE.CanvasTexture(geoArt(W,H,dk,dk?'#071318':'#'+TH.bg.getHexString())); BGP.tex.colorSpace=THREE.SRGBColorSpace;
   }
   if(scene.background!==BGP.tex) scene.background=BGP.tex;
   for(const el of document.querySelectorAll('.d4geo')){ if(el.dataset.k===key) continue; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue;   /* each overlay redraws once per theme / size */
     const pr=Math.min(2,devicePixelRatio||1); el.style.backgroundImage=`url(${geoArt(Math.round(r.width*pr),Math.round(r.height*pr),dk,null).toDataURL()})`; el.dataset.k=key; } }
 
-const NBG=0x0f2630, NCY=0x19e6f0, NAM=0xe3ebef;
+const NBG=0x071318, NCY=0x19e6f0, NAM=0xe3ebef;
 /* dark neon mode (the reference "big screen" style): holographic city, light pillars on the largest hospitals, pulse rings, stronger bloom */
 const NX={built:false, beams:[], rings:[]};
 function neonBuild(){ if(NX.built) return; NX.built=true;
