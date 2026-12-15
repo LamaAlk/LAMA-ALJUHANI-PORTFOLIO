@@ -826,6 +826,10 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4 #d4 .d4sq .zm svg{width:28px;height:23px;flex:none;color:#5f6b68;transition:color .2s}
   html.d4.dk #d4 .d4sq .zm{color:#e3f3ee} html.d4.dk #d4 .d4sq .zm svg{color:rgba(207,240,232,.72)}
   html.d4 #d4 .d4sq .zm:hover svg, html.d4 #d4 .d4sq .zm:focus-visible svg{color:#22e6c2}
+
+  /* footer (as on every page): the disclaimer and the contact e-mail */
+  html.d4 body #d4s .d4ft{display:flex;flex-direction:column;align-items:center;gap:.25em;line-height:1.6} html.d4 body #d4s .d4ft p{margin:0;max-width:calc(1100px * var(--kk,1))}
+  html.d4.en body #d4s .d4ft .ar, html.d4:not(.en) body #d4s .d4ft .en{display:none}
 </style>
 </head>
 <body><div id="ruh-boot" aria-hidden="true"><i></i></div>
@@ -953,7 +957,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
     const P2=$('d4p2'); if(P2&&P2.parentElement!==hs) hs.appendChild(P2);
     for(const x of [take('share'),take('dist'),document.querySelector('.d4cl'),$('p3'),$('p1')]) if(x) Bb.appendChild(x);
     let Cc=S2.querySelector('.rowC'); if(!Cc){ Cc=document.createElement('div'); Cc.className='rowC'; } if(Bb.nextElementSibling!==Cc) Bb.after(Cc); const P4=$('p4'); if(P4&&P4.parentElement!==Cc) Cc.appendChild(P4);   /* services by type: its own row, 3 columns × 2 rows */
-    let ft=S2.querySelector('.d4ft'); if(!ft){ ft=document.createElement('footer'); ft.className='d4ft'; ft.innerHTML='لأي دعم أو استفسار: <a href="mailto:lama.alkalbi@outlook.sa" translate="no">lama.alkalbi@outlook.sa</a>'; } S2.appendChild(ft); };
+    let ft=S2.querySelector('.d4ft'); if(!ft){ ft=document.createElement('footer'); ft.className='d4ft'; ft.innerHTML='<p translate="no"><span class="ar">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span><span class="en">Disclaimer: This website was built to showcase how Geographic Information Science can put data to work and maximize its value through spatial insight. The data shown is for demonstration only; I accept no responsibility for its accuracy or for keeping it up to date, and it is not an official source.</span></p><p translate="no"><span class="ar">للتواصل:</span><span class="en">Contact:</span> <a href="mailto:lama.alkalbi@outlook.sa">lama.alkalbi@outlook.sa</a></p>'; } S2.appendChild(ft); };
   /* cards first: their content as last computed (the data are fixed), so they read at once; the live code redraws them when the 3D map is ready */
   { const tg=document.createElement('div'); tg.className='d4tg'; const lb=document.createElement('button'); lb.className='d4lg'; lb.setAttribute('translate','no'); lb.title='العربية / English'; lb.innerHTML='<span>ع</span><span>EN</span>';
     const sync=()=>lb.classList.toggle('en',!!(window.RUHLANG&&RUHLANG.en())); sync(); lb.onclick=()=>{ if(window.RUHLANG){ RUHLANG.set(!RUHLANG.en()); sync(); } };

@@ -869,6 +869,13 @@ html,body{overflow-x:hidden}
   #satbig .sb-key i{width:calc(10px * var(--k,1));height:calc(10px * var(--k,1));border-radius:50%;box-shadow:0 0 0 1px rgba(6,18,15,.8)}
   #satbig .leaflet-control-attribution{font-size:10px;background:rgba(6,18,15,.55);color:rgba(234,245,238,.7)} #satbig .leaflet-control-attribution a{color:inherit}
   #satbig .sb-tip{font:500 12px var(--font,'Tajawal',sans-serif)}
+
+  /* footer on every page: the disclaimer and the contact e-mail */
+  html body{position:relative}
+  .dash-ft{position:absolute;left:0;right:0;bottom:calc(36px * var(--k,1));z-index:2;margin:0;padding:0 calc(120px * var(--k,1));text-align:center;font:400 calc(12px * var(--k,1))/1.6 var(--font,"Tajawal"),system-ui,sans-serif;color:#5d6f6a}
+  .dash-ft p{margin:0 auto;max-width:calc(1100px * var(--k,1))} .dash-ft a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
+  html[lang=en] .dash-ft .ar, html:not([lang=en]) .dash-ft .en{display:none}
+  html.thumb .dash-ft{display:none}
 </style>
 </head>
 <body>
@@ -1876,7 +1883,7 @@ function _insights(){
   const KEY=[['indep','مستقل','#F1F7F6'],['chain','سلسلة محلية','#2FE0A8'],['intl','علامة عالمية','#F2B84B']];
   sec.innerHTML='<div class="sb-map" id="satbigMap" dir="ltr"></div><div class="sb-key"><h3>مواقع المقاهي على المرئية الفضائية</h3><p class="n">عدد المقاهي: <b>'+pts.length.toLocaleString('en-US')+'</b></p><ul>'+KEY.map(([_,t,c])=>'<li><i style="background:'+c+'"></i><span>'+t+'</span></li>').join('')+'</ul></div>';
   dvp.after(sec);
-  const size=()=>{ const top=sec.getBoundingClientRect().top+scrollY, h=Math.max(520*k(), 2488*k()-top); sec.querySelector('.sb-map').style.height=Math.round(h)+'px'; if(window.__sbMap) window.__sbMap.invalidateSize(); };
+  const size=()=>{ const top=sec.getBoundingClientRect().top+scrollY, h=Math.max(520*k(), 2430*k()-top); sec.querySelector('.sb-map').style.height=Math.round(h)+'px'; if(window.__sbMap) window.__sbMap.invalidateSize(); };
   const go=()=>{ if(!window.L){ setTimeout(go,300); return; } size();
     const m=L.map('satbigMap',{zoomControl:false,zoomSnap:.25,scrollWheelZoom:false,doubleClickZoom:true,preferCanvas:true,attributionControl:true}); window.__sbMap=m; m.attributionControl.setPrefix(false); L.control.zoom({position:'bottomright'}).addTo(m);
     new L.TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri, Maxar'}).addTo(m);   /* the real imagery (the board's own map draws relief instead) */
@@ -1948,5 +1955,6 @@ function _insights(){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
 </script>
+<footer class="dash-ft" translate="no"><p><span class="ar">إخلاء مسؤولية: تم بناء هذا الموقع لاستعراض قدرات علم نظم المعلومات الجغرافية في توظيف البيانات، وتعظيم فائدتها من خلال الرؤى المكانية؛ البيانات المعروضة تجريبية، وأُخلي مسؤوليتي من دقتها ومن عبء تحديثها وليست مصدرًا رسميًا.</span><span class="en">Disclaimer: This website was built to showcase how Geographic Information Science can put data to work and maximize its value through spatial insight. The data shown is for demonstration only; I accept no responsibility for its accuracy or for keeping it up to date, and it is not an official source.</span></p><p><span class="ar">للتواصل:</span><span class="en">Contact:</span> <a href="mailto:lama.alkalbi@outlook.sa">lama.alkalbi@outlook.sa</a></p></footer>
 </body>
 </html>
