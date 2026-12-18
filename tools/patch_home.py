@@ -6,7 +6,7 @@ for f in sys.argv[1:]:
       ("width:calc(var(--u,1)*44px);height:calc(var(--u,1)*42px)","width:calc(var(--u,1)*34px);height:calc(var(--u,1)*30px)"),
       ("#lxm-bar svg{width:calc(var(--u,1)*23px);height:calc(var(--u,1)*23px)","#lxm-bar svg{width:calc(var(--u,1)*15px);height:calc(var(--u,1)*15px)"),
       ("#lxm-bar .sep{flex:none;width:1px;height:calc(var(--u,1)*24px)","#lxm-bar .sep{flex:none;width:1px;height:calc(var(--u,1)*16px)"),
-      ("(66*u)","(38*u)")]:
+      ("(66*u)","(38*u)"),("(38*u)","(58*u)")]:
         if a in s: s=s.replace(a,b); n+=1
     a="  var vv=window.visualViewport, H=document.documentElement, B=document.body;\n  function setU(){"
     if "id='top250'" not in s and s.count(a)==1:
@@ -26,4 +26,7 @@ for f in sys.argv[1:]:
     N2='-webkit-overflow-scrolling:touch}@media (pointer:coarse){html #health *:not(.seg):not(.pg-on):not(#mb-secs),html #Dashboard *:not(.seg):not(.pg-on):not(#mb-secs){scrollbar-width:auto!important;scrollbar-color:auto!important}html #health *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar,html #Dashboard *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar{display:block!important;width:20px!important;height:20px!important;background:rgba(3,34,33,.08)!important}html #health *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar-thumb,html #Dashboard *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar-thumb{background:rgba(3,98,76,.75)!important;border-radius:10px!important;min-height:80px}}</style>'
     if O2 in s and '(pointer:coarse){html #health' not in s:
         s=s.replace(O2,N2); n+=1
+    B50='<style id="lxm-bar50">#lxm-bar#lxm-bar{height:calc(var(--u,1)*50px + env(safe-area-inset-bottom,0px))!important}#lxm-bar#lxm-bar a,#lxm-bar#lxm-bar button{width:calc(var(--u,1)*34px)!important;height:calc(var(--u,1)*50px)!important}#lxm-bar#lxm-bar svg{width:calc(var(--u,1)*25px)!important;height:calc(var(--u,1)*25px)!important}#lxm-bar#lxm-bar .sep{height:calc(var(--u,1)*27px)!important}#lxm-bar#lxm-bar #lxm-undo{width:calc(var(--u,1)*30px)!important;right:calc(var(--u,1)*4px)!important}#lxm-bar#lxm-bar{gap:calc(var(--u,1)*2px)!important;padding-left:calc(var(--u,1)*6px)!important;padding-right:calc(var(--u,1)*36px)!important}</style>'
+    if 'lxm-bar50' not in s and s.count('</head>')>=1:
+        s=s.replace('</head>',B50+'</head>',1); n+=1
     open(f,'w',encoding='utf-8').write(s); print(f,'changes',n,'top250',s.count("id='top250'"),'undo',s.count('lxm-undo'),'h58',s.count('*58px + env'),'cards',s.count('lxm-cards'))

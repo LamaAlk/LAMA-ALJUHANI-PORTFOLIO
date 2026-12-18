@@ -895,7 +895,7 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 #ds-theme:hover{transform:translateY(-2px)} #ds-theme svg{width:20px;height:20px}
 #ds-theme:focus-visible{outline:2px solid var(--ds-accent);outline-offset:3px}
 </style>
-</head>
+<style id="lxm-bar50">#lxm-bar#lxm-bar{height:calc(var(--u,1)*50px + env(safe-area-inset-bottom,0px))!important}#lxm-bar#lxm-bar a,#lxm-bar#lxm-bar button{width:calc(var(--u,1)*34px)!important;height:calc(var(--u,1)*50px)!important}#lxm-bar#lxm-bar svg{width:calc(var(--u,1)*25px)!important;height:calc(var(--u,1)*25px)!important}#lxm-bar#lxm-bar .sep{height:calc(var(--u,1)*27px)!important}#lxm-bar#lxm-bar #lxm-undo{width:calc(var(--u,1)*30px)!important;right:calc(var(--u,1)*4px)!important}#lxm-bar#lxm-bar{gap:calc(var(--u,1)*2px)!important;padding-left:calc(var(--u,1)*6px)!important;padding-right:calc(var(--u,1)*36px)!important}</style></head>
 <body>
 <main class="wrap">
 <header class="hero hero-img banner has-banner" data-ch-mt="" data-ch-mb="" data-ch-trim="" data-trim-pb="" data-trim-ty="0">
@@ -5411,8 +5411,8 @@ window.isSectionMode = false;   /* ← نعم / لا */
     document.addEventListener('fullscreenchange',paintFs); document.addEventListener('webkitfullscreenchange',paintFs); paintFs();
     document.addEventListener('pointerup',function(){ if(fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }   /* browsers allow full screen only after a tap */
   { var ub=document.createElement('button'); ub.type='button'; ub.id='lxm-undo'; ub.setAttribute('aria-label','Back'); ub.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'; ub.style.cssText='position:absolute;right:calc(var(--u,1)*8px);top:0'; ub.addEventListener('click',function(){ history.back(); }); bar.appendChild(ub); }
-  B.appendChild(bar); B.style.paddingBottom='calc('+(38*u)+'px + env(safe-area-inset-bottom,0px))';
-  if(vv) vv.addEventListener('resize',function(){ u=setU(); B.style.paddingBottom='calc('+(38*u)+'px + env(safe-area-inset-bottom,0px))'; });
+  B.appendChild(bar); B.style.paddingBottom='calc('+(58*u)+'px + env(safe-area-inset-bottom,0px))';
+  if(vv) vv.addEventListener('resize',function(){ u=setU(); B.style.paddingBottom='calc('+(58*u)+'px + env(safe-area-inset-bottom,0px))'; });
 })();
 </script>
 <style id="lm-home-css">
