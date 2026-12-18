@@ -2781,12 +2781,13 @@ html.mob.d4 body #d4 .d4B #p2cards.fx-t .c2{width:100%!important}
   padding:0 calc(var(--u,1)*20px);direction:ltr;font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;color:#084439;
   background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -6px 24px rgba(8,68,57,.10)}
 #mb-bar a,#mb-bar button{border:0;outline:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#mb-home{flex:none;display:flex;align-items:center;gap:calc(var(--u,1)*5px);height:calc(var(--u,1)*38px);padding:0 calc(var(--u,1)*10px) 0 calc(var(--u,1)*9px);border-radius:999px;
+#mb-home{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*40px);height:calc(var(--u,1)*40px);padding:0;border-radius:999px;
   background:#084439;color:#fff!important;font-size:calc(var(--u,1)*12px);font-weight:600}
 #mb-home svg{width:calc(var(--u,1)*16px);height:calc(var(--u,1)*16px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#mb-secs{flex:1 1 auto;min-width:0;display:flex;gap:calc(var(--u,1)*2px);overflow-x:auto;scrollbar-width:none}
+#mb-secs{flex:1 1 auto;min-width:0;display:flex;justify-content:center;gap:calc(var(--u,1)*4px);overflow-x:auto;scrollbar-width:none}
 #mb-secs::-webkit-scrollbar{display:none}
-#mb-secs button{flex:none;height:calc(var(--u,1)*34px);padding:0 calc(var(--u,1)*8px);border-radius:999px;background:none;font-size:calc(var(--u,1)*11px);font-weight:600;white-space:nowrap;color:#2c5a52}
+#mb-secs button svg{width:calc(var(--u,1)*22px);height:calc(var(--u,1)*22px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#mb-secs button{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*42px);height:calc(var(--u,1)*40px);padding:0;border-radius:999px;background:none;font-size:calc(var(--u,1)*11px);font-weight:600;white-space:nowrap;color:#2c5a52}
 #mb-secs button.on{background:rgba(16,201,122,.18);color:#084439}
 #mb-name{flex:none;margin-left:auto;font-size:calc(var(--u,1)*11.5px);font-weight:700;white-space:nowrap;letter-spacing:.2px}
 html.dk #mb-bar{background:rgba(4,13,18,.82);color:#cff0e8;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
@@ -2811,17 +2812,18 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
   function isEn(){ return H.classList.contains('en')||(H.dataset.layout!=='d4'&&(function(){ try{ return localStorage.getItem('lx-lang')!=='ar'; }catch(_){ return true; } })()); }
 
   /* ---------- bottom bar: sections · home · my name ---------- */
+  var ICO={'#d4':'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>','#d4p2':'<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8v8M8 12h8"/>','#d4s .stk':'<path d="M5 20V11M12 20V5M19 20v-7"/>','#d4s .rowC':'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'};
   var SECS=[['#d4','Map','الخريطة'],['#d4p2','Hospitals','المستشفيات'],['#d4s .stk','Stats','الإحصاءات'],['#d4s .rowC','Services','الخدمات']];
   var bar=document.createElement('nav'); bar.id='mb-bar'; bar.className='mb-keep'; bar.setAttribute('dir','ltr');
   bar.innerHTML='<a id="mb-home" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg><span></span></a><div id="mb-secs"></div><b id="mb-name"></b>';
   var pad=document.createElement('div'); pad.id='mb-pad'; pad.className='mb-keep';
   B.appendChild(pad); B.appendChild(bar);
-  var secs=bar.querySelector('#mb-secs'), homeL=bar.querySelector('#mb-home span'), nameB=bar.querySelector('#mb-name');
-  SECS.forEach(function(s){ var b=document.createElement('button'); b.type='button'; b.dataset.sel=s[0]; b.dataset.en=s[1]; b.dataset.ar=s[2]; b.addEventListener('click',function(){
+  var secs=bar.querySelector('#mb-secs'), homeL=bar.querySelector('#mb-home span'), nameB=bar.querySelector('#mb-name'), homeA=bar.querySelector('#mb-home');
+  SECS.forEach(function(s){ var b=document.createElement('button'); b.type='button'; b.dataset.sel=s[0]; b.dataset.en=s[1]; b.dataset.ar=s[2]; b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[s[0]]+'</svg>'; b.addEventListener('click',function(){
       var el=document.querySelector(s[0]); if(!el) return; var y=el.getBoundingClientRect().top+scrollY-(s[0]==='#d4'?0:8*u); scrollTo({top:Math.max(0,y),behavior:'smooth'}); }); secs.appendChild(b); });
-  function paint(){ var en=isEn(); homeL.textContent=en?'Home':'الرئيسية'; nameB.textContent=en?'Lama Alkalbi':'لمى الكلبي';
+  function paint(){ var en=isEn(); homeL.textContent=''; homeA.setAttribute('aria-label',en?'Home':'الرئيسية'); nameB.textContent=en?'Lama Alkalbi':'لمى الكلبي';
     bar.setAttribute('aria-label',en?'Sections':'الأقسام'); back.querySelector('span').textContent=en?'Back':'رجوع'; back.setAttribute('aria-label',en?'Back':'رجوع');
-    [].forEach.call(secs.children,function(b){ b.textContent=en?b.dataset.en:b.dataset.ar; }); }
+    [].forEach.call(secs.children,function(b){ b.setAttribute('aria-label',en?b.dataset.en:b.dataset.ar); }); }
   function mark(){ var vh=innerHeight*.35,cur=null; [].forEach.call(secs.children,function(b){ var el=document.querySelector(b.dataset.sel); b.style.display=el?'':'none'; if(el&&el.getBoundingClientRect().top<=vh) cur=b; });
     [].forEach.call(secs.children,function(b){ b.classList.toggle('on',b===cur); }); }
 
@@ -2887,7 +2889,9 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
   function stopE(e){ e.preventDefault(); e.stopPropagation(); }
   var UNIT=SEL+','+ITEM;
   function pickItem(t,T){ var Ta=area(T); for(var n=t;n&&n!==T;n=n.parentElement){ if(n.matches&&n.matches(UNIT)){ var a=area(n); if(a>=.03*Ta&&a<=.9*Ta) return n; } } return null; }
-  function isBig(p){ var r=p.getBoundingClientRect(); return r.width*r.height>=.2*innerWidth*innerHeight||r.width>=.6*innerWidth; }   /* big card → enlarges alone */
+  function isBig(p){ if(p.querySelector('canvas')||p.matches('.d4sq,#d4p2')) return true;                      /* map cards open alone */
+    if(/^\s*(largest (hospitals|facilities)|أكبر المستشفيات)/i.test(p.textContent.slice(0,80))) return true;   /* largest-hospitals card opens alone */
+    var r=p.getBoundingClientRect(); return r.width*r.height>=.2*innerWidth*innerHeight||r.width>=.6*innerWidth; }   /* big card → enlarges alone */
   function groupOf(p){                                      /* small card → it + its neighbours (nearest surrounding group) */
     var d=document.getElementById('d4'), cap=.4*(d?area(d):innerWidth*innerHeight), ap=area(p);
     for(var n=p.parentElement;n&&n!==B&&n!==H;n=n.parentElement){ var a=area(n); if(a>cap) break;
