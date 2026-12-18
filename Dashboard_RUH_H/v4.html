@@ -2766,7 +2766,7 @@ html.mob #lx-home{display:none!important}
 html.mob:not(.fx-on) :is(#d4 .d4box,#d4s .d4box,#d4s .sc,#d4 .pn,#d4s .pn,#d4p2,#p2cards,#d4 .d4sq){cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.mob #p2cards,html.mob #p2cards .c2{pointer-events:auto!important}
 .fx-t{transform-origin:50% 50%!important}
-html.fx-on, html.fx-on body{background:var(--fxbg,#f4f7f6)!important;background-image:none!important}
+html.fx-on, html.fx-on body{background:var(--fxbg,#001016)!important;background-image:none!important}
 html.fx-on body :not(.fx-anc):not(.fx-t):not(.fx-t *):not(.mb-keep):not(.mb-keep *){visibility:hidden!important}
 html.fx-on :is(.mb-keep,#tip,#tip3){visibility:visible!important}
 html.fx-on .fx-anc{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;overflow:visible!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important}
@@ -2842,9 +2842,15 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
   function setS(p,k,v){ if(v===''||v==null) p.style.removeProperty(k); else p.style.setProperty(k,v,'important'); }
   function putS(p,k,a){ if(!a[0]) p.style.removeProperty(k); else p.style.setProperty(k,a[0],a[1]); }
   function getS(p,k){ return [p.style.getPropertyValue(k),p.style.getPropertyPriority(k)]; }
-  function bgFor(p){ for(var n=p.parentElement;n&&n!==H;n=n.parentElement){ var m=getComputedStyle(n).backgroundColor.match(/rgba?\(([^)]+)\)/);
-      if(m){ var a=m[1].split(',').map(parseFloat); if(a.length<4||a[3]>.95) return 'rgb('+a[0]+','+a[1]+','+a[2]+')'; } }
-    return getComputedStyle(H).backgroundColor||'#f4f7f6'; }
+  function opaque(n){ var m=getComputedStyle(n).backgroundColor.match(/rgba?\(([^)]+)\)/); if(!m) return null; var a=m[1].split(',').map(parseFloat); return (a.length<4||a[3]>.95)?'rgb('+a[0]+','+a[1]+','+a[2]+')':null; }
+  function bgFor(p){                                           /* the dashboard colour that is really behind this card */
+    var r=p.getBoundingClientRect(), pts=[[.5,.5],[.1,.1],[.9,.9],[.1,.9],[.9,.1]];
+    for(var i=0;i<pts.length;i++){ var x=r.left+r.width*pts[i][0]-scrollX+scrollX, y=r.top+r.height*pts[i][1];
+      if(x<0||y<0||x>innerWidth||y>innerHeight) continue;
+      var st=document.elementsFromPoint(x,y);
+      for(var k=0;k<st.length;k++){ var n=st[k]; if(n===p||p.contains(n)||n.closest('.mb-keep')) continue; var c=opaque(n); if(c) return c; } }
+    for(var n=p.parentElement;n&&n!==H;n=n.parentElement){ var c2=opaque(n); if(c2) return c2; }
+    return opaque(B)||opaque(H)||'#001016'; }
   function area(n){ var r=n.getBoundingClientRect(); return r.width*r.height; }
   var PR=['transform','transition','width','height','min-height','max-width','flex','justify-content'];
   function snap(p){ var o={}; PR.forEach(function(k){ o[k]=getS(p,k); }); return o; }
@@ -2858,12 +2864,12 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
     else if(h/w>1.35){ setS(p,'width',(h*.8)+'px'); setS(p,'max-width','none'); setS(p,'flex','none'); } }
   function clearMarks(){ [].forEach.call(document.querySelectorAll('.fx-t'),function(n){ n.classList.remove('fx-t'); }); anc.forEach(function(n){ n.classList.remove('fx-anc'); }); anc=[]; }
   function fit(p,animate){
-    var vw=innerWidth, top=64*u, bot=66*u, avail=innerHeight-top-bot, mg=20*u, sw=vw-2*mg, vh=(stack.length>1)?avail:Math.min(avail,sw);   /* 20 px margins; group = square zone, single card = fills the screen */
+    var vw=vv?vv.width:innerWidth, VH=vv?vv.height:innerHeight, ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, top=64*u, bot=66*u, avail=VH-top-bot, mg=20*u, sw=vw-2*mg, vh=(stack.length>1)?avail:Math.min(avail,sw);   /* 20 px margins; group = square zone, single card = fills the screen */
     setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
     var r0=p.getBoundingClientRect(); if(!r0.width||!r0.height) return;
     var s=Math.min(sw/r0.width, vh/r0.height, 6), W=r0.width*s;
     var base=getComputedStyle(p).transform; base=(base&&base!=='none')?(' '+base):'';
-    var dx=0,dy=0,sc=s,r,cx=vw/2,cy=top+avail/2;
+    var dx=0,dy=0,sc=s,r,cx=ox+vw/2,cy=oy+top+avail/2;
     for(var i=0;i<4;i++){ setS(p,'transform','translate('+dx+'px,'+dy+'px) scale('+sc+')'+base); r=p.getBoundingClientRect();
       if(i===0&&r.width) sc*=W/r.width; dx+=cx-(r.left+r.width/2); dy+=cy-(r.top+r.height/2); }
     var fin='translate('+dx+'px,'+dy+'px) scale('+sc+')'+base;
