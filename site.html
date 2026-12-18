@@ -5353,17 +5353,18 @@ window.isSectionMode = false;   /* ← نعم / لا */
 <!-- lx-mnav: phone only — bottom bar of page icons (GIS, maps, 3D, web, about, highlights) + full-screen switch -->
 <style id="lx-mnav-css">
 #lxm-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(var(--u,1)*4px);
-  height:calc(var(--u,1)*58px + env(safe-area-inset-bottom,0px));padding:0 calc(var(--u,1)*14px) env(safe-area-inset-bottom,0px);direction:ltr;
+  height:calc(var(--u,1)*30px + env(safe-area-inset-bottom,0px));padding:0 calc(var(--u,1)*14px) env(safe-area-inset-bottom,0px);direction:ltr;
   background:rgba(8,14,13,.84);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -6px 24px rgba(0,0,0,.3);color:#8fd2c1}
-#lxm-bar a,#lxm-bar button{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*44px);height:calc(var(--u,1)*42px);padding:0;border:0;outline:0;border-radius:999px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
-#lxm-bar svg{width:calc(var(--u,1)*23px);height:calc(var(--u,1)*23px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;pointer-events:none}
+#lxm-bar a,#lxm-bar button{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*34px);height:calc(var(--u,1)*30px);padding:0;border:0;outline:0;border-radius:999px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
+#lxm-bar svg{width:calc(var(--u,1)*15px);height:calc(var(--u,1)*15px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;pointer-events:none}
 #lxm-bar .on{background:rgba(34,230,194,.18);color:#effffb}
-#lxm-bar .sep{flex:none;width:1px;height:calc(var(--u,1)*24px);margin:0 calc(var(--u,1)*4px);background:rgba(143,210,193,.25)}
+#lxm-bar .sep{flex:none;width:1px;height:calc(var(--u,1)*16px);margin:0 calc(var(--u,1)*4px);background:rgba(143,210,193,.25)}
 </style>
 <script id="lx-mnav-js">
 (function(){
   try{ if(/[?&]thumb\b/.test(location.search)||window.self!==window.top) return; }catch(_){ return; }
   if(!(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820)) return;
+  (function(){ var st=document.createElement('style'); st.id='top250'; st.textContent='html body{padding-top:250px!important}'; document.head.appendChild(st); })();
   var vv=window.visualViewport, H=document.documentElement, B=document.body;
   function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
   var u=setU();
@@ -5389,8 +5390,9 @@ window.isSectionMode = false;   /* ← نعم / لا */
     fsBtn.addEventListener('click',function(){ if(fsOn()){ fsSet(false); try{ fsExit.call(document); }catch(_){} } else { fsSet(true); try{ fsReq.call(docEl); }catch(_){} } });
     document.addEventListener('fullscreenchange',paintFs); document.addEventListener('webkitfullscreenchange',paintFs); paintFs();
     document.addEventListener('pointerup',function(){ if(fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }   /* browsers allow full screen only after a tap */
-  B.appendChild(bar); B.style.paddingBottom='calc('+(66*u)+'px + env(safe-area-inset-bottom,0px))';
-  if(vv) vv.addEventListener('resize',function(){ u=setU(); B.style.paddingBottom='calc('+(66*u)+'px + env(safe-area-inset-bottom,0px))'; });
+  { var ub=document.createElement('button'); ub.type='button'; ub.id='lxm-undo'; ub.setAttribute('aria-label','Back'); ub.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'; ub.style.cssText='position:absolute;right:calc(var(--u,1)*8px);top:0'; ub.addEventListener('click',function(){ history.back(); }); bar.appendChild(ub); }
+  B.appendChild(bar); B.style.paddingBottom='calc('+(38*u)+'px + env(safe-area-inset-bottom,0px))';
+  if(vv) vv.addEventListener('resize',function(){ u=setU(); B.style.paddingBottom='calc('+(38*u)+'px + env(safe-area-inset-bottom,0px))'; });
 })();
 </script>
 </body>

@@ -2137,6 +2137,10 @@ html #mb-bar #mb-name{order:-1}
 html #mb-bar #mb-name{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html #mb-bar #mb-name::before{content:'!';position:absolute;top:calc(var(--u,1)*-7.5px);left:calc(var(--u,1)*0px);width:calc(var(--u,1)*7px);height:calc(var(--u,1)*7px);border-radius:50%;background:#f59e0b;color:#fff;font:700 calc(var(--u,1)*5.5px)/calc(var(--u,1)*7px) system-ui,sans-serif;text-align:center;letter-spacing:0;animation:mbPing 1.8s ease-in-out infinite}
 @keyframes mbPing{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+html #mb-bar{height:calc(var(--u,1)*30px + env(safe-area-inset-bottom,0px))!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
+html #mb-bar svg{height:calc(var(--u,1)*15px)!important;width:auto!important}
+html #mb-bar #mb-undo{position:absolute;right:calc(var(--u,1)*8px);top:0;height:calc(var(--u,1)*30px);display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*26px);padding:0;margin:0;border:0;outline:0;background:none;color:#0f1419;box-shadow:none;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html #mb-bar #mb-undo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 #mb-pop{position:fixed;left:calc(var(--u,1)*8px)!important;right:auto!important;bottom:calc(var(--u,1)*34px);z-index:2147483647;display:none;flex-direction:column;gap:calc(var(--u,1)*2px);padding:calc(var(--u,1)*6px);background:#fff;color:#0f1419;border-radius:calc(var(--u,1)*10px);box-shadow:0 calc(var(--u,1)*2px) calc(var(--u,1)*16px) rgba(0,0,0,.22);min-width:calc(var(--u,1)*120px)}
 #mb-pop.on{display:flex}
 #mb-pop button{display:flex;align-items:center;gap:calc(var(--u,1)*8px);border:0;outline:0;background:none;color:inherit;font:inherit;font-size:calc(var(--u,1)*10px);padding:calc(var(--u,1)*7px) calc(var(--u,1)*8px);border-radius:calc(var(--u,1)*7px);cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
@@ -2160,7 +2164,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
 (function(){
   try{ if(/[?&]thumb\b/.test(location.search)||window.self!==window.top) return; }catch(_){ return; }
   if(!(/[?&]phone=1\b/.test(location.search)||(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820))) return;   /* phone mode only (?phone=1 = test on a computer) */
-  (function(){ var st=document.createElement('style'); st.id='top250'; st.textContent='body{padding-top:250px!important}'; document.head.appendChild(st); })();
+  (function(){ var st=document.createElement('style'); st.id='top250'; st.textContent='html body{padding-top:250px!important}'; document.head.appendChild(st); })();
   var H=document.documentElement, B=document.body; H.classList.add('mob');
   var vv=window.visualViewport;
   function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
@@ -2229,6 +2233,8 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     nameB.setAttribute('role','link'); nameB.addEventListener('click',function(){ location.href='../#about'; });
     var mb=document.createElement('button'); mb.type='button'; mb.id='mb-menu'; mb.setAttribute('aria-label','Menu · القائمة');
     mb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'; bar.appendChild(mb);
+    var ub=document.createElement('button'); ub.type='button'; ub.id='mb-undo'; ub.setAttribute('aria-label','Back · رجوع'); ub.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'; bar.appendChild(ub);
+    ub.addEventListener('click',function(e){ e.preventDefault(); document.getElementById('mb-back').click(); });
     var pop=document.createElement('div'); pop.id='mb-pop'; pop.className='mb-keep'; pop.setAttribute('dir','ltr'); B.appendChild(pop);
     function toast(t){ var d=document.createElement('div'); d.className='mb-keep'; d.setAttribute('dir','ltr'); d.textContent=t; d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u,1)*40px);z-index:2147483647;background:#0f1419;color:#fff;font:400 calc(var(--u,1)*9px)/1.5 system-ui,sans-serif;padding:calc(var(--u,1)*6px) calc(var(--u,1)*10px);border-radius:calc(var(--u,1)*8px)'; B.appendChild(d); setTimeout(function(){ if(d.parentNode) d.remove(); },1800); }
     function copyMail(){ var en=isEn(), ok=function(){ toast(en?'Email copied':'تم نسخ الإيميل'); };
