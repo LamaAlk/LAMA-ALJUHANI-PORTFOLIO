@@ -22,4 +22,8 @@ for f in sys.argv[1:]:
     NEW='html body #health :is(.sp-tbl,.hb,.hb.sm,.nm-l){overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}'
     if OLD in s:
         s=s.replace(OLD,NEW); n+=1
+    O2='-webkit-overflow-scrolling:touch}</style>'
+    N2='-webkit-overflow-scrolling:touch}@media (pointer:coarse){html #health *:not(.seg):not(.pg-on):not(#mb-secs),html #Dashboard *:not(.seg):not(.pg-on):not(#mb-secs){scrollbar-width:auto!important;scrollbar-color:auto!important}html #health *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar,html #Dashboard *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar{display:block!important;width:20px!important;height:20px!important;background:rgba(3,34,33,.08)!important}html #health *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar-thumb,html #Dashboard *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar-thumb{background:rgba(3,98,76,.75)!important;border-radius:10px!important;min-height:80px}}</style>'
+    if O2 in s and '(pointer:coarse){html #health' not in s:
+        s=s.replace(O2,N2); n+=1
     open(f,'w',encoding='utf-8').write(s); print(f,'changes',n,'top250',s.count("id='top250'"),'undo',s.count('lxm-undo'),'h58',s.count('*58px + env'),'cards',s.count('lxm-cards'))
