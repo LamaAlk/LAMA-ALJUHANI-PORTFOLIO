@@ -2182,7 +2182,7 @@ function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark 
   const bg0=scene.background, fg0=scene.fog; scene.background=D4C.key; scene.fog=null; D4C.disc.visible=true; D4C.bg.visible=true; renderer.clippingPlanes=D4C.planes; const hv=D4C.hide.map(o=>o.visible); D4C.hide.forEach(o=>o.visible=false);
   renderer.setScissorTest(true); renderer.setViewport(0,0,ww,hh); renderer.setScissor(0,0,ww,hh); renderer.render(scene,c);
   renderer.clippingPlanes=[]; D4C.hide.forEach((o,i)=>o.visible=hv[i]); bldL.forEach((o,i)=>o.visible=bldV[i]); D4C.disc.visible=false; D4C.bg.visible=false; scene.background=bg0; scene.fog=fg0;
-  const g=D4C.g||(D4C.g=cv.getContext('2d',PHONE?{}:{willReadFrequently:true})), src=renderer.domElement; g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
+  const g=D4C.g||(D4C.g=cv.getContext('2d',PHONE?{}:{willReadFrequently:true})), src=renderer.domElement; if(src.width>0&&src.height>0&&Math.round(hh*pr)>0&&Math.round(ww*pr)>0) g.drawImage(src,0,src.height-Math.round(hh*pr),Math.round(ww*pr),Math.round(hh*pr),0,0,cv.width,cv.height);
   const im=g.getImageData(0,0,cv.width,cv.height), d=im.data; for(let k=0;k<d.length;k+=4){ if(d[k]>200&&d[k+2]>200&&d[k+1]<140) d[k+3]=0; } g.putImageData(im,0,0);   /* only the disc and the buildings stay; the rest is see-through */
   { const dkR=!!(TH&&TH.dark), V=new THREE.Vector3(), P2=(x,z)=>{ V.set(x,-THK*0.5,z).project(c); return [(V.x+1)/2*cv.width,(1-V.y)/2*cv.height]; }, rot=D4C.rot||0;   /* the dial: ring of ticks around the disc, turned by the zoom */
     { const [cx0,cy0]=P2(D4C.tgt.x,D4C.tgt.z); D4C.c2d=[cx0/pr,cy0/pr]; }
