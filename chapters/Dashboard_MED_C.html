@@ -2100,16 +2100,17 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
 </style>
 <style id="lx-bar2">
 /* bottom bar v2: slim straight strip, frosted glass: colourless, heavily blurred, slightly dark layer; icons/text translucent #F2F2F2 */
-html #mb-bar,html.dk #mb-bar{--mbc:rgba(0,0,0,.35);--mbf:rgba(0,28,18,.6);--mbb:rgba(0,28,18,.3);--mbo:rgba(0,28,18,.1)}
+html #mb-bar,html.dk #mb-bar{--mbc:rgba(0,0,0,.35);--mbf:rgba(0,40,26,.78);--mbb:rgba(0,28,18,.3);--mbo:rgba(0,28,18,.1)}
 html[class] #mb-bar{left:0;right:0;bottom:0;height:calc(var(--u,1)*30px);border-radius:0;background:var(--mbc);color:var(--mbf);box-shadow:none;-webkit-backdrop-filter:blur(calc(var(--u,1)*12px));backdrop-filter:blur(calc(var(--u,1)*12px));padding:0 calc(var(--u,1)*20px);gap:calc(var(--u,1)*5px)}
 html #mb-bar #mb-home{background:none;color:var(--mbf)!important;width:calc(var(--u,1)*28px);height:calc(var(--u,1)*26px);border-radius:0}
 html #mb-bar #mb-home svg{width:100%;height:100%;fill:currentColor;stroke:none}
 html #mb-bar #mb-secs{flex:1 1 auto;gap:calc(var(--u,1)*5px);justify-content:stretch;overflow:visible}
-html #mb-bar #mb-secs a{flex:1 1 0;width:auto;height:calc(var(--u,1)*22px);border:0;border-radius:calc(var(--u,1)*6px);color:var(--mbf);background:none}
-html #mb-bar #mb-secs a.on{background:var(--mbo)}
+html #mb-bar #mb-secs a{flex:1 1 0;width:auto;height:calc(var(--u,1)*22px);border:0;border-radius:999px;color:var(--mbf);background:rgba(255,255,255,.5)}
+html #mb-bar #mb-secs a.on{background:rgba(255,255,255,.92)}
 html #mb-bar #mb-secs a svg{width:auto;height:calc(var(--u,1)*10px);fill:currentColor;stroke:none}
 html #mb-bar #mb-fs{color:var(--mbf);width:calc(var(--u,1)*22px);height:calc(var(--u,1)*22px);margin-left:0}
-html #mb-bar #mb-fs.on{background:var(--mbo);color:var(--mbf)}
+html #mb-bar #mb-fs{background:rgba(255,255,255,.5);border-radius:999px}
+html #mb-bar #mb-fs.on{background:rgba(255,255,255,.92);color:var(--mbf)}
 html #mb-bar #mb-fs svg{width:calc(var(--u,1)*14px);height:calc(var(--u,1)*14px)}
 html #mb-bar #mb-name{color:var(--mbf);font-size:calc(var(--u,1)*8px);line-height:1.15;text-align:center;margin-left:calc(var(--u,1)*2px)}
 html[class] #mb-bar{overflow:hidden}
