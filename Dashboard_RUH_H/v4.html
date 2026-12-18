@@ -2760,5 +2760,92 @@ transition:transform .2s,background .2s}
   addEventListener('ruhlang',paint);
 })();
 </script>
+<!-- ruh-focus: tap a panel -> it stands alone, centred and enlarged; everything around it is hidden -->
+<style id="ruh-focus-css">
+html:not(.fx-on) :is(#d4 .d4box,#d4s .d4box,#d4s .sc,#d4 .pn,#d4s .pn,#d4p2,#p2cards .c2,#d4 .d4sq){cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fx-t{transform-origin:50% 50%!important}
+html.fx-on, html.fx-on body{background:var(--fxbg,#f4f7f6)!important;background-image:none!important}
+html.fx-on body :not(.fx-anc):not(.fx-t):not(.fx-t *){visibility:hidden!important}
+html.fx-on :is(#fx-x,#lx-home,#lx-switch,#tip,#tip3){visibility:visible!important}
+html.fx-on .fx-anc{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;overflow:visible!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important}
+html.fx-on .fx-anc::before,html.fx-on .fx-anc::after{display:none!important}
+html.fx-on .fx-t{cursor:default!important;z-index:2147482000!important}
+#fx-x{position:fixed;top:16px;right:16px;z-index:2147483001;display:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;outline:0;border-radius:50%;
+background:rgba(10,14,13,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .2s,background .2s;-webkit-tap-highlight-color:transparent}
+#fx-x:hover{transform:scale(1.08);background:rgba(10,14,13,.82)}
+#fx-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+html.d4 #p2cards,html.d4 #p2cards .c2{pointer-events:auto!important}
+html.fx-on #fx-x{display:flex}
+html.dk #fx-x,html.dk #lx-home{background:rgba(255,255,255,.16)}
+html.dk #fx-x:hover,html.dk #lx-home:hover{background:rgba(255,255,255,.26)}
+</style>
+<button id="fx-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+<script id="ruh-focus-js">
+(function(){
+  try{ if(/[?&]thumb\b/.test(location.search)) return; }catch(_){ }
+  var H=document.documentElement, X=document.getElementById('fx-x');
+  var SEL='#d4 .d4box,#d4s .d4box,#d4s .sc,#d4 .pn,#d4s .pn,#d4p2,#p2cards .c2,#d4 .d4sq';
+  var CTRL='button,select,input,textarea,a,label,summary,[role=button],.zm';
+  var T=null, anc=[], inT=['',''], inTr=['',''], lock={x:0,y:0}, down=null, tm=0;
+  function setS(p,k,v){ if(v===''||v==null) p.style.removeProperty(k); else p.style.setProperty(k,v,'important'); }
+  function putS(p,k,a){ if(!a[0]) p.style.removeProperty(k); else p.style.setProperty(k,a[0],a[1]); }
+  function getS(p,k){ return [p.style.getPropertyValue(k),p.style.getPropertyPriority(k)]; }
+
+  function bgFor(p){
+    for(var n=p.parentElement;n&&n!==H;n=n.parentElement){
+      var m=getComputedStyle(n).backgroundColor.match(/rgba?\(([^)]+)\)/);
+      if(m){ var a=m[1].split(',').map(parseFloat); if(a.length<4||a[3]>.95) return 'rgb('+a[0]+','+a[1]+','+a[2]+')'; } }
+    return getComputedStyle(H).backgroundColor||'#f4f7f6'; }
+
+  function fit(animate){
+    if(!T) return;
+    var vw=innerWidth, vh=innerHeight;
+    setS(T,'transition','none'); putS(T,'transform',inT);
+    var r0=T.getBoundingClientRect(); if(!r0.width||!r0.height) return;
+    var s=Math.min(vw*.92/r0.width, vh*.88/r0.height, 2.6), W=r0.width*s;
+    var base=getComputedStyle(T).transform; base=(base&&base!=='none')?(' '+base):'';
+    var dx=0,dy=0,sc=s,r;
+    for(var i=0;i<4;i++){
+      setS(T,'transform','translate('+dx+'px,'+dy+'px) scale('+sc+')'+base);
+      r=T.getBoundingClientRect();
+      if(i===0&&r.width) sc*=W/r.width;
+      dx+=(vw/2-(r.left+r.width/2)); dy+=(vh/2-(r.top+r.height/2)); }
+    var fin='translate('+dx+'px,'+dy+'px) scale('+sc+')'+base;
+    putS(T,'transform',inT); void T.offsetWidth;
+    setS(T,'transition',animate?'transform .5s cubic-bezier(.2,.8,.2,1)':'none');
+    setS(T,'transform',fin); }
+
+  function openP(p){
+    clearTimeout(tm); T=p; inT=getS(p,'transform'); inTr=getS(p,'transition');
+    lock={x:scrollX,y:scrollY};
+    H.style.setProperty('--fxbg',bgFor(p));
+    anc=[]; for(var n=p.parentElement;n&&n!==document.body;n=n.parentElement){ n.classList.add('fx-anc'); anc.push(n); }
+    p.classList.add('fx-t'); H.classList.add('fx-on');
+    fit(true); }
+
+  function closeP(){
+    if(!T) return; var p=T; T=null;
+    setS(p,'transition','transform .45s cubic-bezier(.2,.8,.2,1)'); putS(p,'transform',inT);
+    H.classList.remove('fx-on'); anc.forEach(function(n){ n.classList.remove('fx-anc'); }); anc=[];
+    tm=setTimeout(function(){ p.classList.remove('fx-t'); putS(p,'transition',inTr); },520); }
+
+  document.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY}; },true);
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!(t instanceof Element)) return;
+    if(t.closest('#fx-x')){ closeP(); return; }
+    if(!T){
+      var p=t.closest(SEL); if(!p) return;
+      if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8) return;   /* a drag, not a tap */
+      if(t.closest(CTRL)) return;                                          /* real controls keep working */
+      e.preventDefault(); e.stopPropagation(); openP(p);
+    }else if(!T.contains(t)&&!t.closest('#lx-home,#lx-switch,#tip,#tip3')){ closeP(); }
+  },true);
+  addEventListener('keydown',function(e){ if(e.key==='Escape') closeP(); });
+  addEventListener('resize',function(){ if(T) fit(false); });
+  addEventListener('scroll',function(){ if(T) scrollTo(lock.x,lock.y); },{passive:true});
+  function stop(e){ if(T&&!T.contains(e.target)) e.preventDefault(); }
+  addEventListener('wheel',stop,{passive:false}); addEventListener('touchmove',stop,{passive:false});
+})();
+</script>
 </body>
 </html>
