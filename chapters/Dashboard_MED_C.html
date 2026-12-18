@@ -1310,7 +1310,7 @@ window.__DOME='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACkCAYAAAA+GwS
   function hzStats(){ const card=document.getElementById('mv-polar'); if(!card)return; let box=document.getElementById('hzStats'); if(!box){ box=document.createElement('div'); box.id='hzStats'; card.appendChild(box); }
     const sel=window.__zSel; let arr; try{ arr=(typeof pool==='function')?pool():DATA; }catch(_){ arr=DATA; }
     const lab=sel==='salam'?'طريق السلام':sel==='quba'?'ممشى قباء':(Z.find(z=>z.k===sel)||{}).t||'كل النطاقات'; const m=new Map(); arr.forEach(d=>{ if(d.d)m.set(d.d,(m.get(d.d)||0)+1); });
-    const ds=[...m].sort((a,b)=>b[1]-a[1]); const top=ds.slice(0,10);
+    const ds=[...m].sort((a,b)=>b[1]-a[1]); const top=ds.slice(0,6);
     box.innerHTML='<div>'+lab+': <b>'+arr.length.toLocaleString('ar-SA')+'</b> منشأة · '+ds.length.toLocaleString('ar-SA')+' حي</div><div class="hzd">'+top.map(x=>'<span>'+x[0]+' '+x[1].toLocaleString('ar-SA')+'</span>').join('')+(ds.length>top.length?'<span>+'+(ds.length-top.length).toLocaleString('ar-SA')+' أحياء أخرى</span>':'')+'</div>'; }
   window.__hzStats=hzStats; setTimeout(hzStats,800); setTimeout(hzStats,2500);
   const mkBar=()=>{ if(document.getElementById('zseg'))return; const ct=document.querySelector('#project .filters .ctrls'); if(!ct)return;
@@ -2081,7 +2081,7 @@ html.fx-on body :not(.fx-anc):not(.fx-t):not(.fx-t *):not(.mb-keep):not(.mb-keep
 html.fx-on :is(.mb-keep,#tip,#tip3){visibility:visible!important}
 html.fx-on .fx-anc{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;overflow:visible!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important}
 html.fx-on .fx-anc::before,html.fx-on .fx-anc::after{display:none!important}
-html.fx-on .fx-t.polar-in-map,html.fx-on .fx-t#mv-polar{aspect-ratio:auto!important;width:min(100%,520px)!important;height:auto!important;overflow:visible!important;padding:0!important;display:block!important;border-radius:0!important}html.fx-on .fx-t.polar-in-map>svg,html.fx-on .fx-t#mv-polar>svg{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;overflow:visible!important}#hzStats{display:none;direction:rtl;margin:calc(var(--u,1)*6px) auto 0;width:92%;color:#032221;font:600 calc(var(--u,1)*9px)/1.6 system-ui,sans-serif;text-align:right}html.fx-on .fx-t#hzStats,html.fx-on #mv-polar.fx-t #hzStats{display:block}#hzStats b{font-size:calc(var(--u,1)*13px);color:#0b6e5b}#hzStats .hzd{display:flex;flex-wrap:wrap;gap:calc(var(--u,1)*3px);margin-top:calc(var(--u,1)*4px)}#hzStats .hzd span{background:rgba(3,98,76,.12);border-radius:999px;padding:0 calc(var(--u,1)*6px)}html.fx-on .fx-t{cursor:default!important;background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.fx-on:has(#mv-polar.fx-t) body{overflow:visible!important}html.fx-on:has(#mv-polar.fx-t) .fx-anc{overflow:visible!important;contain:none!important;clip-path:none!important}html.fx-on body :is(#dvp,#project).fx-anc{contain:none!important;clip-path:none!important;overflow:visible!important}html.fx-on body #mv-polar#mv-polar.fx-t{aspect-ratio:auto!important;width:calc(var(--u,1)*300px)!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;display:block!important;border-radius:0!important;background:transparent!important}html.fx-on body #mv-polar#mv-polar.fx-t>svg#insPolar{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;overflow:visible!important}#hzStats{display:none;direction:rtl;margin:calc(var(--u,1)*6px) auto 0;width:92%;color:#032221;font:600 calc(var(--u,1)*6px)/1.45 system-ui,sans-serif;text-align:right}html.fx-on #mv-polar.fx-t #hzStats{display:block}#hzStats b{font-size:calc(var(--u,1)*8px);color:#0b6e5b}#hzStats .hzd{display:flex;flex-wrap:wrap;gap:calc(var(--u,1)*2px);margin-top:calc(var(--u,1)*3px)}#hzStats .hzd span{flex:0 0 auto;white-space:nowrap}#hzStats .hzd span{background:rgba(3,98,76,.12);border-radius:999px;padding:0 calc(var(--u,1)*6px)}html.fx-on .fx-t{cursor:default!important;background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.fx-on.mob body :is(#d4,#d4s) .fx-t.fx-t.fx-t.fx-t.fx-t.fx-t, html.fx-on.mob body #d4p2.fx-t.fx-t.fx-t.fx-t.fx-t.fx-t{background:none!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 #mb-pad{height:calc(var(--u,1)*80px);pointer-events:none}
@@ -2293,7 +2293,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   function snap(p){ var o={}; PR.forEach(function(k){ o[k]=getS(p,k); }); return o; }
   function resetAll(){ saved.forEach(function(v,p){ PR.forEach(function(k){ putS(p,k,v[k]); }); }); saved.clear(); }
   function squarify(p){                                  /* long shapes are re-flowed toward a square */
-    if(p.id==='p2cards') return;
+    if(p.id==='p2cards'||p.id==='mv-polar') return;
     setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
     var r=p.getBoundingClientRect(), w=r.width, h=r.height; if(!w||!h) return;
     if(w/h>1.4){ setS(p,'width',Math.max(w*.5,Math.sqrt(w*h)*1.3)+'px'); setS(p,'max-width','none'); setS(p,'flex','none'); r=p.getBoundingClientRect(); w=r.width; h=r.height;
@@ -2304,7 +2304,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     var vw=vv?vv.width:innerWidth, VH=vv?vv.height:innerHeight, ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, top=64*u, bot=66*u, avail=VH-top-bot, mg=20*u, sw=vw-2*mg, vh=(stack.length>1)?avail:Math.min(avail,sw);   /* 20 px margins; group = square zone, single card = fills the screen */
     setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
     var r0=p.getBoundingClientRect(); if(!r0.width||!r0.height) return;
-    var PL=p.matches&&p.matches('.polar-in-map,#mv-polar'); if(PL){ zf=1; pan={x:0,y:0}; vh=Math.min(avail,sw)*0.8; } var s=Math.min(sw/r0.width, vh/r0.height, 6)*zf, W=r0.width*s;
+    var PL=p.matches&&p.matches('.polar-in-map,#mv-polar'); if(PL){ zf=1; pan={x:0,y:0}; vh=avail*0.94; } var s=Math.min(sw/r0.width, vh/r0.height, 6)*zf, W=r0.width*s;
     var base=getComputedStyle(p).transform; base=(base&&base!=='none')?(' '+base):'';
     var dx=0,dy=0,sc=s,r,cx=ox+vw/2,cy=oy+top+avail/2;
     for(var i=0;i<4;i++){ setS(p,'transform','translate('+dx+'px,'+dy+'px) scale('+sc+')'+base); r=p.getBoundingClientRect();
@@ -2351,8 +2351,9 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     var T=stack[stack.length-1];
     if(T.contains(t)){
       if(drag(e)||t.closest(CTRL)) return;
+      if(T.matches&&T.matches('#mv-polar')) return;   /* inside the circle: taps do not close / enlarge — they select the zone */
       if(stack.length>1||T.__alone||(TAPCLOSE&&T.matches(TAPCLOSE))){ stopE(e); goBack(); return; }   /* a card shown alone: tap closes it, zoom with the + / − buttons */       /* single-card view: normal interaction */
-      if(T.matches&&T.matches('#mv-polar')) return; var sub=pickItem(t,T); if(sub){ stopE(e); sub.__alone=1; push(sub); } return; }
+      var sub=pickItem(t,T); if(sub&&sub.id==='insPolar'){ sub=document.getElementById('mv-polar')||sub; } if(sub){ stopE(e); sub.__alone=1; push(sub); } return; }
     if(t.closest('#tip,#tip3')) return;
     stopE(e); goBack();
   },true);
