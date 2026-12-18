@@ -7,6 +7,7 @@
 (function(){ try{ var ua=navigator.userAgent, ios=/iP(hone|od)/.test(ua)&&/WebKit/.test(ua); if(!ios||window.self!==window.top) return; if(Math.min(screen.width,screen.height)>820) return; var m=document.querySelector('meta[name=viewport]'); function set(){ var land=Math.abs(window.orientation||0)===90, sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height), x=(sw/1440).toFixed(4); m.setAttribute('content','width=1440,initial-scale='+x+',minimum-scale='+x+',maximum-scale=5,viewport-fit=cover'); window.__iosFit=+x; }
   set(); document.documentElement.classList.add('ios-safari'); addEventListener('orientationchange',function(){ setTimeout(set,350); }); }catch(_){ } })();</script>
 <style id="ios-css">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html.ios-safari input,html.ios-safari select,html.ios-safari textarea{font-size:16px}html.ios-safari button{-webkit-appearance:none;appearance:none}</style>
+<style id="sb-vis">#health *:not(.seg):not(.pg-on):not(#mb-secs),#Dashboard *:not(.seg):not(.pg-on):not(#mb-secs){scrollbar-width:thin!important;scrollbar-color:rgba(3,98,76,.6) transparent!important}#health *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar,#Dashboard *:not(.seg):not(.pg-on):not(#mb-secs)::-webkit-scrollbar{display:block!important;width:6px!important;height:6px!important}#health *:not(.seg):not(.pg-on)::-webkit-scrollbar-thumb,#Dashboard *:not(.seg):not(.pg-on)::-webkit-scrollbar-thumb{background:rgba(3,98,76,.55);border-radius:3px}#health .sp-tbl{overflow:auto!important}</style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#050807">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2104,7 +2105,7 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
 </style>
 <style id="lx-bar2">
 /* bottom bar (X-app style): white strip, soft shadow, evenly spaced plain icons */
-html[class] #mb-bar{left:0;right:0;bottom:0;height:calc(var(--u,1)*30px);border-radius:0;background:#fff;color:#0f1419;box-shadow:0 calc(var(--u,1)*-1px) calc(var(--u,1)*8px) rgba(0,0,0,.14);-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(var(--u,1)*20px);gap:calc(var(--u,1)*16px);overflow:visible;justify-content:flex-start}
+html[class] #mb-bar{left:0;right:0;bottom:0;height:calc(var(--u,1)*30px);border-radius:0;background:#fff;color:#0f1419;box-shadow:0 calc(var(--u,1)*-1px) calc(var(--u,1)*8px) rgba(0,0,0,.14);-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(var(--u,1)*12px);gap:calc(var(--u,1)*11px);overflow:visible;justify-content:flex-start}
 html #mb-bar #mb-home{background:none;color:#0f1419!important;flex:none;width:auto;height:100%;border-radius:0}
 html #mb-bar #mb-home svg{width:auto;height:calc(var(--u,1)*17px);fill:currentColor;stroke:none}
 html #mb-bar #mb-secs{display:contents}
@@ -2125,7 +2126,10 @@ html #mb-bar #mb-home{order:3}
 html #mb-bar #mb-sep2{order:4}
 html #mb-bar #mb-dash{order:5}
 html #mb-bar #mb-secs a{order:6}
-html #mb-bar #mb-name{order:7}
+html #mb-bar #mb-name{order:8}
+html #mb-bar #mb-back{position:static;display:flex;order:7;flex:none;align-items:center;justify-content:center;height:100%;width:auto;padding:0 calc(var(--u,1)*4px);margin:0;border:0;background:none;color:#0f1419;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;top:auto;left:auto}
+html #mb-bar #mb-back span{display:none}
+html #mb-bar #mb-back svg{width:calc(var(--u,1)*15px);height:calc(var(--u,1)*15px)}
 html #mb-bar #mb-secs a{display:flex;align-items:center;gap:calc(var(--u,1)*3px)}
 html #mb-bar #mb-secs a .t{font-size:calc(var(--u,1)*9px);font-weight:300;letter-spacing:calc(var(--u,1)*.5px);line-height:1;text-transform:uppercase}
 html #mb-bar #mb-secs a svg.mbi{width:auto;height:calc(var(--u,1)*9px)}
@@ -2144,6 +2148,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
 (function(){
   try{ if(/[?&]thumb\b/.test(location.search)||window.self!==window.top) return; }catch(_){ return; }
   if(!(/[?&]phone=1\b/.test(location.search)||(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820))) return;   /* phone mode only (?phone=1 = test on a computer) */
+  (function(){ var st=document.createElement('style'); st.id='top250'; st.textContent='body{padding-top:250px!important}'; document.head.appendChild(st); })();
   var H=document.documentElement, B=document.body; H.classList.add('mob');
   var vv=window.visualViewport;
   function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
@@ -2196,8 +2201,8 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
 
   /* ---------- back button (top) ---------- */
   var back=document.createElement('button'); back.id='mb-back'; back.type='button'; back.className='mb-keep'; back.setAttribute('dir','ltr');
-  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>'; B.appendChild(back);
-  back.addEventListener('click',function(e){ e.preventDefault(); goBack(); });
+  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>'; bar.appendChild(back);
+  back.addEventListener('click',function(e){ e.preventDefault(); if(stack.length){ goBack(); return; } if(history.length>1){ history.back(); } else { location.href='../'; } });
   paint(); new MutationObserver(paint).observe(H,{attributes:true,attributeFilter:['class']}); addEventListener('storage',function(e){ if(e.key==='lx-lang') paint(); });
   addEventListener('scroll',function(){ if(!stack.length) mark(); },{passive:true}); setInterval(function(){ if(!stack.length) mark(); },1500); mark();
 
