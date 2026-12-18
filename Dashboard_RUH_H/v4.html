@@ -2129,8 +2129,8 @@ function d4LogoTour(now,dd){
   const T=12, PULL=2.4;
   if(!D4C.lgOn){ D4C.lgOn=true; D4C.lgT0=now; D4C.lgI=0; D4C.lgSw=false; D4C.lgFrom=D4C.dist; }
   let t=now-D4C.lgT0; if(t>=T){ D4C.lgT0=now; t=0; D4C.lgI=(D4C.lgI+1)%L.length; D4C.lgSw=false; }
-  const S=L[D4C.lgI], cvH=($('d4cv')||{clientHeight:400}).clientHeight||400, th=Math.tan(THREE.MathUtils.degToRad(D4C.cam.fov)/2), want=THREE.MathUtils.clamp(S.h*0.87*cvH/(2*th*30),12,60);   /* Lama: a logo is shown at its largest about 30 px tall, so the view is as far as that needs (about 30) */
-  let goal=(t<PULL&&D4C.lgSeen)?Math.max(45,want*1.5):want;
+  const S=L[D4C.lgI], want=30;   /* Lama (km on the dial): the closest view is 30 km; moving between logos it pulls back to 45 km */
+  let goal=(t<PULL&&D4C.lgSeen)?45:want;
   if(!D4C.lgSw&&(t>=0.9||!D4C.lgSeen)){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); }
   if(D4C.lgSw) D4C.tgt.lerp(D4C.tgt0,Math.min(1,dd*3.2));   /* the centre travels quickly so the logo is in the middle when the zoom arrives */
   D4C.dist+=(goal-D4C.dist)*Math.min(1,dd*2.4);
