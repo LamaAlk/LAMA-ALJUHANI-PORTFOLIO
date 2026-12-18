@@ -2126,11 +2126,10 @@ function d4LogoTour(now,dd){
   const T=12, PULL=1.8;
   if(!D4C.lgOn){ D4C.lgOn=true; D4C.lgT0=now; D4C.lgI=0; D4C.lgSw=false; D4C.lgFrom=D4C.dist; }
   let t=now-D4C.lgT0; if(t>=T){ D4C.lgT0=now; t=0; D4C.lgI=(D4C.lgI+1)%L.length; D4C.lgSw=false; }
-  const S=L[D4C.lgI], th=Math.tan(THREE.MathUtils.degToRad(D4C.cam.fov)/2), want=THREE.MathUtils.clamp(S.sz*0.87/(2*th*0.34),0.35,8);   /* logo = about 34 % of the card height */
-  let goal;
-  if(t<PULL&&D4C.lgSeen){ goal=Math.max(9,want*3); }
-  else { if(!D4C.lgSw){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); } goal=want; }
-  D4C.tgt0.set(D4C.lgSw?S.x:D4C.tgt0.x,0,D4C.lgSw?S.z:D4C.tgt0.z);
+  const S=L[D4C.lgI], th=Math.tan(THREE.MathUtils.degToRad(D4C.cam.fov)/2), want=THREE.MathUtils.clamp(S.sz*0.87/(2*th*0.42),0.35,8);   /* logo = about 42 % of the card height */
+  let goal=(t<PULL&&D4C.lgSeen)?Math.max(9,want*3):want;
+  if(!D4C.lgSw&&(t>=0.9||!D4C.lgSeen)){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); }
+  if(D4C.lgSw) D4C.tgt.lerp(D4C.tgt0,Math.min(1,dd*3.2));   /* the centre travels quickly so the logo is in the middle when the zoom arrives */
   D4C.dist+=(goal-D4C.dist)*Math.min(1,dd*2.4);
   D4C.az=(D4C.az0!=null?D4C.az0:D4C.az); D4C.rot=-(20-Math.min(20,D4C.dist))/18*Math.PI/2; return true; }
 function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark */
