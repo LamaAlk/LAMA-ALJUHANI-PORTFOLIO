@@ -1310,7 +1310,10 @@ window.__DOME='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACkCAYAAAA+GwS
   const mkBar=()=>{ if(document.getElementById('zseg'))return; const ct=document.querySelector('#project .filters .ctrls'); if(!ct)return;
     const bar=document.createElement('div'); bar.id='zseg'; bar.className='zseg'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','فلتر نطاقات الدوائر والطرق');
     bar.innerHTML=F.map(([k,t,c])=>`<button type="button" data-z="${k}" aria-pressed="${k===''}">${c?`<i style="background:${c}"></i>`:''}${t}</button>`).join('');
-    bar.onclick=e=>{ const b=e.target.closest('button'); if(b)setZ(b.dataset.z); }; ct.parentElement.insertBefore(bar,ct); };
+    bar.onclick=e=>{ const b=e.target.closest('button'); if(b&&b.id!=='zsat')setZ(b.dataset.z); };
+    const sb=document.createElement('button'); sb.type='button'; sb.id='zsat'; sb.setAttribute('aria-pressed',String(!!window.__hzSat)); sb.textContent='مرئية جوية (الأحدث)';
+    sb.onclick=()=>{ if(mapBusy)return; window.__hzSat=!window.__hzSat; sb.setAttribute('aria-pressed',String(window.__hzSat)); window.__hzPrev=window.__hzMapURL; window.__hzMapURL=undefined; buildMap(); };
+    bar.appendChild(sb); ct.parentElement.insertBefore(bar,ct); };
   mkBar(); setTimeout(mkBar,500);
   /* one continuous radial scale (schematic): knots r ↔ real km per bearing, so the basemap and the dots line up */
   const RK=[17,40,52,84,95,124,134,148];
@@ -1318,12 +1321,14 @@ window.__DOME='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACkCAYAAAA+GwS
   const kToR=(k,b)=>{ const K=knots(b); for(let i=1;i<K.length;i++)if(k<=K[i]||i===K.length-1){ const t=Math.max(0,Math.min(1,(k-K[i-1])/Math.max(1e-6,K[i]-K[i-1]))); return RK[i-1]+t*(RK[i]-RK[i-1]); } };
   const rToK=(r,b)=>{ const K=knots(b); for(let i=1;i<RK.length;i++)if(r<=RK[i]||i===RK.length-1){ const t=Math.max(0,Math.min(1,(r-RK[i-1])/(RK[i]-RK[i-1]))); return K[i-1]+t*(K[i]-K[i-1]); } };
   /* basemap: light road map (CARTO Voyager, no labels) warped onto the same schematic rings — loads in the visitor's browser */
-  const TILE=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}`;
+  window.__hzSat=window.__hzSat||false;
+  const TILE=(z,x,y)=>window.__hzSat?`https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}`;
+  const TILE2=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
   const lx=(lng,z)=>(lng+180)/360*256*2**z, ly=(lat,z)=>{ const s=Math.sin(lat*Math.PI/180); return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z; };
   function mosaic(z,radKm){ const dLat=radKm/110.57, dLng=radKm/(111.32*Math.cos(H0.lat*Math.PI/180));
     const x0=Math.floor(lx(H0.lng-dLng,z)/256), x1=Math.floor(lx(H0.lng+dLng,z)/256), y0=Math.floor(ly(H0.lat+dLat,z)/256), y1=Math.floor(ly(H0.lat-dLat,z)/256);
     const cv=document.createElement('canvas'); cv.width=(x1-x0+1)*256; cv.height=(y1-y0+1)*256; const cx=cv.getContext('2d'); const jobs=[];
-    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)jobs.push(new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ cx.drawImage(im,(x-x0)*256,(y-y0)*256); res(1); }; im.onerror=()=>res(0); im.src=TILE(z,x,y); }));
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)jobs.push(new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ cx.drawImage(im,(x-x0)*256,(y-y0)*256); res(1); }; let tried=0; im.onerror=()=>{ if(window.__hzSat&&!tried){ tried=1; im.src=TILE2(z,x,y); } else res(0); }; im.src=TILE(z,x,y); }));
     return Promise.all(jobs).then(ok=>{ if(!ok.some(Boolean))throw new Error('no tiles'); return {z,ox:x0*256,oy:y0*256,w:cv.width,h:cv.height,px:cx.getImageData(0,0,cv.width,cv.height).data}; }); }
   let mapBusy=false;
   function buildMap(){ if(mapBusy||window.__hzMapURL)return; mapBusy=true;
@@ -1333,7 +1338,7 @@ window.__DOME='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACkCAYAAAA+GwS
         const k=rToK(r,b), br=b*Math.PI/180, lat=H0.lat+k*Math.cos(br)/110.57, lng=H0.lng+k*Math.sin(br)/(111.32*cosL), M=k<5.5?M14:M12;
         const px=Math.floor(lx(lng,M.z)-M.ox), py=Math.floor(ly(lat,M.z)-M.oy); if(px<0||py<0||px>=M.w||py>=M.h)continue; const s=(py*M.w+px)*4, t=(j*N+i)*4;
         o[t]=M.px[s]; o[t+1]=M.px[s+1]; o[t+2]=M.px[s+2]; o[t+3]=255; }
-      c.putImageData(out,0,0); window.__hzMapURL=cv.toDataURL('image/png'); const sv=d3.select('#insPolar'); if(!sv.empty())window.__haramZones(sv); try{ (window.__hzMapHooks||[]).forEach(f=>f()); }catch(_){} }).catch(()=>{ window.__hzMapURL=''; }).finally(()=>{ mapBusy=false; }); }
+      c.putImageData(out,0,0); window.__hzMapURL=cv.toDataURL('image/png'); const sv=d3.select('#insPolar'); if(!sv.empty())window.__haramZones(sv); try{ (window.__hzMapHooks||[]).forEach(f=>f()); }catch(_){} }).catch(()=>{ window.__hzMapURL=window.__hzPrev||''; if(window.__hzPrev){ window.__hzSat=!window.__hzSat; try{ const b=document.getElementById('zsat'); if(b)b.setAttribute('aria-pressed',String(window.__hzSat)); }catch(_){} } }).finally(()=>{ mapBusy=false; }); }
   /* البلديات متدرجة بالأحياء (صورة لمى) مرسومة على نفس الحلقات: ~10 px/كم، الحرم عند (195,200) */
   let muniBusy=false;
   function buildMuni(){ if(muniBusy||window.__hzMuniURL!=null)return; muniBusy=true; const im=new Image();
