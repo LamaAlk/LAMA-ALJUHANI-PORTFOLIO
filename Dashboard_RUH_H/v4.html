@@ -3031,8 +3031,7 @@ html.ios-safari.mob #mb-bar{bottom:calc(env(safe-area-inset-bottom,0px)*var(--u,
     var T=stack[stack.length-1];
     if(T.contains(t)){
       if(drag(e)||t.closest(CTRL)) return;
-      if(TAPCLOSE&&T.matches(TAPCLOSE)){ stopE(e); goBack(); return; }
-      if(stack.length>1||T.__alone) return;       /* single-card view: normal interaction */
+      if(stack.length>1||T.__alone||(TAPCLOSE&&T.matches(TAPCLOSE))){ stopE(e); goBack(); return; }   /* a card shown alone: tap closes it, zoom with the + / − buttons */       /* single-card view: normal interaction */
       var sub=pickItem(t,T); if(sub){ stopE(e); sub.__alone=1; push(sub); } return; }
     if(t.closest('#tip,#tip3')) return;
     stopE(e); goBack();
