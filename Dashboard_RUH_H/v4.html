@@ -2118,6 +2118,7 @@ function d4Bld(){ if(D4C.bldL) return D4C.bldL; const L=[], inBg=o=>{ for(let q=
   scene.traverse(o=>{ if(inBg(o)) return; if((o.isInstancedMesh&&o!==bufMesh&&o!==clTube)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||dis.includes(o)) L.push(o); });
   return D4C.bldL=L; }
 /* v50 (Lama): the close-up disc visits every hospital logo in turn and comes close enough to show it large (about a third of the card), then pulls back and moves on */
+window.__D4C=D4C;
 function d4LogoTour(now,dd){
   if(!D4C.lgList){ const L=[]; try{ for(const k of LOGOS){ const g=G['logo_'+k]; if(!g||!g.boundingBox) continue; const b=g.boundingBox;
       L.push({k,x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,sz:0.4*Math.max(b.max.y-b.min.y,Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*0.9)}); } }catch(_){ } D4C.lgList=L; }
