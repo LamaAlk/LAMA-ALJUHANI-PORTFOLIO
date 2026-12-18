@@ -2810,11 +2810,11 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
 /* bottom bar v2: slim pill, colours opposite to the page (page light → bar = dark-mode bg, page dark → bar = light-mode bg) */
 html #mb-bar{--mbc:#001016;--mbf:#f4f7f6;--mbb:rgba(244,247,246,.55);--mbo:rgba(244,247,246,.18)}
 html.dk #mb-bar{--mbc:#f4f7f6;--mbf:#001016;--mbb:rgba(0,16,22,.5);--mbo:rgba(0,16,22,.14)}
-html[class] #mb-bar{left:calc(var(--u,1)*20px);right:calc(var(--u,1)*20px);bottom:calc(var(--u,1)*10px);height:calc(var(--u,1)*30px);border-radius:999px;background:var(--mbc);color:var(--mbf);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(var(--u,1)*12px) 0 calc(var(--u,1)*8px);gap:calc(var(--u,1)*5px)}
+html[class] #mb-bar{left:0;right:0;bottom:0;height:calc(var(--u,1)*30px);border-radius:0;background:var(--mbc);color:var(--mbf);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(var(--u,1)*20px);gap:calc(var(--u,1)*5px)}
 html #mb-bar #mb-home{background:none;color:var(--mbf)!important;width:calc(var(--u,1)*28px);height:calc(var(--u,1)*26px);border-radius:0}
 html #mb-bar #mb-home svg{width:100%;height:100%;fill:currentColor;stroke:none}
 html #mb-bar #mb-secs{flex:1 1 auto;gap:calc(var(--u,1)*5px);justify-content:stretch;overflow:visible}
-html #mb-bar #mb-secs a{flex:1 1 0;width:auto;height:calc(var(--u,1)*22px);border:calc(var(--u,1)*.7px) solid var(--mbb);color:var(--mbf);background:none}
+html #mb-bar #mb-secs a{flex:1 1 0;width:auto;height:calc(var(--u,1)*22px);border:0;border-radius:calc(var(--u,1)*6px);color:var(--mbf);background:none}
 html #mb-bar #mb-secs a.on{background:var(--mbo)}
 html #mb-bar #mb-secs a svg{width:auto;height:calc(var(--u,1)*10px);fill:currentColor;stroke:none}
 html #mb-bar #mb-fs{color:var(--mbf);width:calc(var(--u,1)*22px);height:calc(var(--u,1)*22px);margin-left:0}
