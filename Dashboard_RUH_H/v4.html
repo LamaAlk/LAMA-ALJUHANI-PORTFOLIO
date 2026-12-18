@@ -2131,7 +2131,7 @@ function d4LogoTour(now,dd){
   if(!D4C.lgSw&&(t>=0.9||!D4C.lgSeen)){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); }
   if(D4C.lgSw) D4C.tgt.lerp(D4C.tgt0,Math.min(1,dd*3.2));   /* the centre travels quickly so the logo is in the middle when the zoom arrives */
   D4C.dist+=(goal-D4C.dist)*Math.min(1,dd*2.4);
-  D4C.lgY=(D4C.lgY||0)+(((D4C.lgSw&&t>=PULL)?S.y*0.5:0)-(D4C.lgY||0))*Math.min(1,dd*2.6); D4C.tgt.y=D4C.lgY;   /* the logos float above the ground: look up at them */
+  D4C.lgY=(D4C.lgY||0)+(((D4C.lgSw&&t>=PULL)?S.y*0.42:0)-(D4C.lgY||0))*Math.min(1,dd*2.6); D4C.tgt.y=D4C.lgY;   /* the logos float above the ground: look up at them */
   D4C.az=-0.12; D4C.rot=-(20-Math.min(20,D4C.dist))/18*Math.PI/2; return true; }
 function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark */
  const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
