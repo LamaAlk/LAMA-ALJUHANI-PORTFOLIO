@@ -79,6 +79,9 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1440,viewport-fit=cover">
+<script>/* iPhone Safari: fix the page scale to "fit the 1440 width" so it never opens zoomed in / cut on the right */
+(function(){ try{ var ua=navigator.userAgent, ios=/iP(hone|od)/.test(ua)&&/WebKit/.test(ua); if(!ios||window.self!==window.top) return; var sw=Math.min(screen.width,screen.height); if(sw>820) return; var x=(sw/1440).toFixed(4);
+  document.querySelector('meta[name=viewport]').setAttribute('content','width=1440,initial-scale='+x+',minimum-scale='+x+',maximum-scale=5,viewport-fit=cover'); document.documentElement.classList.add('ios-safari'); window.__iosFit=+x; }catch(_){ } })();</script>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#050807">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1927,7 +1930,7 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
     /* 1920-wide design scaled to the screen: 300 px title band, the one-screen board, then the large hospitals at 1080 px */
     const fit=()=>{ let vh=innerHeight; if(EMBED){ try{ vh=parent.innerHeight; }catch(_){ } } const W=document.documentElement.clientWidth, k=W/1920, dh=Math.round(1400*k), hs=Math.round(1208*k), h2=0, T=dh+hs+h2;
       /* phones (Lama): when the whole board is smaller than the screen it sits in the middle, with the same gap above and below */
-      let tp=0; if(!EMBED&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820){ const vv=window.visualViewport, VH=vv?vv.height:innerHeight, u=Math.max(1,Math.min(6,vv&&vv.scale?1/vv.scale:1)); const fs=screen.width/Math.max(1,document.documentElement.clientWidth), sc=vv&&vv.scale?vv.scale:fs; if(sc<=fs*1.06) tp=Math.max(0,Math.min(Math.round(T*0.2),Math.round((VH-44*u-T)/2))); }
+      let tp=0; if(!EMBED&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820){ const vv=window.visualViewport, VH=vv?vv.height:innerHeight, u=window.__iosFit?1/window.__iosFit:Math.max(1,Math.min(6,vv&&vv.scale?1/vv.scale:1)); const fs=window.__iosFit||screen.width/Math.max(1,document.documentElement.clientWidth), sc=window.__iosFit?(vv&&vv.scale?vv.scale:fs):(vv&&vv.scale?vv.scale:fs); if(window.__iosFit?(Math.abs(sc-fs)<fs*0.06||Math.abs(sc-1)<0.06):sc<=fs*1.06) tp=Math.max(0,Math.min(Math.round(T*0.2),Math.round((VH-44*u-T)/2))); }
       const st=document.documentElement.style; st.setProperty('--tp',tp+'px'); st.setProperty('--dh',dh+'px'); st.setProperty('--h2',h2+'px'); st.setProperty('--hs',hs+'px'); st.setProperty('--kk',k.toFixed(4)); st.setProperty('--th',Math.round(330*k)+'px'); st.setProperty('--ha',Math.round(575*k)+'px'); st.setProperty('--hb',Math.round(260*k)+'px'); st.setProperty('--hc',Math.round(150*k)+'px'); document.body.style.height=(T+tp)+'px';
       if(EMBED){ try{ parent.postMessage({lxDash:'height',h:T},'*'); }catch(_){ } } };
     const p2col=()=>{ const B=D.querySelector('.d4B'), cs=[...document.querySelectorAll('#p2cards .c2')]; if(!B||!cs.length) return; cs.forEach(c=>c.style.marginTop=''); { const kk=document.documentElement.clientWidth/1920, g=10*kk, ar=cs.reduce((a,c)=>{ const im=c.querySelector('img'); if(im&&!im.complete) im.addEventListener('load',()=>setTimeout(p2col,30),{once:true}); return a+(im&&im.naturalWidth?im.naturalHeight/im.naturalWidth:1.42); },0), w=Math.min(250*kk,(B.clientHeight-g*(cs.length-1))/ar); cs.forEach(c=>c.style.setProperty('width',w.toFixed(1)+'px','important')); }   /* the four small maps fit the column beside the big map (no overflow into the rows below) */ const tot=cs.reduce((a,c)=>a+c.offsetHeight,0), av=B.clientHeight, m=cs.length>1?(av-tot)/(cs.length-1):0; cs.forEach((c,i)=>{ if(i) c.style.marginTop=m.toFixed(1)+'px'; }); try{ p2fit(); }catch(_){ } };
@@ -2889,7 +2892,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   if(!(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820)) return;   /* phone mode only */
   var H=document.documentElement, B=document.body; H.classList.add('mob');
   var vv=window.visualViewport;
-  function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
+  function setU(){ var u=window.__iosFit?1/window.__iosFit:((vv&&vv.scale)?1/vv.scale:innerWidth/screen.width); u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
   var u=setU();
   function isEn(){ return H.classList.contains('en')||(H.dataset.layout!=='d4'&&(function(){ try{ return localStorage.getItem('lx-lang')!=='ar'; }catch(_){ return true; } })()); }
 
