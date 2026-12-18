@@ -2119,8 +2119,9 @@ html #mb-bar #mb-th,html #mb-bar #mb-lg,html #mb-bar #mb-fs{order:1}
 html #mb-bar #mb-sep{order:2}
 html #mb-bar #mb-home{order:3}
 html #mb-bar #mb-sep2{order:4}
-html #mb-bar #mb-secs a{order:5}
-html #mb-bar #mb-name{order:6}
+html #mb-bar #mb-dash{order:5}
+html #mb-bar #mb-secs a{order:6}
+html #mb-bar #mb-name{order:7}
 html #mb-bar #mb-secs a{display:flex;align-items:center;gap:calc(var(--u,1)*3px)}
 html #mb-bar #mb-secs a .t{font-size:calc(var(--u,1)*9px);font-weight:300;letter-spacing:calc(var(--u,1)*.5px);line-height:1;text-transform:uppercase}
 html #mb-bar #mb-secs a svg.ic{width:auto;height:calc(var(--u,1)*9px)}
@@ -2128,6 +2129,9 @@ html #mb-bar #mb-lg svg{stroke:none;fill:none}
 html #mb-bar #mb-th svg,html #mb-bar #mb-lg svg,html #mb-bar #mb-fs svg{height:calc(var(--u,1)*10px);width:auto}
 html #mb-bar #mb-home svg{height:calc(var(--u,1)*17px);width:auto}
 html #mb-bar #mb-secs a svg.ic{height:calc(var(--u,1)*9px);width:auto}
+html #mb-bar #mb-dash{flex:none;display:flex;align-items:center;height:100%;color:#0f1419;pointer-events:none}
+html #mb-bar #mb-dash svg{height:calc(var(--u,1)*13px);width:auto;display:block}
+html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
 #mb-pad{height:calc(var(--u,1)*44px)}
 </style>
 <script id="lx-mobile-js">
@@ -2161,6 +2165,7 @@ html #mb-bar #mb-secs a svg.ic{height:calc(var(--u,1)*9px);width:auto}
   /* theme (sun/moon) + language (eye/E) buttons live in the bar; the ones at the top of the page are hidden on phones */
   (function(){ var isRuh=/Dashboard_RUH_H/.test(location.pathname);
     function mk(id,html,lab,fn){ var b=document.createElement('button'); b.type='button'; b.id=id; b.innerHTML=html; b.setAttribute('aria-label',lab); b.title=lab; b.addEventListener('click',function(e){ e.preventDefault(); fn(); }); secs.parentNode.insertBefore(b,nameB); return b; }
+    var dash=document.createElement('span'); dash.id='mb-dash'; dash.appendChild(homeA.querySelector('svg')); homeA.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="2 2 20 20"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 3.5 20.5 11"/><path d="M5.5 9.6V20.5H18.5V9.6"/><path d="M10 20.5V14.5H14V20.5"/></g></svg>'); secs.parentNode.insertBefore(dash,secs);
     var sep2=document.createElement('i'); sep2.id='mb-sep2'; secs.parentNode.insertBefore(sep2,secs);
     var sep=document.createElement('i'); sep.id='mb-sep'; secs.parentNode.insertBefore(sep,secs.nextSibling);
     if(isRuh) mk('mb-th','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2A6.8 6.8 0 0 0 12 18.8Z" fill="currentColor" stroke="none"/><path d="M12 5.2A6.8 6.8 0 0 1 12 18.8A4.6 6.8 0 0 0 12 5.2Z" fill="currentColor" stroke="none"/><path d="M5.2 12H3M6.6 7 5 5.4M6.6 17 5 18.6M12 3.2V2" /></svg>','Light / Dark · الوضع',function(){ var t=document.querySelector('.d4th'); if(t) t.click(); });
