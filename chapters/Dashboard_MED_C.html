@@ -2099,10 +2099,9 @@ html.fx-on #mb-back{display:flex}
 html.dk #mb-back{background:rgba(255,255,255,.16)}
 </style>
 <style id="lx-bar2">
-/* bottom bar v2: slim pill, colours opposite to the page (page light → bar = dark-mode bg, page dark → bar = light-mode bg) */
-html #mb-bar{--mbc:#000000;--mbf:#f6faf9;--mbb:rgba(246,250,249,.55);--mbo:rgba(246,250,249,.18)}
-html.dk #mb-bar{--mbc:#f6faf9;--mbf:#000000;--mbb:rgba(0,0,0,.5);--mbo:rgba(0,0,0,.14)}
-html[class] #mb-bar{left:0;right:0;bottom:0;height:calc(var(--u,1)*30px);border-radius:0;background:var(--mbc);color:var(--mbf);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(var(--u,1)*20px);gap:calc(var(--u,1)*5px)}
+/* bottom bar v2: slim straight strip, frosted glass: colourless, heavily blurred, slightly dark layer; icons/text translucent #F2F2F2 */
+html #mb-bar,html.dk #mb-bar{--mbc:rgba(0,0,0,.22);--mbf:rgba(242,242,242,.82);--mbb:rgba(255,255,255,.3);--mbo:rgba(255,255,255,.16)}
+html[class] #mb-bar{left:0;right:0;bottom:0;height:calc(var(--u,1)*30px);border-radius:0;background:var(--mbc);color:var(--mbf);box-shadow:none;-webkit-backdrop-filter:blur(calc(var(--u,1)*14px)) saturate(1.4);backdrop-filter:blur(calc(var(--u,1)*14px)) saturate(1.4);padding:0 calc(var(--u,1)*20px);gap:calc(var(--u,1)*5px)}
 html #mb-bar #mb-home{background:none;color:var(--mbf)!important;width:calc(var(--u,1)*28px);height:calc(var(--u,1)*26px);border-radius:0}
 html #mb-bar #mb-home svg{width:100%;height:100%;fill:currentColor;stroke:none}
 html #mb-bar #mb-secs{flex:1 1 auto;gap:calc(var(--u,1)*5px);justify-content:stretch;overflow:visible}
