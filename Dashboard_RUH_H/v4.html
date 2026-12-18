@@ -2129,7 +2129,7 @@ function d4LogoTour(now,dd){
   const T=12, PULL=2.4;
   if(!D4C.lgOn){ D4C.lgOn=true; D4C.lgT0=now; D4C.lgI=0; D4C.lgSw=false; D4C.lgFrom=D4C.dist; }
   let t=now-D4C.lgT0; if(t>=T){ D4C.lgT0=now; t=0; D4C.lgI=(D4C.lgI+1)%L.length; D4C.lgSw=false; }
-  const S=L[D4C.lgI], want=15;   /* Lama (km on the dial): the closest view is 15 km; moving between logos it pulls back to 40 km */
+  const S=L[D4C.lgI], want=10;   /* Lama (km on the dial): the closest view is 10 km; moving between logos it pulls back to 40 km */
   let goal=(t<PULL&&D4C.lgSeen)?40:want;
   if(!D4C.lgSw&&(t>=0.9||!D4C.lgSeen)){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); }
   if(D4C.lgSw) D4C.tgt.lerp(D4C.tgt0,Math.min(1,dd*3.2));   /* the centre travels quickly so the logo is in the middle when the zoom arrives */
