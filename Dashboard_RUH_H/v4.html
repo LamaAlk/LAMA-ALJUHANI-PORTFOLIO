@@ -3226,7 +3226,7 @@ html.ios-safari.mob #mb-bar{bottom:calc(env(safe-area-inset-bottom,0px)*var(--u,
   /* ---------- back button (top) ---------- */
   var back=document.createElement('button'); back.id='mb-back'; back.type='button'; back.className='mb-keep';
   back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>'; bar.appendChild(back);
-  back.addEventListener('click',function(e){ e.preventDefault(); if(stack.length){ goBack(); return; } if(history.length>1){ history.back(); } else { location.href='../'; } });
+  back.addEventListener('click',function(e){ e.preventDefault(); if(stack.length){ while(stack.length>1) stack.pop(); goBack(); return; }   /* one press = back to the dashboard page */ if(history.length>1){ history.back(); } else { location.href='../'; } });
   paint(); new MutationObserver(paint).observe(H,{attributes:true,attributeFilter:['class']}); addEventListener('storage',function(e){ if(e.key==='lx-lang') paint(); });
 
   /* ---------- dropdown menu (three lines, left of the name): language, theme, refresh, back, copy email ---------- */
