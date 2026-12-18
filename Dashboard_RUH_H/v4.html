@@ -830,6 +830,11 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4 body #d4 .d4sq .rng{top:calc(30px * var(--kk,1))!important;bottom:auto!important}   /* the distance sits between the two markers, clear of the cards below */
   html.d4 #d4 .d4sq .zm, html.d4.dk body #d4 .d4sq .zm{position:absolute;top:calc(22px * var(--kk,1));z-index:4;display:flex;align-items:center;gap:6px;margin:0;padding:2px 4px;border:0!important;background:none!important;box-shadow:none!important;outline-offset:2px;cursor:pointer;font:500 12px/1 Alexandria,system-ui,sans-serif;letter-spacing:.04em;color:#1d2b28;direction:ltr;white-space:nowrap}
   html.d4 #d4 .d4sq .zm.zo{left:-6%} html.d4 #d4 .d4sq .zm.zi{right:-6%}
+  /* v50: enlarged close-up card */
+  html.d4 body #d4 > .d4sq.d4big{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;transform:translate(-50%,-50%)!important;width:var(--bigsz)!important;height:var(--bigsz)!important;z-index:9000!important;filter:none!important;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(2,10,14,.66)}
+  html.d4 body #d4 > .d4sq.d4big :is(.ttl,.rng){display:none!important}
+  html.d4 body #d4 > .d4sq:not(.d4big) canvas{cursor:zoom-in}
+
   html.d4 #d4 .d4sq .zm svg{width:28px;height:23px;flex:none;color:#5f6b68;transition:color .2s}
   html.d4.dk #d4 .d4sq .zm{color:#e3f3ee} html.d4.dk #d4 .d4sq .zm svg{color:rgba(207,240,232,.72)}
   html.d4 #d4 .d4sq .zm:hover svg, html.d4 #d4 .d4sq .zm:focus-visible svg{color:#22e6c2}
@@ -1984,6 +1989,20 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   clOn=true; clIdx=0; clusterStep();
   const cv=$('d4cv'); const dialTo=r=>{ D4C.zt=null; D4C.dist=THREE.MathUtils.clamp(20+r*18/(Math.PI/2),2,20); D4C.hold=performance.now()/1000+6; D4C.syncPh=true; };
   document.querySelectorAll('#d4 .d4sq .zm').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const st=b.classList.contains('zi')?-3:3, from=D4C.zt!=null?D4C.zt:D4C.dist; D4C.zt=THREE.MathUtils.clamp(Math.round(from+st),2,20); D4C.hold=performance.now()/1000+6; D4C.syncPh=true; }));
+  /* v50 (Lama): click the close-up card → it grows to the middle of the screen and its pixels are re-defined (higher pixel ratio, wider scale) so the picture stays sharp; click outside, Esc or the card again to shrink */
+  { const card=cv.closest('.d4sq'); let dn=null, norm=null;
+    const small=()=>({w:card.clientWidth,h:card.clientHeight});
+    const open=()=>{ if(D4C.big) return; const sm=small(), W=mapEl.clientWidth, H=mapEl.clientHeight, size=Math.floor(Math.min(W,H,innerHeight*0.9,innerWidth*0.94)); if(size<sm.h*1.2) return;
+      norm={cls:card.className}; D4C.K=size/sm.h; D4C.big=true; D4C.bigPR=Math.min(3,Math.max(2.5,(devicePixelRatio||1)*1.6));
+      card.style.setProperty('--bigsz',size+'px'); card.classList.add('d4big'); document.documentElement.classList.add('d4bigcard');
+      renderer.setPixelRatio(D4C.bigPR); resize(); D4C.fr=0; };
+    const close=()=>{ if(!D4C.big) return; D4C.big=false; D4C.K=1; card.classList.remove('d4big'); document.documentElement.classList.remove('d4bigcard');
+      renderer.setPixelRatio(NEAR_PR); resize(); farRes=null; D4C.fr=0; };
+    window.__d4CardClose=close;
+    cv.addEventListener('pointerdown',e=>{ dn={x:e.clientX,y:e.clientY}; });
+    cv.addEventListener('click',e=>{ if(document.documentElement.classList.contains('mob')) return; if(dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>6) return; D4C.big?close():open(); });
+    document.addEventListener('pointerdown',e=>{ if(D4C.big&&!card.contains(e.target)){ e.preventDefault(); e.stopPropagation(); close(); } },true);
+    addEventListener('keydown',e=>{ if(e.key==='Escape') close(); }); }
   cv.addEventListener('wheel',e=>{ e.preventDefault(); dialTo((D4C.rot||0)+(e.deltaY>0?0.07:-0.07)); },{passive:false});   /* wheel down = ring turns right = zoom out */
   { let dragA=null; const ang=e=>{ const r=cv.getBoundingClientRect(), c=D4C.c2d||[r.width/2,r.height*0.55]; return Math.atan2(e.clientY-r.top-c[1],e.clientX-r.left-c[0]); };
     cv.style.cursor='grab'; cv.style.touchAction='none';
@@ -2096,13 +2115,28 @@ async function d4SatBuild(cx,cz){ const key=cx.toFixed(2)+','+cz.toFixed(2); if(
   }catch(e){ console.warn('disc imagery',e); } D4C.satBusy=false; }
 function d4Bld(){ if(D4C.bldL) return D4C.bldL; const L=[], inBg=o=>{ for(let q=o;q;q=q.parent) if(q===D4C.bg||q===D4C.disc) return true; return false; };
   let lm=[], dis=[]; try{ lm=logoMeshes; }catch(_){ } try{ dis=DIS; }catch(_){ }
-  scene.traverse(o=>{ if(inBg(o)) return; if((o.isInstancedMesh&&o!==bufMesh&&o!==clTube)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||lm.includes(o)||dis.includes(o)) L.push(o); });
+  scene.traverse(o=>{ if(inBg(o)) return; if((o.isInstancedMesh&&o!==bufMesh&&o!==clTube)||(o.isMesh&&[G.blocks,G.landmarks,G.stems].includes(o.geometry))||dis.includes(o)) L.push(o); });
   return D4C.bldL=L; }
+/* v50 (Lama): the close-up disc visits every hospital logo in turn and comes close enough to show it large (about a third of the card), then pulls back and moves on */
+function d4LogoTour(now,dd){
+  if(!D4C.lgList){ const L=[]; try{ for(const k of LOGOS){ const g=G['logo_'+k]; if(!g||!g.boundingBox) continue; const b=g.boundingBox;
+      L.push({k,x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,sz:0.4*Math.max(b.max.y-b.min.y,Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*0.9)}); } }catch(_){ } D4C.lgList=L; }
+  const L=D4C.lgList; if(!L.length||D4C.lgOff) return false;
+  const T=12, PULL=1.8;
+  if(!D4C.lgOn){ D4C.lgOn=true; D4C.lgT0=now; D4C.lgI=0; D4C.lgSw=false; D4C.lgFrom=D4C.dist; }
+  let t=now-D4C.lgT0; if(t>=T){ D4C.lgT0=now; t=0; D4C.lgI=(D4C.lgI+1)%L.length; D4C.lgSw=false; }
+  const S=L[D4C.lgI], th=Math.tan(THREE.MathUtils.degToRad(D4C.cam.fov)/2), want=THREE.MathUtils.clamp(S.sz*0.87/(2*th*0.34),0.35,8);   /* logo = about 34 % of the card height */
+  let goal;
+  if(t<PULL&&D4C.lgSeen){ goal=Math.max(9,want*3); }
+  else { if(!D4C.lgSw){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); } goal=want; }
+  D4C.tgt0.set(D4C.lgSw?S.x:D4C.tgt0.x,0,D4C.lgSw?S.z:D4C.tgt0.z);
+  D4C.dist+=(goal-D4C.dist)*Math.min(1,dd*2.4);
+  D4C.az=(D4C.az0!=null?D4C.az0:D4C.az); D4C.rot=-(20-Math.min(20,D4C.dist))/18*Math.PI/2; return true; }
 function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark */
  const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
   const w=cv.clientWidth|0, h=cv.clientHeight|0; if(w<20||h<20) return; const pr=renderer.getPixelRatio();
   if(cv.width!==Math.round(w*pr)){ cv.width=Math.round(w*pr); cv.height=Math.round(h*pr); }
-  if(D4C.az0==null) D4C.az0=D4C.az; D4C.az=D4C.az0-(20-D4C.dist)/18*Math.PI/2;   /* v43 (Lama): the disc turns with the zoom: a quarter turn from farthest (20 km) to closest (2 km), then back; no endless spin */ D4C.tgt.lerp(D4C.tgt0,0.08);
+  if(D4C.az0==null) D4C.az0=D4C.az; D4C.az=D4C.lgOn?D4C.az0:D4C.az0-(20-D4C.dist)/18*Math.PI/2;   /* v43 (Lama): the disc turns with the zoom: a quarter turn from farthest (20 km) to closest (2 km), then back; no endless spin */ D4C.tgt.lerp(D4C.tgt0,0.08);
   if(!D4C.planes){ D4C.planes=[]; for(let i=0;i<33;i++) D4C.planes.push(new THREE.Plane());
     const gm=new THREE.Group(), rim=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,96,1,true),new THREE.MeshStandardMaterial({color:0x56625f,roughness:.9}));
     rim.position.y=-0.5; const cap=new THREE.Mesh(new THREE.CircleGeometry(1,96).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xe9e7e1,roughness:1})); cap.position.y=0.001;
@@ -2118,7 +2152,8 @@ function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark 
 
   if(!D4C.hide){ D4C.hide=[]; scene.traverse(o=>{ const m=o.material; if(o===bufMesh||(o.userData&&o.userData.noDisc)||(o!==clLines&&(o.isLine||(m&&(m.isShaderMaterial||(m.transparent&&!o.isMesh)))))) D4C.hide.push(o); }); }   /* lines and shader veils are not cut by the disc, keep them out */
   { const now=performance.now()/1000, dd=Math.min(0.1,now-(D4C.lt||now)); D4C.lt=now;
-    if(now>(D4C.hold||0)){ if(D4C.syncPh){ D4C.ph=Math.acos(THREE.MathUtils.clamp((D4C.dist-11)/9,-1,1))*16/(2*Math.PI); D4C.syncPh=false; } D4C.ph=(D4C.ph||0)+dd; D4C.dist=11+9*Math.cos(D4C.ph*2*Math.PI/16); }   /* 20 km → 2 km → 20 km every 16 s */
+    if(now>(D4C.hold||0)&&d4LogoTour(now,dd)){ /* logo tour drives the zoom and the target */ }
+    else if(now>(D4C.hold||0)){ D4C.lgOn=false; if(D4C.syncPh){ D4C.ph=Math.acos(THREE.MathUtils.clamp((D4C.dist-11)/9,-1,1))*16/(2*Math.PI); D4C.syncPh=false; } D4C.ph=(D4C.ph||0)+dd; D4C.dist=11+9*Math.cos(D4C.ph*2*Math.PI/16); }   /* 20 km → 2 km → 20 km every 16 s */
     else if(D4C.zt!=null){ D4C.dist+=(D4C.zt-D4C.dist)*Math.min(1,dd*5); if(Math.abs(D4C.zt-D4C.dist)<0.02){ D4C.dist=D4C.zt; D4C.zt=null; } }   /* a ZOOM IN / ZOOM OUT press eases there */
     D4C.rot=-(20-D4C.dist)/18*Math.PI/2; }   /* the ring's turn mirrors the zoom: left = closer */
   const RD=D4C.dist*0.25, THK=RD*0.09;   /* disc radius and ground thickness follow the zoom */
@@ -2131,7 +2166,7 @@ function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark 
     if(dk){ D4C.edge.position.set(D4C.tgt.x,-0.0015,D4C.tgt.z); D4C.edge.scale.set(RD*1.002,0.004,RD*1.002);
       const f=(performance.now()/1000*0.35)%1; let k=0; for(const i of (D4C.grp||[])){ if(k>=8) break; const F=FAC[i], hb=F.bh?HB.find(b=>b.h===F.bh):null, r=((hb?hb.r/1.25:0.02)+2.0)*f;
         M.makeScale(Math.max(r,0.01),1,Math.max(r,0.01)).setPosition(F.ex,0.024,F.ez); D4C.rip.setMatrixAt(k++,M); } D4C.rip.count=k; D4C.rip.instanceMatrix.needsUpdate=true; D4C.rip.material.opacity=(1-f)*0.85; } }
-  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/(332*Math.max(0.2,document.documentElement.clientWidth/1920)))*180/Math.PI;   /* scale with the page (kk) so the disc never outgrows its frame */   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
+  const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/(332*(D4C.K||1)*Math.max(0.2,document.documentElement.clientWidth/1920)))*180/Math.PI;   /* scale with the page (kk) so the disc never outgrows its frame */   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
   const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
   { const k0=D4C.tgt0.x.toFixed(2)+','+D4C.tgt0.z.toFixed(2); if(D4C.satKey!==k0&&!D4C.satBusy) d4SatBuild(D4C.tgt0.x,D4C.tgt0.z); }
   const SAT=(D4C.satM&&D4C.satKey===D4C.tgt0.x.toFixed(2)+','+D4C.tgt0.z.toFixed(2))?THREE.MathUtils.clamp((5-D4C.dist)/0.5,0,1):0;   /* imagery under 5 km */
@@ -2608,7 +2643,7 @@ function clusterShow(on){ clOn=on; clTimers.forEach(clearTimeout); clTimers=[];
   else { clMat.color.set(0x084439); clMat.opacity=0.75; wideLock=false; ZCLIP.on.value=0; applyFilter(); } }
 function clusterGo(d){ clTimers.forEach(clearTimeout); clTimers=[]; clIdx=Math.max(0,clIdx-1+d); clusterStep(); }
 let clPaused=true;   /* no automatic tour: the arrows move between clusters */
-$('clPrev').onclick=()=>clusterGo(-1); $('clNext').onclick=()=>clusterGo(1);
+$('clPrev').onclick=()=>{ D4C.hold=performance.now()/1000+20; clusterGo(-1); }; $('clNext').onclick=()=>{ D4C.hold=performance.now()/1000+20; clusterGo(1); };
 $('clPlay').onclick=()=>{ clPaused=!clPaused; $('clPlay').textContent=clPaused?'▶':'❚❚'; if(!clPaused) clusterGo(1); else { clTimers.forEach(clearTimeout); clTimers=[]; } };
 function clusterOffset(){ if(D4) return 0; const w=mapEl.clientWidth, cx=24+300*8847/9779; return Math.max(0,(w/2-cx)/w); }   /* centre of the 600 px shape */
 var CLGF=null;   /* clusters inside the active filter (one-screen board) */
@@ -2638,7 +2673,7 @@ function clusterStep(){ const LS=(D4&&CLGF)?CLGF:CLG; if(!clOn||!LS.length) retu
 /* far views (75 km and beyond) are drawn 1500 px wide; closer views keep the screen's own sharpness */
 let farRes=null; const NEAR_PR=(matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<820)?0.8:Math.min(2,Math.max(devicePixelRatio,1.5));   /* phones: the page is shown at about a quarter of its size, so 0.8 is sharp enough and keeps the 3D within the phone's memory */   /* full quality at every distance (slight supersampling smooths the fine blocks) */
 function farResolution(){ const far=cam.position.distanceTo(controls.target)>=75; if(far===farRes) return; farRes=far;
-  renderer.setPixelRatio(NEAR_PR); n8ao.configuration.intensity=far?1.1:1.9; resize(); }   /* far views: gentler occlusion, no gritty speckle */
+  renderer.setPixelRatio(D4C.big?D4C.bigPR:NEAR_PR); n8ao.configuration.intensity=far?1.1:1.9; resize(); }   /* far views: gentler occlusion, no gritty speckle */
 addEventListener('resize',()=>{ farRes=null; });
 /* page 1 background: Lama's soft light gradient (white top-right → light grey bottom-left) */
 const introBgTex=(()=>{ const t=new THREE.TextureLoader().load(D+'bg_light.jpg'); t.colorSpace=THREE.SRGBColorSpace; return t; })();   /* Lama's light background image */
