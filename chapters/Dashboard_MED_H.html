@@ -1241,7 +1241,7 @@ window.__pagedBars=function(card,svg,rows,o){ if(!card||!svg||!window.d3)return;
 <script>/* tap-to-zoom: on touch screens, tapping a dashboard card enlarges it; tap outside, ✕ or Back returns */
 (function(){
   var force=/[?&]tz=1\b/.test(location.search);
-  if(!force && !(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches)) return;
+  if(!force && (Math.min(screen.width,screen.height)<=820 || !(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches))) return;
   var LW=1440, LH=900, cur=null, busy=false, html=document.documentElement;
   var css=document.createElement('style');
   css.textContent=
@@ -1328,6 +1328,203 @@ transition:transform .2s,background .2s}
   paint(); a.classList.add('on');
   addEventListener('storage',function(e){ if(e.key==='lx-lang') paint(); });
   addEventListener('ruhlang',paint);
+})();
+</script>
+<!-- lx-mobile: phone mode only — bottom bar (sections · home · name) + tap a card → it + its neighbours enlarged (big cards alone), tap again → that card fills the screen, back button on top -->
+<style id="lx-mobile-css">
+html.mob #lx-home{display:none!important}
+html.mob:not(.fx-on) :is(#d4 .d4box,#d4s .d4box,#d4s .sc,#d4 .pn,#d4s .pn,#d4p2,#p2cards,#d4 .d4sq){cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fx-t{transform-origin:50% 50%!important}
+html.fx-on, html.fx-on body{background:var(--fxbg,#001016)!important;background-image:none!important}
+html.fx-on body :not(.fx-anc):not(.fx-t):not(.fx-t *):not(.mb-keep):not(.mb-keep *){visibility:hidden!important}
+html.fx-on :is(.mb-keep,#tip,#tip3){visibility:visible!important}
+html.fx-on .fx-anc{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;overflow:visible!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important}
+html.fx-on .fx-anc::before,html.fx-on .fx-anc::after{display:none!important}
+html.fx-on .fx-t{cursor:default!important;background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.fx-on.mob body :is(#d4,#d4s) .fx-t.fx-t.fx-t.fx-t.fx-t.fx-t, html.fx-on.mob body #d4p2.fx-t.fx-t.fx-t.fx-t.fx-t.fx-t{background:none!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+#mb-pad{height:calc(var(--u,1)*80px);pointer-events:none}
+#mb-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;height:calc(var(--u,1)*58px);box-sizing:border-box;display:flex;align-items:center;gap:calc(var(--u,1)*6px);
+  padding:0 calc(var(--u,1)*20px);direction:ltr;font-family:Alexandria,system-ui,"Segoe UI",Tahoma,sans-serif;color:#084439;
+  background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -6px 24px rgba(8,68,57,.10)}
+#mb-bar a,#mb-bar button{border:0;outline:0;font:inherit;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mb-home{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*40px);height:calc(var(--u,1)*40px);padding:0;border-radius:999px;
+  background:#084439;color:#fff!important;font-size:calc(var(--u,1)*12px);font-weight:600}
+#mb-home svg{width:calc(var(--u,1)*16px);height:calc(var(--u,1)*16px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mb-secs{flex:1 1 auto;min-width:0;display:flex;justify-content:center;gap:calc(var(--u,1)*4px);overflow-x:auto;scrollbar-width:none}
+#mb-secs::-webkit-scrollbar{display:none}
+#mb-secs a svg{width:calc(var(--u,1)*22px);height:calc(var(--u,1)*22px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#mb-secs a{flex:none;text-decoration:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*42px);height:calc(var(--u,1)*40px);padding:0;border-radius:999px;background:none;font-size:calc(var(--u,1)*11px);font-weight:600;white-space:nowrap;color:#2c5a52}
+#mb-secs a.on{background:rgba(16,201,122,.18);color:#084439}
+#mb-fs{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*38px);height:calc(var(--u,1)*38px);padding:0;border-radius:999px;background:none;margin-left:auto;color:#2c5a52}
+#mb-fs svg{width:calc(var(--u,1)*20px);height:calc(var(--u,1)*20px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#mb-fs.on{background:rgba(16,201,122,.18);color:#084439}
+html.dk #mb-fs{color:#7fb5a8}
+html.dk #mb-fs.on{background:rgba(34,230,194,.16);color:#effffb}
+#mb-name{flex:none;margin-left:calc(var(--u,1)*6px);font-size:calc(var(--u,1)*11.5px);font-weight:700;white-space:nowrap;letter-spacing:.2px}
+html.dk #mb-bar{background:rgba(4,13,18,.82);color:#cff0e8;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+html.dk #mb-home{background:#22e6c2;color:#061115!important}
+html.dk #mb-secs a{color:#7fb5a8}
+html.dk #mb-secs a.on{background:rgba(34,230,194,.16);color:#effffb}
+#mb-back{position:fixed;top:calc(var(--u,1)*12px);left:calc(var(--u,1)*20px);z-index:2147483001;display:none;align-items:center;gap:calc(var(--u,1)*6px);height:calc(var(--u,1)*40px);
+  padding:0 calc(var(--u,1)*16px) 0 calc(var(--u,1)*10px);border:0;outline:0;border-radius:999px;direction:ltr;font:600 calc(var(--u,1)*13px)/1 Alexandria,system-ui,sans-serif;
+  background:rgba(10,14,13,.66);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(0,0,0,.2);-webkit-tap-highlight-color:transparent}
+#mb-back svg{width:calc(var(--u,1)*18px);height:calc(var(--u,1)*18px);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.fx-on #mb-back{display:flex}
+html.dk #mb-back{background:rgba(255,255,255,.16)}
+</style>
+<style id="lx-bar2">
+/* bottom bar v2: slim pill, colours opposite to the page (page light → bar = dark-mode bg, page dark → bar = light-mode bg) */
+html #mb-bar{--mbc:#000000;--mbf:#f6faf9;--mbb:rgba(246,250,249,.55);--mbo:rgba(246,250,249,.18)}
+html.dk #mb-bar{--mbc:#f6faf9;--mbf:#000000;--mbb:rgba(0,0,0,.5);--mbo:rgba(0,0,0,.14)}
+html[class] #mb-bar{left:calc(var(--u,1)*20px);right:calc(var(--u,1)*20px);bottom:calc(var(--u,1)*10px);height:calc(var(--u,1)*30px);border-radius:999px;background:var(--mbc);color:var(--mbf);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 calc(var(--u,1)*12px) 0 calc(var(--u,1)*8px);gap:calc(var(--u,1)*5px)}
+html #mb-bar #mb-home{background:none;color:var(--mbf)!important;width:calc(var(--u,1)*28px);height:calc(var(--u,1)*26px);border-radius:0}
+html #mb-bar #mb-home svg{width:100%;height:100%;fill:currentColor;stroke:none}
+html #mb-bar #mb-secs{flex:1 1 auto;gap:calc(var(--u,1)*5px);justify-content:stretch;overflow:visible}
+html #mb-bar #mb-secs a{flex:1 1 0;width:auto;height:calc(var(--u,1)*22px);border:calc(var(--u,1)*.7px) solid var(--mbb);color:var(--mbf);background:none}
+html #mb-bar #mb-secs a.on{background:var(--mbo)}
+html #mb-bar #mb-secs a svg{width:auto;height:calc(var(--u,1)*10px);fill:currentColor;stroke:none}
+html #mb-bar #mb-fs{color:var(--mbf);width:calc(var(--u,1)*22px);height:calc(var(--u,1)*22px);margin-left:0}
+html #mb-bar #mb-fs.on{background:var(--mbo);color:var(--mbf)}
+html #mb-bar #mb-fs svg{width:calc(var(--u,1)*14px);height:calc(var(--u,1)*14px)}
+html #mb-bar #mb-name{color:var(--mbf);font-size:calc(var(--u,1)*8px);line-height:1.15;text-align:center;margin-left:calc(var(--u,1)*2px)}
+#mb-pad{height:calc(var(--u,1)*48px)}
+</style>
+<script id="lx-mobile-js">
+(function(){
+  try{ if(/[?&]thumb\b/.test(location.search)||window.self!==window.top) return; }catch(_){ return; }
+  if(!(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820)) return;   /* phone mode only */
+  var H=document.documentElement, B=document.body; H.classList.add('mob');
+  var vv=window.visualViewport;
+  function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
+  var u=setU();
+  function isEn(){ return H.classList.contains('en')||(H.dataset.layout!=='d4'&&(function(){ try{ return localStorage.getItem('lx-lang')!=='ar'; }catch(_){ return true; } })()); }
+
+  /* ---------- bottom bar: sections · home · my name ---------- */
+  var NAV=[['../Dashboard_RUH_H/v4.html','Riyadh · Health','الرياض (الصحي)','<path d="M4 20V9l8-5 8 5v11z"/><path d="M12 10v6M9 13h6"/><path d="M3 20h18"/>'],
+            ['Dashboard_MED_H.html','Madinah · Health','المدينة (الصحي)','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7 12h3l1.5-2.5 2 4 1.5-1.5h2"/>'],
+            ['Dashboard_MED_C.html','Madinah · Cafés','المدينة (المقاهي)','<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M11 3v3M14 3v3"/>']];
+  var IC={'Riyadh · Health':'<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="190 516 6116 1754"><g transform="translate(-1278,1403)"><path d="M1801.41-498.461 1801.41-92.2515 2052.24-92.2515C2101.08-92.2515 2143.07-100.021 2178.21-115.559 2213.36-131.097 2240.55-154.404 2259.79-185.48 2279.02-216.556 2288.64-254.661 2288.64-299.796 2288.64-365.648 2268.67-415.222 2228.71-448.518 2188.76-481.813 2135.85-498.461 2070-498.461ZM4513.54-757.06 4825.41-757.06 4825.41-173.271 5502.43-173.271 5502.43-757.06 5814.3-757.06 5814.3 736.816 5502.43 736.816 5502.43 101.975 4825.41 101.975 4825.41 736.816 4513.54 736.816ZM2912.78-757.06 3232.42-757.06 3232.42 135.27C3232.42 258.095 3257.58 349.474 3307.9 409.407 3358.21 469.339 3437.38 499.306 3545.41 499.306 3654.17 499.306 3732.79 469.339 3781.25 409.407 3829.72 349.474 3853.95 258.095 3853.95 135.27L3853.95-757.06 4174.7-757.06 4174.7 143.039C4174.7 274.743 4152.87 386.469 4109.22 478.218 4065.56 569.967 3997.31 639.333 3904.45 686.318 3811.59 733.302 3691.17 756.794 3543.19 756.794 3396.68 756.794 3276.82 733.302 3183.59 686.318 3090.36 639.333 3021.92 569.967 2978.27 478.218 2934.61 386.469 2912.78 274.743 2912.78 143.039ZM1489.54-757.06 2104.41-757.06C2200.59-757.06 2286.42-743.556 2361.89-716.55 2437.37-689.543 2497.11-645.888 2541.14-585.586 2585.16-525.283 2607.17-445.188 2607.17-345.3 2607.17-250.592 2581.83-170.312 2531.15-104.46 2480.46-38.6082 2403.7 8.3761 2300.85 36.4926 2363.74 46.1115 2414.06 65.1641 2451.79 93.6506 2489.53 122.137 2520.05 160.427 2543.36 208.521 2566.66 256.615 2587.94 315.808 2607.17 386.1L2705.95 736.816 2379.65 736.816 2309.73 448.252C2294.93 383.14 2277.91 329.866 2258.68 288.432 2239.44 246.997 2213.36 216.106 2180.43 195.758 2147.51 175.41 2102.19 165.237 2044.47 165.237L1801.41 165.237 1801.41 736.816 1489.54 736.816Z" fill="currentColor" stroke="currentColor" stroke-width="28" stroke-linejoin="round" fill-rule="evenodd"/></g><path transform="translate(4733.7,489.8222222222221) scale(18.055555555555557)" d="M 41.5,14 H 58.5 A 3.5,3.5 0 0 1 62,17.5 V 38 H 82.5 A 3.5,3.5 0 0 1 86,41.5 V 58.5 A 3.5,3.5 0 0 1 82.5,62 H 62 V 82.5 A 3.5,3.5 0 0 1 58.5,86 H 41.5 A 3.5,3.5 0 0 1 38,82.5 V 62 H 17.5 A 3.5,3.5 0 0 1 14,58.5 V 41.5 A 3.5,3.5 0 0 1 17.5,38 H 38 V 17.5 A 3.5,3.5 0 0 1 41.5,14 Z" fill="currentColor"/></svg>','Madinah · Health':'<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="190 516 6277 1754"><g transform="translate(-1146,-1972)"><path d="M4838.42 2877.37 4838.42 3851.83 5049.29 3851.83C5155.1 3851.83 5242.96 3833.89 5312.88 3798 5382.81 3762.12 5435.16 3707.73 5469.93 3634.85 5504.71 3561.97 5522.09 3470.04 5522.09 3359.05 5522.09 3253.24 5503.41 3164.64 5466.05 3093.24 5428.68 3021.84 5374.85 2968.01 5304.56 2931.75 5234.27 2895.5 5149.18 2877.37 5049.29 2877.37ZM4526.55 2617.66 5082.59 2617.66C5242.41 2617.66 5379.11 2647.26 5492.68 2706.45 5606.26 2765.64 5693.01 2850.73 5752.95 2961.72 5812.88 3072.71 5842.84 3205.89 5842.84 3361.27 5842.84 3521.83 5812.51 3657.97 5751.84 3769.7 5691.16 3881.43 5604.04 3966.33 5490.46 4024.41 5376.89 4082.5 5240.93 4111.54 5082.59 4111.54L4526.55 4111.54ZM3223.55 2617.66 4225.75 2617.66 4225.75 2876.26 3535.42 2876.26 3535.42 3223.65 4161.38 3223.65 4161.38 3473.37 3535.42 3473.37 3535.42 3852.94 4225.75 3852.94 4225.75 4111.54 3223.55 4111.54ZM1357.55 2617.66 1716.03 2617.66 2121.8 3308.04 2521.79 2617.66 2866.96 2617.66 2866.96 4111.54 2559.53 4111.54 2559.53 3021.8 2207.7 3634.3 2015.7 3634.3 1656.1 3023.54 1656.1 4111.54 1357.55 4111.54Z" fill="currentColor" stroke="currentColor" stroke-width="28" stroke-linejoin="round" fill-rule="evenodd"/></g><path transform="translate(4894.1,489.8222222222221) scale(18.055555555555557)" d="M 41.5,14 H 58.5 A 3.5,3.5 0 0 1 62,17.5 V 38 H 82.5 A 3.5,3.5 0 0 1 86,41.5 V 58.5 A 3.5,3.5 0 0 1 82.5,62 H 62 V 82.5 A 3.5,3.5 0 0 1 58.5,86 H 41.5 A 3.5,3.5 0 0 1 38,82.5 V 62 H 17.5 A 3.5,3.5 0 0 1 14,58.5 V 41.5 A 3.5,3.5 0 0 1 17.5,38 H 38 V 17.5 A 3.5,3.5 0 0 1 41.5,14 Z" fill="currentColor"/></svg>','Madinah · Cafés':'<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="190 516 6503 1754"><g transform="translate(-1146,-1972)"><path d="M4838.42 2877.37 4838.42 3851.83 5049.29 3851.83C5155.1 3851.83 5242.96 3833.89 5312.88 3798 5382.81 3762.12 5435.16 3707.73 5469.93 3634.85 5504.71 3561.97 5522.09 3470.04 5522.09 3359.05 5522.09 3253.24 5503.41 3164.64 5466.05 3093.24 5428.68 3021.84 5374.85 2968.01 5304.56 2931.75 5234.27 2895.5 5149.18 2877.37 5049.29 2877.37ZM4526.55 2617.66 5082.59 2617.66C5242.41 2617.66 5379.11 2647.26 5492.68 2706.45 5606.26 2765.64 5693.01 2850.73 5752.95 2961.72 5812.88 3072.71 5842.84 3205.89 5842.84 3361.27 5842.84 3521.83 5812.51 3657.97 5751.84 3769.7 5691.16 3881.43 5604.04 3966.33 5490.46 4024.41 5376.89 4082.5 5240.93 4111.54 5082.59 4111.54L4526.55 4111.54ZM3223.55 2617.66 4225.75 2617.66 4225.75 2876.26 3535.42 2876.26 3535.42 3223.65 4161.38 3223.65 4161.38 3473.37 3535.42 3473.37 3535.42 3852.94 4225.75 3852.94 4225.75 4111.54 3223.55 4111.54ZM1357.55 2617.66 1716.03 2617.66 2121.8 3308.04 2521.79 2617.66 2866.96 2617.66 2866.96 4111.54 2559.53 4111.54 2559.53 3021.8 2207.7 3634.3 2015.7 3634.3 1656.1 3023.54 1656.1 4111.54 1357.55 4111.54Z" fill="currentColor" stroke="currentColor" stroke-width="28" stroke-linejoin="round" fill-rule="evenodd"/></g><g transform="translate(4787.7,253.46330935251785) scale(11.223021582733812)" fill="currentColor" fill-rule="evenodd"><path d="M91,32 C104,37 104,45 91,50 C81,53 114,53 125,58 C134,62 126,71 108,73 C84,76 58,72 57,78 C56,82 76,84 94,84 H62 C47,82 44,72 49,64 C54,56 76,61 95,62 C110,63 116,59 112,56 C106,52 80,53 79,46 C78,40 94,39 91,32 Z"/><path d="M32,84 H140 V96 C154,94 168,100 168,116 C168,132 154,142 138,136 C130,147 118,154 105,157 C118,159 124,162 124,165 C124,169 107,171 86,171 C65,171 48,169 48,165 C48,162 54,159 67,157 C46,151 32,133 32,108 Z M140,106 V127 C148,131 156,126 156,116 C156,107 148,103 140,106 Z"/></g></svg>'};
+  var bar=document.createElement('nav'); bar.id='mb-bar'; bar.className='mb-keep'; bar.setAttribute('dir','ltr');
+  bar.innerHTML='<a id="mb-home" href="../"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" style="color:currentColor"><defs><mask id="dashboard-screen-cutout"><rect width="220" height="200" fill="#FFFFFF" /><g fill="#000000"><rect x="44" y="86" width="14" height="32" rx="4" /><rect x="64" y="64" width="14" height="54" rx="4" /><rect x="84" y="75" width="14" height="43" rx="4" /><rect x="104" y="59" width="14" height="59" rx="4" /></g><circle cx="156" cy="138" r="54" fill="#000000" /></mask><mask id="globe-cutout"><rect width="220" height="200" fill="#FFFFFF" /><g fill="none" stroke="#000000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="156" y1="92" x2="156" y2="184" /><line x1="110" y1="138" x2="202" y2="138" /><ellipse cx="156" cy="138" rx="22" ry="46" /><path d="M 118 106 Q 156 122 194 106" /><path d="M 118 170 Q 156 154 194 170" /></g></mask></defs><g fill="currentColor" stroke="currentColor" stroke-linejoin="round" mask="url(#dashboard-screen-cutout)"><rect x="32" y="26" width="154" height="106" rx="10" stroke="none" /><polygon points="90,140 126,140 137,164 79,164" stroke-width="6" /></g><g stroke="currentColor" stroke-width="4" stroke-linecap="round" mask="url(#dashboard-screen-cutout)"><line x1="144" y1="82" x2="144" y2="60" /><line x1="144" y1="82" x2="160" y2="66" /><line x1="144" y1="82" x2="124" y2="73" /></g><circle cx="156" cy="138" r="46" fill="currentColor" mask="url(#globe-cutout)" /></svg><span></span></a><div id="mb-secs"></div><b id="mb-name"></b>';
+  var pad=document.createElement('div'); pad.id='mb-pad'; pad.className='mb-keep';
+  B.appendChild(pad); B.appendChild(bar);
+  var secs=bar.querySelector('#mb-secs'), homeL=bar.querySelector('#mb-home span'), nameB=bar.querySelector('#mb-name'), homeA=bar.querySelector('#mb-home');
+  NAV.forEach(function(s){ var b=document.createElement('a'); b.href=s[0]||'#'; var cur=s[0]&&(new URL(s[0],location.href).pathname===location.pathname); b.dataset.en=s[1]; b.dataset.ar=s[2]; if(!s[0]||cur){ if(cur) b.href='#'; b.className='on'; b.addEventListener('click',function(e){ e.preventDefault(); scrollTo({top:0,behavior:'smooth'}); }); }
+    b.innerHTML=IC[s[1]]||''; secs.appendChild(b); });
+  function paint(){ var en=isEn(); homeL.textContent=''; homeA.setAttribute('aria-label',en?'Home':'الرئيسية'); nameB.innerHTML=en?'Lama<br>Alkalbi':'لمى<br>الكلبي';
+    bar.setAttribute('aria-label',en?'Sections':'الأقسام'); back.querySelector('span').textContent=en?'Back':'رجوع'; back.setAttribute('aria-label',en?'Back':'رجوع');
+    [].forEach.call(secs.children,function(b){ b.setAttribute('aria-label',en?b.dataset.en:b.dataset.ar); b.title=en?b.dataset.en:b.dataset.ar; }); }
+  function mark(){}
+
+
+  /* ---------- full screen: on by default (starts with the first tap), switch off from the button ---------- */
+  var FSK='lx-fs', docEl=document.documentElement;
+  var fsReq=docEl.requestFullscreen||docEl.webkitRequestFullscreen, fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+  function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+  function fsWanted(){ try{ return localStorage.getItem(FSK)!=='0'; }catch(_){ return true; } }
+  function fsSet(v){ try{ localStorage.setItem(FSK,v?'1':'0'); }catch(_){} }
+  if(fsReq){ var fsB=document.createElement('button'); fsB.type='button'; fsB.id='mb-fs'; secs.parentNode.insertBefore(fsB,nameB);
+    var paintFs=function(){ var on=fsOn(); fsB.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsB.classList.toggle('on',on); var en=isEn(); fsB.setAttribute('aria-label',on?(en?'Exit full screen':'إغلاق ملء الشاشة'):(en?'Full screen':'ملء الشاشة')); };
+    fsB.addEventListener('click',function(){ if(fsOn()){ fsSet(false); try{ fsExit.call(document); }catch(_){} } else { fsSet(true); try{ fsReq.call(docEl); }catch(_){} } });
+    document.addEventListener('fullscreenchange',paintFs); document.addEventListener('webkitfullscreenchange',paintFs); paintFs();
+    document.addEventListener('pointerup',function(){ if(fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }
+
+  /* ---------- back button (top) ---------- */
+  var back=document.createElement('button'); back.id='mb-back'; back.type='button'; back.className='mb-keep'; back.setAttribute('dir','ltr');
+  back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>'; B.appendChild(back);
+  back.addEventListener('click',function(e){ e.preventDefault(); goBack(); });
+  paint(); new MutationObserver(paint).observe(H,{attributes:true,attributeFilter:['class']}); addEventListener('storage',function(e){ if(e.key==='lx-lang') paint(); });
+  addEventListener('scroll',function(){ if(!stack.length) mark(); },{passive:true}); setInterval(function(){ if(!stack.length) mark(); },1500); mark();
+
+  /* ---------- focus: tap → nearest group alone · tap again → that item alone ---------- */
+  var SEL='.h-card,.h-mapcol';
+  var ITEM='svg,canvas,img,figure,.h-sec>*,.h-beds>*';
+  var CTRL='button,select,input,textarea,a,label,summary,[role=button],.zm';
+  var stack=[], saved=new Map(), anc=[], lock={x:0,y:0}, down=null, tm=0;
+  function setS(p,k,v){ if(v===''||v==null) p.style.removeProperty(k); else p.style.setProperty(k,v,'important'); }
+  function putS(p,k,a){ if(!a[0]) p.style.removeProperty(k); else p.style.setProperty(k,a[0],a[1]); }
+  function getS(p,k){ return [p.style.getPropertyValue(k),p.style.getPropertyPriority(k)]; }
+  function opaque(n){ var m=getComputedStyle(n).backgroundColor.match(/rgba?\(([^)]+)\)/); if(!m) return null; var a=m[1].split(',').map(parseFloat); return (a.length<4||a[3]>.95)?'rgb('+a[0]+','+a[1]+','+a[2]+')':null; }
+  function bgFor(p){                                           /* the dashboard colour that is really behind this card */
+    var r=p.getBoundingClientRect(), pts=[[.5,.5],[.1,.1],[.9,.9],[.1,.9],[.9,.1]];
+    for(var i=0;i<pts.length;i++){ var x=r.left+r.width*pts[i][0]-scrollX+scrollX, y=r.top+r.height*pts[i][1];
+      if(x<0||y<0||x>innerWidth||y>innerHeight) continue;
+      var st=document.elementsFromPoint(x,y);
+      for(var k=0;k<st.length;k++){ var n=st[k]; if(n===p||p.contains(n)||n.closest('.mb-keep')) continue; var c=opaque(n); if(c) return c; } }
+    for(var n=p.parentElement;n&&n!==H;n=n.parentElement){ var c2=opaque(n); if(c2) return c2; }
+    return opaque(B)||opaque(H)||'#001016'; }
+  function area(n){ var r=n.getBoundingClientRect(); return r.width*r.height; }
+  var PR=['transform','transition','width','height','min-height','max-width','flex','justify-content'];
+  function snap(p){ var o={}; PR.forEach(function(k){ o[k]=getS(p,k); }); return o; }
+  function resetAll(){ saved.forEach(function(v,p){ PR.forEach(function(k){ putS(p,k,v[k]); }); }); saved.clear(); }
+  function squarify(p){                                  /* long shapes are re-flowed toward a square */
+    if(p.id==='p2cards') return;
+    setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
+    var r=p.getBoundingClientRect(), w=r.width, h=r.height; if(!w||!h) return;
+    if(w/h>1.4){ setS(p,'width',Math.max(w*.5,Math.sqrt(w*h)*1.3)+'px'); setS(p,'max-width','none'); setS(p,'flex','none'); r=p.getBoundingClientRect(); w=r.width; h=r.height;
+      if(w/h>1.3){ setS(p,'min-height',(w*.85)+'px'); setS(p,'justify-content','space-evenly'); } }
+    else if(h/w>1.35){ setS(p,'width',(h*.8)+'px'); setS(p,'max-width','none'); setS(p,'flex','none'); } }
+  function clearMarks(){ [].forEach.call(document.querySelectorAll('.fx-t'),function(n){ n.classList.remove('fx-t'); }); anc.forEach(function(n){ n.classList.remove('fx-anc'); }); anc=[]; }
+  function fit(p,animate){
+    var vw=vv?vv.width:innerWidth, VH=vv?vv.height:innerHeight, ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, top=64*u, bot=66*u, avail=VH-top-bot, mg=20*u, sw=vw-2*mg, vh=(stack.length>1)?avail:Math.min(avail,sw);   /* 20 px margins; group = square zone, single card = fills the screen */
+    setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
+    var r0=p.getBoundingClientRect(); if(!r0.width||!r0.height) return;
+    var s=Math.min(sw/r0.width, vh/r0.height, 6), W=r0.width*s;
+    var base=getComputedStyle(p).transform; base=(base&&base!=='none')?(' '+base):'';
+    var dx=0,dy=0,sc=s,r,cx=ox+vw/2,cy=oy+top+avail/2;
+    for(var i=0;i<4;i++){ setS(p,'transform','translate('+dx+'px,'+dy+'px) scale('+sc+')'+base); r=p.getBoundingClientRect();
+      if(i===0&&r.width) sc*=W/r.width; dx+=cx-(r.left+r.width/2); dy+=cy-(r.top+r.height/2); }
+    var fin='translate('+dx+'px,'+dy+'px) scale('+sc+')'+base;
+    putS(p,'transform',saved.get(p).transform); void p.offsetWidth;
+    setS(p,'transition',animate?'transform .5s cubic-bezier(.2,.8,.2,1)':'none'); setS(p,'transform',fin); }
+  function show(p,animate){
+    resetAll(); clearMarks();
+    saved.set(p,snap(p));
+    for(var n=p.parentElement;n&&n!==B;n=n.parentElement){ n.classList.add('fx-anc'); anc.push(n); }
+    p.classList.add('fx-t'); H.classList.add('fx-on'); squarify(p); fit(p,animate); }
+  function finishExit(){ clearTimeout(tm); resetAll(); clearMarks(); H.classList.remove('fx-on'); }
+  function push(p){ if(!stack.length){ clearTimeout(tm); finishExit(); lock={x:scrollX,y:scrollY}; H.style.setProperty('--fxbg',bgFor(p)); }
+    stack.push(p); show(p,true); }
+  function goBack(){
+    if(!stack.length) return; stack.pop();
+    if(stack.length){ show(stack[stack.length-1],true); return; }
+    var p=null; saved.forEach(function(v,k){ p=k; });
+    if(p){ var v=saved.get(p); PR.forEach(function(k){ if(k!=='transform'&&k!=='transition') putS(p,k,v[k]); }); setS(p,'transition','transform .45s cubic-bezier(.2,.8,.2,1)'); putS(p,'transform',v.transform); }
+    H.classList.remove('fx-on'); anc.forEach(function(n){ n.classList.remove('fx-anc'); }); anc=[];
+    tm=setTimeout(finishExit,520); }
+
+  function drag(e){ return down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8*u; }
+  function stopE(e){ e.preventDefault(); e.stopPropagation(); }
+  var UNIT=SEL+','+ITEM;
+  function pickItem(t,T){ var Ta=area(T); for(var n=t;n&&n!==T;n=n.parentElement){ if(n.matches&&n.matches(UNIT)){ var a=area(n); if(a>=.03*Ta&&a<=.9*Ta) return n; } } return null; }
+  function isBig(p){ if(p.querySelector('canvas')||p.matches('.d4sq,#d4p2,.h-mapcol,.mapbox,#satbigMap')) return true;                      /* map cards open alone */
+    if(/^\s*(largest (hospitals|facilities)|أكبر المستشفيات)/i.test(p.textContent.slice(0,80))) return true;   /* largest-hospitals card opens alone */
+    var r=p.getBoundingClientRect(); return r.width*r.height>=.2*innerWidth*innerHeight||r.width>=.6*innerWidth; }   /* big card → enlarges alone */
+  function groupOf(p){                                      /* small card → it + its neighbours (nearest surrounding group) */
+    var d=document.body, cap=.4*area(d), ap=area(p);
+    for(var n=p.parentElement;n&&n!==B&&n!==H;n=n.parentElement){ var a=area(n); if(a>cap) break;
+      if(a>=1.8*ap){ var k=n.querySelectorAll(UNIT), c=0; for(var i=0;i<k.length;i++){ if(k[i]!==p&&!p.contains(k[i])&&!k[i].contains(p)) c++; if(c>=1) return n; } } }
+    return p; }
+  document.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY}; },true);
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!(t instanceof Element)||t.closest('.mb-keep')) return;
+    if(!stack.length){
+      var p=t.closest(SEL); if(!p||drag(e)||t.closest(CTRL)) return; stopE(e);
+      if(isBig(p)){ p.__alone=1; push(p); } else { var g=groupOf(p); g.__alone=(g===p)?1:0; push(g); } return; }
+    var T=stack[stack.length-1];
+    if(T.contains(t)){
+      if(stack.length>1||T.__alone||drag(e)||t.closest(CTRL)) return;       /* single-card view: normal interaction */
+      var sub=pickItem(t,T); if(sub){ stopE(e); sub.__alone=1; push(sub); } return; }
+    if(t.closest('#tip,#tip3')) return;
+    stopE(e); goBack();
+  },true);
+  addEventListener('resize',function(){ if(stack.length) fit(stack[stack.length-1],false); });
+  if(vv) vv.addEventListener('resize',function(){ u=setU(); if(stack.length) fit(stack[stack.length-1],false); });
+  addEventListener('scroll',function(){ if(stack.length) scrollTo(lock.x,lock.y); },{passive:true});
+  function stop(e){ if(stack.length&&!(e.target.closest&&e.target.closest('.mb-keep'))) e.preventDefault(); }
+  addEventListener('wheel',stop,{passive:false}); addEventListener('touchmove',stop,{passive:false});
+  addEventListener('keydown',function(e){ if(e.key==='Escape') goBack(); });
 })();
 </script>
 </body>
