@@ -1416,6 +1416,13 @@ html #mb-bar{height:calc(var(--u,1)*30px + env(safe-area-inset-bottom,0px))!impo
 html #mb-bar svg{height:calc(var(--u,1)*15px)!important;width:auto!important}
 html #mb-bar #mb-undo{position:absolute;right:calc(var(--u,1)*8px);top:0;height:calc(var(--u,1)*30px);display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*26px);padding:0;margin:0;border:0;outline:0;background:none;color:#0f1419;box-shadow:none;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html #mb-bar #mb-undo svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+html #mb-bar{background:rgba(8,14,13,.84)!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;box-shadow:0 -6px 24px rgba(0,0,0,.3)!important;color:#8fd2c1!important}
+html #mb-bar #mb-menu,html #mb-bar #mb-home,html #mb-bar #mb-undo,html #mb-bar #mb-fs,html #mb-bar #mb-dash,html #mb-bar #mb-secs a{color:#8fd2c1!important}
+html #mb-bar #mb-name{color:#effffb!important}
+html #mb-bar #mb-secs a{opacity:.85!important;border-radius:999px!important;padding:0 calc(var(--u,1)*4px)!important}
+html #mb-bar #mb-secs a.on{opacity:1!important;background:rgba(34,230,194,.18)!important;color:#effffb!important}
+html #mb-bar #mb-sep,html #mb-bar #mb-sep2{background:rgba(143,210,193,.25)!important}
+#mb-pop{background:rgba(8,14,13,.96)!important;color:#effffb!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 #mb-pop{position:fixed;left:calc(var(--u,1)*8px)!important;right:auto!important;bottom:calc(var(--u,1)*34px);z-index:2147483647;display:none;flex-direction:column;gap:calc(var(--u,1)*2px);padding:calc(var(--u,1)*6px);background:#fff;color:#0f1419;border-radius:calc(var(--u,1)*10px);box-shadow:0 calc(var(--u,1)*2px) calc(var(--u,1)*16px) rgba(0,0,0,.22);min-width:calc(var(--u,1)*120px)}
 #mb-pop.on{display:flex}
 #mb-pop button{display:flex;align-items:center;gap:calc(var(--u,1)*8px);border:0;outline:0;background:none;color:inherit;font:inherit;font-size:calc(var(--u,1)*10px);padding:calc(var(--u,1)*7px) calc(var(--u,1)*8px);border-radius:calc(var(--u,1)*7px);cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
