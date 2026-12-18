@@ -2121,16 +2121,17 @@ function d4Bld(){ if(D4C.bldL) return D4C.bldL; const L=[], inBg=o=>{ for(let q=
 window.__D4C=D4C; D4C.lm=logoMeshes;
 function d4LogoTour(now,dd){
   if(!D4C.lgList){ const L=[]; try{ for(const k of LOGOS){ const g=G['logo_'+k]; if(!g||!g.boundingBox) continue; const b=g.boundingBox;
-      L.push({k,x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,sz:0.4*Math.max(b.max.y-b.min.y,Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*0.9)}); } }catch(_){ } D4C.lgList=L; }
+      L.push({k,x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,y:(b.min.y+b.max.y)/2*0.4+b.min.y*0.6,sz:0.4*Math.max(b.max.y-b.min.y,Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*0.9)}); } }catch(_){ } D4C.lgList=L; }
   const L=D4C.lgList; if(!L.length||D4C.lgOff) return false;
   const T=12, PULL=1.8;
   if(!D4C.lgOn){ D4C.lgOn=true; D4C.lgT0=now; D4C.lgI=0; D4C.lgSw=false; D4C.lgFrom=D4C.dist; }
   let t=now-D4C.lgT0; if(t>=T){ D4C.lgT0=now; t=0; D4C.lgI=(D4C.lgI+1)%L.length; D4C.lgSw=false; }
-  const S=L[D4C.lgI], th=Math.tan(THREE.MathUtils.degToRad(D4C.cam.fov)/2), want=THREE.MathUtils.clamp(S.sz*0.87/(2*th*0.42),0.35,8);   /* logo = about 42 % of the card height */
+  const S=L[D4C.lgI], th=Math.tan(THREE.MathUtils.degToRad(D4C.cam.fov)/2), want=THREE.MathUtils.clamp(S.sz*0.87/(2*th*0.36),0.35,8);   /* logo = about 36 % of the card height */
   let goal=(t<PULL&&D4C.lgSeen)?Math.max(9,want*3):want;
   if(!D4C.lgSw&&(t>=0.9||!D4C.lgSeen)){ D4C.lgSw=true; D4C.lgSeen=true; D4C.tgt0.set(S.x,0,S.z); }
   if(D4C.lgSw) D4C.tgt.lerp(D4C.tgt0,Math.min(1,dd*3.2));   /* the centre travels quickly so the logo is in the middle when the zoom arrives */
   D4C.dist+=(goal-D4C.dist)*Math.min(1,dd*2.4);
+  D4C.lgY=(D4C.lgY||0)+(((D4C.lgSw&&t>=PULL)?S.y*0.62:0)-(D4C.lgY||0))*Math.min(1,dd*2.6); D4C.tgt.y=D4C.lgY;   /* the logos float above the ground: look up at them */
   D4C.az=(D4C.az0!=null?D4C.az0:D4C.az); D4C.rot=-(20-Math.min(20,D4C.dist))/18*Math.PI/2; return true; }
 function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark */
  const cv=$('d4cv'); if(!cv||!clOn) return; if((D4C.fr++)%2) return;
