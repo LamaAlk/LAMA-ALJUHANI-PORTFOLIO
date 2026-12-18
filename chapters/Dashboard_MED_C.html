@@ -2139,7 +2139,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
 <script id="lx-mobile-js">
 (function(){
   try{ if(/[?&]thumb\b/.test(location.search)||window.self!==window.top) return; }catch(_){ return; }
-  if(!(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820)) return;   /* phone mode only */
+  if(!(/[?&]phone=1\b/.test(location.search)||(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820))) return;   /* phone mode only (?phone=1 = test on a computer) */
   var H=document.documentElement, B=document.body; H.classList.add('mob');
   var vv=window.visualViewport;
   function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
