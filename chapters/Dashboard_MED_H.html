@@ -1431,7 +1431,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   var secs=bar.querySelector('#mb-secs'), homeL=bar.querySelector('#mb-home span'), nameB=bar.querySelector('#mb-name'), homeA=bar.querySelector('#mb-home');
   NAV.forEach(function(s){ var b=document.createElement('a'); b.href=s[0]||'#'; var cur=s[0]&&(new URL(s[0],location.href).pathname===location.pathname); b.dataset.en=s[1]; b.dataset.ar=s[2]; if(!s[0]||cur){ if(cur) b.href='#'; b.className='on'; b.addEventListener('click',function(e){ e.preventDefault(); scrollTo({top:0,behavior:'smooth'}); }); }
     b.innerHTML=IC[s[1]]||''; secs.appendChild(b); });
-  function paint(){ var en=isEn(); homeL.textContent=''; homeA.setAttribute('aria-label',en?'Home':'الرئيسية'); nameB.innerHTML=en?'Lama<br>Alkalbi':'لمى<br>الكلبي';
+  function paint(){ var en=isEn(); homeL.textContent=''; homeA.setAttribute('aria-label',en?'Home':'الرئيسية'); nameB.innerHTML='Lama<br>Alkalbi';
     bar.setAttribute('aria-label',en?'Sections':'الأقسام'); back.querySelector('span').textContent=en?'Back':'رجوع'; back.setAttribute('aria-label',en?'Back':'رجوع');
     [].forEach.call(secs.children,function(b){ b.setAttribute('aria-label',en?b.dataset.en:b.dataset.ar); b.title=en?b.dataset.en:b.dataset.ar; }); }
   function mark(){}
@@ -1453,11 +1453,15 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
   function fsWanted(){ try{ return localStorage.getItem(FSK)!=='0'; }catch(_){ return true; } }
   function fsSet(v){ try{ localStorage.setItem(FSK,v?'1':'0'); }catch(_){} }
-  if(fsReq){ var fsB=document.createElement('button'); fsB.type='button'; fsB.id='mb-fs'; secs.parentNode.insertBefore(fsB,nameB);
+  function fsHint(){ var d=document.getElementById('mb-fshint'); if(d) d.remove(); d=document.createElement('div'); d.id='mb-fshint'; d.className='mb-keep'; var en=isEn();
+    d.textContent=en?'Full screen on iPhone: tap Share, then Add to Home Screen, and open it from there.':'ملء الشاشة على الآيفون: اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية وافتحه من هناك.';
+    d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u,1)*36px);z-index:2147483647;background:#0f1419;color:#fff;font:400 calc(var(--u,1)*9px)/1.5 system-ui,sans-serif;padding:calc(var(--u,1)*6px) calc(var(--u,1)*10px);border-radius:calc(var(--u,1)*8px);max-width:90%;text-align:center';
+    document.body.appendChild(d); setTimeout(function(){ if(d.parentNode) d.remove(); },5000); }
+  { var fsB=document.createElement('button'); fsB.type='button'; fsB.id='mb-fs'; secs.parentNode.insertBefore(fsB,nameB);
     var paintFs=function(){ var on=fsOn(); fsB.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsB.classList.toggle('on',on); var en=isEn(); fsB.setAttribute('aria-label',on?(en?'Exit full screen':'إغلاق ملء الشاشة'):(en?'Full screen':'ملء الشاشة')); };
-    fsB.addEventListener('click',function(){ if(fsOn()){ fsSet(false); try{ fsExit.call(document); }catch(_){} } else { fsSet(true); try{ fsReq.call(docEl); }catch(_){} } });
+    fsB.addEventListener('click',function(){ if(!fsReq){ fsHint(); return; } if(fsOn()){ fsSet(false); try{ fsExit.call(document); }catch(_){} } else { fsSet(true); try{ fsReq.call(docEl); }catch(_){} } });
     document.addEventListener('fullscreenchange',paintFs); document.addEventListener('webkitfullscreenchange',paintFs); paintFs();
-    document.addEventListener('pointerup',function(){ if(fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }
+    document.addEventListener('pointerup',function(){ if(fsReq&&fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }
 
   /* ---------- back button (top) ---------- */
   var back=document.createElement('button'); back.id='mb-back'; back.type='button'; back.className='mb-keep'; back.setAttribute('dir','ltr');
