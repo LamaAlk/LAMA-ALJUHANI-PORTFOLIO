@@ -18,4 +18,8 @@ for f in sys.argv[1:]:
     a="  (function(){ var st=document.createElement('style'); st.id='top250';"
     if 'lxm-cards' not in s and s.count(a)==1:
         s=s.replace(a,ADD+a); n+=1
+    OLD='#health .sp-tbl{overflow:auto!important}'
+    NEW='html body #health :is(.sp-tbl,.hb,.hb.sm,.nm-l){overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}'
+    if OLD in s:
+        s=s.replace(OLD,NEW); n+=1
     open(f,'w',encoding='utf-8').write(s); print(f,'changes',n,'top250',s.count("id='top250'"),'undo',s.count('lxm-undo'),'h58',s.count('*58px + env'),'cards',s.count('lxm-cards'))
