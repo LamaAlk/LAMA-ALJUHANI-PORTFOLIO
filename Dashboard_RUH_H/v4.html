@@ -2760,7 +2760,7 @@ transition:transform .2s,background .2s}
   addEventListener('ruhlang',paint);
 })();
 </script>
-<!-- ruh-mobile: phone mode only — bottom bar (sections · home · name) + tap a shape → its nearest group alone, tap again → that item alone, back button on top -->
+<!-- ruh-mobile: phone mode only — bottom bar (sections · home · name) + tap a card → it + its neighbours enlarged (big cards alone), tap again → that card fills the screen, back button on top -->
 <style id="ruh-mobile-css">
 html.mob #lx-home{display:none!important}
 html.mob:not(.fx-on) :is(#d4 .d4box,#d4s .d4box,#d4s .sc,#d4 .pn,#d4s .pn,#d4p2,#p2cards,#d4 .d4sq){cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2856,10 +2856,10 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
     else if(h/w>1.35){ setS(p,'width',(h*.8)+'px'); setS(p,'max-width','none'); setS(p,'flex','none'); } }
   function clearMarks(){ [].forEach.call(document.querySelectorAll('.fx-t'),function(n){ n.classList.remove('fx-t'); }); anc.forEach(function(n){ n.classList.remove('fx-anc'); }); anc=[]; }
   function fit(p,animate){
-    var vw=innerWidth, top=64*u, bot=66*u, avail=innerHeight-top-bot, mg=20*u, sw=vw-2*mg, vh=Math.min(avail,sw);   /* 20 px margins, square zone */
+    var vw=innerWidth, top=64*u, bot=66*u, avail=innerHeight-top-bot, mg=20*u, sw=vw-2*mg, vh=(stack.length>1)?avail:Math.min(avail,sw);   /* 20 px margins; group = square zone, single card = fills the screen */
     setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
     var r0=p.getBoundingClientRect(); if(!r0.width||!r0.height) return;
-    var s=Math.min(sw/r0.width, vh/r0.height, 2.8), W=r0.width*s;
+    var s=Math.min(sw/r0.width, vh/r0.height, 6), W=r0.width*s;
     var base=getComputedStyle(p).transform; base=(base&&base!=='none')?(' '+base):'';
     var dx=0,dy=0,sc=s,r,cx=vw/2,cy=top+avail/2;
     for(var i=0;i<4;i++){ setS(p,'transform','translate('+dx+'px,'+dy+'px) scale('+sc+')'+base); r=p.getBoundingClientRect();
@@ -2885,16 +2885,24 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
 
   function drag(e){ return down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8*u; }
   function stopE(e){ e.preventDefault(); e.stopPropagation(); }
-  function pickItem(t,T){ var Ta=area(T); for(var n=t;n&&n!==T;n=n.parentElement){ if(n.matches&&n.matches(ITEM)){ var a=area(n); if(a>=.1*Ta&&a<=.85*Ta) return n; } } return null; }
+  var UNIT=SEL+','+ITEM;
+  function pickItem(t,T){ var Ta=area(T); for(var n=t;n&&n!==T;n=n.parentElement){ if(n.matches&&n.matches(UNIT)){ var a=area(n); if(a>=.03*Ta&&a<=.9*Ta) return n; } } return null; }
+  function isBig(p){ var r=p.getBoundingClientRect(); return r.width*r.height>=.2*innerWidth*innerHeight||r.width>=.6*innerWidth; }   /* big card → enlarges alone */
+  function groupOf(p){                                      /* small card → it + its neighbours (nearest surrounding group) */
+    var d=document.getElementById('d4'), cap=.4*(d?area(d):innerWidth*innerHeight), ap=area(p);
+    for(var n=p.parentElement;n&&n!==B&&n!==H;n=n.parentElement){ var a=area(n); if(a>cap) break;
+      if(a>=1.8*ap){ var k=n.querySelectorAll(UNIT), c=0; for(var i=0;i<k.length;i++){ if(k[i]!==p&&!p.contains(k[i])&&!k[i].contains(p)) c++; if(c>=1) return n; } } }
+    return p; }
   document.addEventListener('pointerdown',function(e){ down={x:e.clientX,y:e.clientY}; },true);
   document.addEventListener('click',function(e){
     var t=e.target; if(!(t instanceof Element)||t.closest('.mb-keep')) return;
     if(!stack.length){
-      var p=t.closest(SEL); if(!p||drag(e)||t.closest(CTRL)) return; stopE(e); push(p); return; }
+      var p=t.closest(SEL); if(!p||drag(e)||t.closest(CTRL)) return; stopE(e);
+      if(isBig(p)){ p.__alone=1; push(p); } else { var g=groupOf(p); g.__alone=(g===p)?1:0; push(g); } return; }
     var T=stack[stack.length-1];
     if(T.contains(t)){
-      if(stack.length>1||drag(e)||t.closest(CTRL)) return;                  /* item view: normal interaction */
-      var sub=pickItem(t,T); if(sub){ stopE(e); push(sub); } return; }
+      if(stack.length>1||T.__alone||drag(e)||t.closest(CTRL)) return;       /* single-card view: normal interaction */
+      var sub=pickItem(t,T); if(sub){ stopE(e); sub.__alone=1; push(sub); } return; }
     if(t.closest('#tip,#tip3')) return;
     stopE(e); goBack();
   },true);
