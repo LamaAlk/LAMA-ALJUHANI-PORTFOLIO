@@ -2130,6 +2130,15 @@ html #mb-bar #mb-name{order:8}
 html #mb-bar #mb-back{position:static;display:flex;order:7;flex:none;align-items:center;justify-content:center;height:100%;width:auto;padding:0 calc(var(--u,1)*4px);margin:0;border:0;background:none;color:#0f1419;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;top:auto;left:auto}
 html #mb-bar #mb-back span{display:none}
 html #mb-bar #mb-back svg{width:calc(var(--u,1)*15px);height:calc(var(--u,1)*15px)}
+html #mb-bar #mb-th,html #mb-bar #mb-lg,html #mb-bar #mb-back{display:none!important}
+html #mb-bar #mb-menu{order:-2;flex:none;display:flex;align-items:center;justify-content:center;height:100%;width:auto;padding:0 calc(var(--u,1)*4px);margin:0;border:0;background:none;color:#0f1419;border-radius:0;box-shadow:none}
+html #mb-bar #mb-menu svg{width:calc(var(--u,1)*16px);height:calc(var(--u,1)*16px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;display:block}
+html #mb-bar #mb-name{order:-1}
+#mb-pop{position:fixed;left:calc(var(--u,1)*8px)!important;right:auto!important;bottom:calc(var(--u,1)*34px);z-index:2147483647;display:none;flex-direction:column;gap:calc(var(--u,1)*2px);padding:calc(var(--u,1)*6px);background:#fff;color:#0f1419;border-radius:calc(var(--u,1)*10px);box-shadow:0 calc(var(--u,1)*2px) calc(var(--u,1)*16px) rgba(0,0,0,.22);min-width:calc(var(--u,1)*120px)}
+#mb-pop.on{display:flex}
+#mb-pop button{display:flex;align-items:center;gap:calc(var(--u,1)*8px);border:0;outline:0;background:none;color:inherit;font:inherit;font-size:calc(var(--u,1)*10px);padding:calc(var(--u,1)*7px) calc(var(--u,1)*8px);border-radius:calc(var(--u,1)*7px);cursor:pointer;text-align:start;-webkit-tap-highlight-color:transparent}
+#mb-pop button:active{background:rgba(15,20,25,.08)}
+#mb-pop button svg{width:calc(var(--u,1)*14px);height:calc(var(--u,1)*14px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html #mb-bar #mb-secs a{display:flex;align-items:center;gap:calc(var(--u,1)*3px)}
 html #mb-bar #mb-secs a .t{font-size:calc(var(--u,1)*9px);font-weight:300;letter-spacing:calc(var(--u,1)*.5px);line-height:1;text-transform:uppercase}
 html #mb-bar #mb-secs a svg.mbi{width:auto;height:calc(var(--u,1)*9px)}
@@ -2204,6 +2213,32 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span>'; bar.appendChild(back);
   back.addEventListener('click',function(e){ e.preventDefault(); if(stack.length){ goBack(); return; } if(history.length>1){ history.back(); } else { location.href='../'; } });
   paint(); new MutationObserver(paint).observe(H,{attributes:true,attributeFilter:['class']}); addEventListener('storage',function(e){ if(e.key==='lx-lang') paint(); });
+
+  /* ---------- dropdown menu (three lines, left of the name): language, theme, refresh, back, copy email ---------- */
+  (function(){
+    var MAIL='lama.alkalbi@outlook.sa';
+    var ic={lg:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+      th:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
+      rf:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+      bk:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+      ml:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'};
+    var mb=document.createElement('button'); mb.type='button'; mb.id='mb-menu'; mb.setAttribute('aria-label','Menu · القائمة');
+    mb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'; bar.appendChild(mb);
+    var pop=document.createElement('div'); pop.id='mb-pop'; pop.className='mb-keep'; pop.setAttribute('dir','ltr'); B.appendChild(pop);
+    function toast(t){ var d=document.createElement('div'); d.className='mb-keep'; d.setAttribute('dir','ltr'); d.textContent=t; d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u,1)*40px);z-index:2147483647;background:#0f1419;color:#fff;font:400 calc(var(--u,1)*9px)/1.5 system-ui,sans-serif;padding:calc(var(--u,1)*6px) calc(var(--u,1)*10px);border-radius:calc(var(--u,1)*8px)'; B.appendChild(d); setTimeout(function(){ if(d.parentNode) d.remove(); },1800); }
+    function copyMail(){ var en=isEn(), ok=function(){ toast(en?'Email copied':'تم نسخ الإيميل'); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(MAIL).then(ok,function(){ fb(); }); } else fb();
+      function fb(){ var t=document.createElement('textarea'); t.value=MAIL; t.style.cssText='position:fixed;opacity:0;top:0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(_){} t.remove(); ok(); } }
+    function rows(){ var en=isEn(), R=[];
+      if(document.getElementById('mb-lg')) R.push([ic.lg,en?'Language':'اللغة',function(){ document.getElementById('mb-lg').click(); }]);
+      if(document.getElementById('mb-th')) R.push([ic.th,en?'Light / Dark':'الوضع',function(){ document.getElementById('mb-th').click(); }]);
+      R.push([ic.rf,en?'Refresh':'تحديث الصفحة',function(){ location.reload(); }]);
+      R.push([ic.bk,en?'Back':'رجوع',function(){ document.getElementById('mb-back').click(); }]);
+      R.push([ic.ml,en?'Copy my email':'نسخ الإيميل',copyMail]); return R; }
+    function build(){ pop.innerHTML=''; rows().forEach(function(r){ var b=document.createElement('button'); b.type='button'; b.innerHTML=r[0]+'<span>'+r[1]+'</span>'; b.addEventListener('click',function(e){ e.preventDefault(); pop.classList.remove('on'); r[2](); }); pop.appendChild(b); }); }
+    mb.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(pop.classList.contains('on')){ pop.classList.remove('on'); return; } build(); pop.classList.add('on'); });
+    document.addEventListener('pointerdown',function(e){ if(pop.classList.contains('on')&&!pop.contains(e.target)&&e.target!==mb&&!mb.contains(e.target)) pop.classList.remove('on'); },true);
+  })();
   addEventListener('scroll',function(){ if(!stack.length) mark(); },{passive:true}); setInterval(function(){ if(!stack.length) mark(); },1500); mark();
 
   /* ---------- focus: tap → nearest group alone · tap again → that item alone ---------- */
