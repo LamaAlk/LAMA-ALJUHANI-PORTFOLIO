@@ -2601,10 +2601,10 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     if(T.contains(t)){
       if(drag(e)||t.closest(CTRL)) return;
       if(T.matches&&T.matches('#mv-polar')) return;   /* inside the circle: taps do not close / enlarge — they select the zone */
-      if(stack.length>1||T.__alone||(TAPCLOSE&&T.matches(TAPCLOSE))){ stopE(e); goBack(); return; }   /* a card shown alone: tap closes it, zoom with the + / − buttons */       /* single-card view: normal interaction */
+      if(stack.length>1||T.__alone||(TAPCLOSE&&T.matches(TAPCLOSE))){ return; }   /* NOFX: tapping inside an enlarged card never closes it (only the bottom back button does) */   /* a card shown alone: tap closes it, zoom with the + / − buttons */       /* single-card view: normal interaction */
       var sub=pickItem(t,T); if(sub&&sub.id==='insPolar'){ sub=document.getElementById('mv-polar')||sub; } if(sub){ stopE(e); sub.__alone=1; push(sub); } return; }
     if(t.closest('#tip,#tip3')) return;
-    stopE(e); goBack();
+    stopE(e);   /* NOFX: a tap outside the enlarged card does nothing (only the bottom back button exits) */
   },true);
   
   /* ---------- zoom buttons above an enlarged card (+ / −), no double-tap zoom ---------- */
@@ -2632,7 +2632,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   addEventListener('scroll',function(){ if(stack.length) scrollTo(lock.x,lock.y); },{passive:true});
   function stop(e){ if(stack.length&&!(e.target.closest&&e.target.closest('.mb-keep'))) e.preventDefault(); }
   addEventListener('wheel',stop,{passive:false}); addEventListener('touchmove',stop,{passive:false});
-  addEventListener('keydown',function(e){ if(e.key==='Escape') goBack(); });
+  /* NOFX: Escape no longer exits the enlarged card */
 })();
 </script>
 <style id="bar-s80">html body #mb-bar#mb-bar#mb-bar #mb-secs a svg.mbi{width:calc(var(--u,1)*20.8px)!important}html body #mb-bar#mb-bar#mb-bar #mb-home svg,html body #mb-bar#mb-bar#mb-bar #mb-dash svg{height:calc(var(--u,1)*16px)!important}html body #mb-bar#mb-bar#mb-bar #mb-menu svg,html body #mb-bar#mb-bar#mb-bar #mb-undo svg,html body #mb-bar#mb-bar#mb-bar #mb-print svg{height:calc(var(--u,1)*15.2px)!important}html body #mb-bar#mb-bar#mb-bar #mb-name{font-size:calc(var(--u,1)*6.4px)!important;font-weight:500!important;letter-spacing:.1em!important}html body #mb-bar#mb-bar#mb-bar #mb-name::before{width:calc(var(--u,1)*5.6px)!important;height:calc(var(--u,1)*5.6px)!important;font-size:calc(var(--u,1)*4.4px)!important;line-height:calc(var(--u,1)*5.6px)!important}html body #mb-bar#mb-bar#mb-bar #mb-menu svg,html body #mb-bar#mb-bar#mb-bar #mb-undo svg,html body #mb-bar#mb-bar#mb-bar #mb-print svg{height:calc(var(--u,1)*11px)!important}html body #mb-bar#mb-bar#mb-bar #mb-print,html body #mb-bar#mb-bar#mb-bar #mb-undo,html body #mb-bar#mb-bar#mb-bar #mb-menu{width:calc(var(--u,1)*24px)!important}</style></body>
