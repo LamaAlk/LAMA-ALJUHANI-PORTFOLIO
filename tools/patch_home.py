@@ -14,4 +14,8 @@ for f in sys.argv[1:]:
     a="  B.appendChild(bar); B.style.paddingBottom="
     if "lxm-undo" not in s and s.count(a)==1:
         s=s.replace(a,"  { var ub=document.createElement('button'); ub.type='button'; ub.id='lxm-undo'; ub.setAttribute('aria-label','Back'); ub.innerHTML='%s'; ub.style.cssText='position:absolute;right:calc(var(--u,1)*8px);top:0'; ub.addEventListener('click',function(){ history.back(); }); bar.appendChild(ub); }\n"%UNDO+a); n+=1
-    open(f,'w',encoding='utf-8').write(s); print(f,'changes',n,'top250',s.count("id='top250'"),'undo',s.count('lxm-undo'),'h58',s.count('*58px + env'))
+    ADD="  (function(){ document.documentElement.classList.add('lxm-on'); var st=document.createElement('style'); st.id='lxm-cards'; st.textContent='html.lxm-on .site-nav{position:relative!important;display:grid!important;grid-template-columns:repeat(3,330px)!important;justify-content:center!important;gap:36px!important;padding:56px 0 96px!important;width:100%!important;height:auto!important}html.lxm-on .site-nav .nav-gis{display:contents!important}html.lxm-on .site-nav .gis-menu{display:none!important}html.lxm-on .site-nav a{width:330px!important;height:440px!important;gap:44px!important;border-radius:36px!important}html.lxm-on .site-nav a svg{width:132px!important;height:132px!important}html.lxm-on .site-nav a span{font-size:34px!important;line-height:1.3!important}'; document.head.appendChild(st); })();\n"
+    a="  (function(){ var st=document.createElement('style'); st.id='top250';"
+    if 'lxm-cards' not in s and s.count(a)==1:
+        s=s.replace(a,ADD+a); n+=1
+    open(f,'w',encoding='utf-8').write(s); print(f,'changes',n,'top250',s.count("id='top250'"),'undo',s.count('lxm-undo'),'h58',s.count('*58px + env'),'cards',s.count('lxm-cards'))
