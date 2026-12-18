@@ -540,7 +540,7 @@ svg .pb-l, svg .pb-v { fill: currentcolor; }
 html, body { color: var(--fg); background: rgb(255, 255, 255) !important; }
 a { color: rgb(11, 110, 91); }
 .wrap > section, .wrap .fit { position: relative; isolation: isolate; }
-.wrap > section::before, .wrap .fit::before { content: ""; position: absolute; z-index: -1; inset: 0px -50vw; background: var(--chbg,#fff); }
+.wrap > section::before, .wrap .fit::before { content: ""; position: absolute; z-index: -1; inset: 0px calc(50% - 50vw); background: var(--chbg,#fff); }
 #health { --chbg: linear-gradient(180deg,#f1f8f6 0%,#e4f1ed 100%); }
 html body .wrap > section.project, html body .wrap > section.hproj { margin-top: 0px !important; margin-bottom: 0px !important; padding-top: var(--sp) !important; padding-bottom: var(--sp) !important; background: none transparent !important; }
 html body .h-card, html body .qol-c { background: rgba(255, 255, 255, 0.86) !important; color: rgb(16, 49, 43) !important; border: 1px solid rgba(11, 110, 91, 0.12) !important; box-shadow: rgba(11, 110, 91, 0.35) 0px 18px 50px -28px !important; border-radius: 20px !important; }

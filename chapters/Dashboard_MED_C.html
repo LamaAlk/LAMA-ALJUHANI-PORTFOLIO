@@ -831,7 +831,7 @@ html body #project .filters .zseg button[aria-pressed="true"] small { opacity: 0
 html, body { color: var(--fg); background: rgb(255, 255, 255) !important; }
 a { color: rgb(11, 110, 91); }
 .wrap > section, .wrap .fit { position: relative; isolation: isolate; }
-.wrap > section::before, .wrap .fit::before { content: ""; position: absolute; z-index: -1; inset: 0px -50vw; background: var(--chbg,#fff); }
+.wrap > section::before, .wrap .fit::before { content: ""; position: absolute; z-index: -1; inset: 0px calc(50% - 50vw); background: var(--chbg,#fff); }
 #project { --chbg: linear-gradient(180deg,#fff 0%,#f1f8f6 100%); }
 html body .wrap > section.project, html body .wrap > section.hproj { margin-top: 0px !important; margin-bottom: 0px !important; padding-top: var(--sp) !important; padding-bottom: var(--sp) !important; background: none transparent !important; }
 .leaflet-container { font-family: inherit; background: rgb(243, 248, 247) !important; }
