@@ -1270,7 +1270,7 @@ win.addEventListener('click',function(e){if(moved){e.stopPropagation();e.prevent
   var css=document.createElement('style');
   css.textContent=
     'body.tz-anim{transition:transform .45s cubic-bezier(.2,.8,.2,1)!important;transform-origin:0 0!important}'+
-    'html.tz-on,html.tz-on body{overflow:hidden!important;touch-action:none}'+
+    'html.tz-on,html.tz-on body{overflow:hidden!important;touch-action:pan-y}html.tz-on .nm-l,html.tz-on .tr-names{touch-action:pan-y;overscroll-behavior:contain}'+
     'html.tz-on .tz-cur{touch-action:auto;z-index:2147482000!important;box-shadow:0 0 0 300vmax var(--tz-bg,#f4f6f5)!important;transition:box-shadow .45s}'+
     '#tz-shade{position:fixed;inset:0;background:rgba(5,8,7,.0);pointer-events:none;transition:background .45s;z-index:2147483000}'+
     'html.tz-on #tz-shade{background:rgba(5,8,7,.0)}'+
