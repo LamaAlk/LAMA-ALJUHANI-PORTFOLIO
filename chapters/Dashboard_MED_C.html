@@ -2075,7 +2075,7 @@ html.fx-on body :not(.fx-anc):not(.fx-t):not(.fx-t *):not(.mb-keep):not(.mb-keep
 html.fx-on :is(.mb-keep,#tip,#tip3){visibility:visible!important}
 html.fx-on .fx-anc{background:none!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;overflow:visible!important;clip-path:none!important;mask:none!important;-webkit-mask:none!important}
 html.fx-on .fx-anc::before,html.fx-on .fx-anc::after{display:none!important}
-html.fx-on .fx-t{cursor:default!important;background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.fx-on .fx-t.polar-in-map,html.fx-on .fx-t#mv-polar{aspect-ratio:1/1!important;width:min(100%,560px)!important;height:auto!important;overflow:visible!important;padding:0!important;display:block!important}html.fx-on .fx-t.polar-in-map>svg,html.fx-on .fx-t#mv-polar>svg{width:100%!important;height:100%!important;overflow:visible!important}html.fx-on .fx-t{cursor:default!important;background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.fx-on.mob body :is(#d4,#d4s) .fx-t.fx-t.fx-t.fx-t.fx-t.fx-t, html.fx-on.mob body #d4p2.fx-t.fx-t.fx-t.fx-t.fx-t.fx-t{background:none!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 #mb-pad{height:calc(var(--u,1)*80px);pointer-events:none}
@@ -2298,7 +2298,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     var vw=vv?vv.width:innerWidth, VH=vv?vv.height:innerHeight, ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, top=64*u, bot=66*u, avail=VH-top-bot, mg=20*u, sw=vw-2*mg, vh=(stack.length>1)?avail:Math.min(avail,sw);   /* 20 px margins; group = square zone, single card = fills the screen */
     setS(p,'transition','none'); putS(p,'transform',saved.get(p).transform);
     var r0=p.getBoundingClientRect(); if(!r0.width||!r0.height) return;
-    var s=Math.min(sw/r0.width, vh/r0.height, 6)*zf, W=r0.width*s;
+    var PL=p.matches&&p.matches('.polar-in-map,#mv-polar'); if(PL){ zf=1; pan={x:0,y:0}; vh=Math.min(avail,sw)*0.94; } var s=Math.min(sw/r0.width, vh/r0.height, 6)*zf, W=r0.width*s;
     var base=getComputedStyle(p).transform; base=(base&&base!=='none')?(' '+base):'';
     var dx=0,dy=0,sc=s,r,cx=ox+vw/2,cy=oy+top+avail/2;
     for(var i=0;i<4;i++){ setS(p,'transform','translate('+dx+'px,'+dy+'px) scale('+sc+')'+base); r=p.getBoundingClientRect();
@@ -2362,7 +2362,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   var zmBar=document.createElement('div'); zmBar.id='mb-zm'; zmBar.className='mb-keep';
   zmBar.innerHTML='<button type="button" id="mb-zp" aria-label="Zoom in">+</button><button type="button" id="mb-zn" aria-label="Zoom out">\u2212</button>'; B.appendChild(zmBar);
   function zmTop(){ return stack.length?stack[stack.length-1]:null; }
-  function zmGo(f){ var p=zmTop(); if(!p) return; zf=Math.max(1,Math.min(4,zf*f)); if(zf<1.02){ zf=1; pan={x:0,y:0}; } fit(p,true); }
+  function zmGo(f){ var p=zmTop(); if(!p) return; if(p.matches&&p.matches('.polar-in-map,#mv-polar')){ zf=1; pan={x:0,y:0}; fit(p,true); return; } zf=Math.max(1,Math.min(4,zf*f)); if(zf<1.02){ zf=1; pan={x:0,y:0}; } fit(p,true); }
   document.getElementById('mb-zp').addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); zmGo(1.35); });
   document.getElementById('mb-zn').addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); zmGo(1/1.35); });
   var pd=null, raf=0;
