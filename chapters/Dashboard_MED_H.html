@@ -1386,6 +1386,10 @@ html #mb-bar #mb-fs{flex:none;width:auto;height:100%;color:#0f1419;background:no
 html #mb-bar #mb-fs.on{background:none;color:#0f1419}
 html #mb-bar #mb-fs svg{width:calc(var(--u,1)*15px);height:calc(var(--u,1)*15px)}
 html #mb-bar #mb-name{flex:none;color:#0f1419;font-size:calc(var(--u,1)*7px);font-weight:300;text-transform:uppercase;letter-spacing:calc(var(--u,1)*.5px);line-height:1.2;text-align:left;margin:0}
+html.mob .d4lg,html.mob .d4th,html.mob #lx-switch{display:none!important}
+html #mb-bar #mb-th,html #mb-bar #mb-lg{flex:none;display:flex;align-items:center;justify-content:center;width:auto;height:100%;padding:0;border:0;background:none;color:#0f1419;margin:0}
+html #mb-bar #mb-th svg,html #mb-bar #mb-lg svg{width:calc(var(--u,1)*16px);height:calc(var(--u,1)*16px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+html #mb-bar #mb-sep{flex:none;display:block;width:calc(var(--u,1)*1px);height:55%;background:rgba(15,20,25,.28);margin:0 calc(var(--u,1)*2px)}
 #mb-pad{height:calc(var(--u,1)*44px)}
 </style>
 <script id="lx-mobile-js">
@@ -1415,6 +1419,14 @@ html #mb-bar #mb-name{flex:none;color:#0f1419;font-size:calc(var(--u,1)*7px);fon
     [].forEach.call(secs.children,function(b){ b.setAttribute('aria-label',en?b.dataset.en:b.dataset.ar); b.title=en?b.dataset.en:b.dataset.ar; }); }
   function mark(){}
 
+
+  /* theme (sun/moon) + language (eye/E) buttons live in the bar; the ones at the top of the page are hidden on phones */
+  (function(){ var isRuh=/Dashboard_RUH_H/.test(location.pathname);
+    function mk(id,html,lab,fn){ var b=document.createElement('button'); b.type='button'; b.id=id; b.innerHTML=html; b.setAttribute('aria-label',lab); b.title=lab; b.addEventListener('click',function(e){ e.preventDefault(); fn(); }); secs.parentNode.insertBefore(b,nameB); return b; }
+    var sep=document.createElement('i'); sep.id='mb-sep'; secs.parentNode.insertBefore(sep,secs.nextSibling);
+    if(isRuh) mk('mb-th','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2A6.8 6.8 0 0 0 12 18.8Z" fill="currentColor" stroke="none"/><path d="M12 5.2A6.8 6.8 0 0 1 12 18.8A4.6 6.8 0 0 0 12 5.2Z" fill="currentColor" stroke="none"/><path d="M5.2 12H3M6.6 7 5 5.4M6.6 17 5 18.6M12 3.2V2" /></svg>','Light / Dark · الوضع',function(){ var t=document.querySelector('.d4th'); if(t) t.click(); });
+    mk('mb-lg','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C8.2 6.8 5 9.2 3 12c2 2.8 5.2 5.2 9 5.2"/><circle cx="8" cy="12" r="2.1" fill="currentColor" stroke="none"/><path d="M21 7H15.8V17H21M15.8 12H19.6"/></svg>','Language · اللغة',function(){ var t=document.querySelector('.d4lg')||document.getElementById('lx-switch'); if(t) t.click(); });
+  })();
 
   /* ---------- full screen: on by default (starts with the first tap), switch off from the button ---------- */
   var FSK='lx-fs', docEl=document.documentElement;
