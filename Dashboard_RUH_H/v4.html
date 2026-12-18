@@ -2789,7 +2789,12 @@ html.mob.d4 body #d4 .d4B #p2cards.fx-t .c2{width:100%!important}
 #mb-secs a svg{width:calc(var(--u,1)*22px);height:calc(var(--u,1)*22px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 #mb-secs a{flex:none;text-decoration:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*42px);height:calc(var(--u,1)*40px);padding:0;border-radius:999px;background:none;font-size:calc(var(--u,1)*11px);font-weight:600;white-space:nowrap;color:#2c5a52}
 #mb-secs a.on{background:rgba(16,201,122,.18);color:#084439}
-#mb-name{flex:none;margin-left:auto;font-size:calc(var(--u,1)*11.5px);font-weight:700;white-space:nowrap;letter-spacing:.2px}
+#mb-fs{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*38px);height:calc(var(--u,1)*38px);padding:0;border-radius:999px;background:none;margin-left:auto;color:#2c5a52}
+#mb-fs svg{width:calc(var(--u,1)*20px);height:calc(var(--u,1)*20px);fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+#mb-fs.on{background:rgba(16,201,122,.18);color:#084439}
+html.dk #mb-fs{color:#7fb5a8}
+html.dk #mb-fs.on{background:rgba(34,230,194,.16);color:#effffb}
+#mb-name{flex:none;margin-left:calc(var(--u,1)*6px);font-size:calc(var(--u,1)*11.5px);font-weight:700;white-space:nowrap;letter-spacing:.2px}
 html.dk #mb-bar{background:rgba(4,13,18,.82);color:#cff0e8;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
 html.dk #mb-home{background:#22e6c2;color:#061115!important}
 html.dk #mb-secs a{color:#7fb5a8}
@@ -2826,6 +2831,19 @@ html.dk #mb-back{background:rgba(255,255,255,.16)}
     bar.setAttribute('aria-label',en?'Sections':'الأقسام'); back.querySelector('span').textContent=en?'Back':'رجوع'; back.setAttribute('aria-label',en?'Back':'رجوع');
     [].forEach.call(secs.children,function(b){ b.setAttribute('aria-label',en?b.dataset.en:b.dataset.ar); b.title=en?b.dataset.en:b.dataset.ar; }); }
   function mark(){}
+
+
+  /* ---------- full screen: on by default (starts with the first tap), switch off from the button ---------- */
+  var FSK='lx-fs', docEl=document.documentElement;
+  var fsReq=docEl.requestFullscreen||docEl.webkitRequestFullscreen, fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+  function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+  function fsWanted(){ try{ return localStorage.getItem(FSK)!=='0'; }catch(_){ return true; } }
+  function fsSet(v){ try{ localStorage.setItem(FSK,v?'1':'0'); }catch(_){} }
+  if(fsReq){ var fsB=document.createElement('button'); fsB.type='button'; fsB.id='mb-fs'; secs.parentNode.insertBefore(fsB,nameB);
+    var paintFs=function(){ var on=fsOn(); fsB.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsB.classList.toggle('on',on); var en=isEn(); fsB.setAttribute('aria-label',on?(en?'Exit full screen':'إغلاق ملء الشاشة'):(en?'Full screen':'ملء الشاشة')); };
+    fsB.addEventListener('click',function(){ if(fsOn()){ fsSet(false); try{ fsExit.call(document); }catch(_){} } else { fsSet(true); try{ fsReq.call(docEl); }catch(_){} } });
+    document.addEventListener('fullscreenchange',paintFs); document.addEventListener('webkitfullscreenchange',paintFs); paintFs();
+    document.addEventListener('pointerup',function(){ if(fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }
 
   /* ---------- back button (top) ---------- */
   var back=document.createElement('button'); back.id='mb-back'; back.type='button'; back.className='mb-keep';

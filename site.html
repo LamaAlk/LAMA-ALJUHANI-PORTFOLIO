@@ -5344,5 +5344,49 @@ window.isSectionMode = false;   /* ← نعم / لا */
  try{navigator.clipboard.writeText(E).then(function(){done(true)},function(){done(fb())})}catch(_){done(fb())}});}
  function fb(){try{var x=document.createElement('textarea');x.value=E;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();var ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
+
+<!-- lx-mnav: phone only — bottom bar of page icons (GIS, maps, 3D, web, about, highlights) + full-screen switch -->
+<style id="lx-mnav-css">
+#lxm-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:calc(var(--u,1)*4px);
+  height:calc(var(--u,1)*58px + env(safe-area-inset-bottom,0px));padding:0 calc(var(--u,1)*14px) env(safe-area-inset-bottom,0px);direction:ltr;
+  background:rgba(8,14,13,.84);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 -6px 24px rgba(0,0,0,.3);color:#8fd2c1}
+#lxm-bar a,#lxm-bar button{flex:none;display:flex;align-items:center;justify-content:center;width:calc(var(--u,1)*44px);height:calc(var(--u,1)*42px);padding:0;border:0;outline:0;border-radius:999px;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
+#lxm-bar svg{width:calc(var(--u,1)*23px);height:calc(var(--u,1)*23px);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;pointer-events:none}
+#lxm-bar .on{background:rgba(34,230,194,.18);color:#effffb}
+#lxm-bar .sep{flex:none;width:1px;height:calc(var(--u,1)*24px);margin:0 calc(var(--u,1)*4px);background:rgba(143,210,193,.25)}
+</style>
+<script id="lx-mnav-js">
+(function(){
+  try{ if(/[?&]thumb\b/.test(location.search)||window.self!==window.top) return; }catch(_){ return; }
+  if(!(matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=820)) return;
+  var vv=window.visualViewport, H=document.documentElement, B=document.body;
+  function setU(){ var u=(vv&&vv.scale)?1/vv.scale:innerWidth/screen.width; u=Math.max(1,Math.min(6,u)); H.style.setProperty('--u',u.toFixed(3)); return u; }
+  var u=setU();
+  var nav=document.querySelector('.site-nav'); if(!nav) return;
+  var bar=document.createElement('nav'); bar.id='lxm-bar'; bar.setAttribute('dir','ltr'); bar.setAttribute('aria-label','Pages');
+  var links=[].slice.call(nav.querySelectorAll('a[data-page]'));
+  links.forEach(function(a){ var b=document.createElement('button'); b.type='button'; b.title=a.getAttribute('title')||''; b.setAttribute('aria-label',a.getAttribute('aria-label')||b.title);
+    var s=a.querySelector('svg'); b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(s?s.innerHTML:'')+'</svg>'; b.dataset.page=a.dataset.page;
+    b.addEventListener('click',function(){ a.click(); scrollTo({top:0,behavior:'smooth'}); }); bar.appendChild(b); });
+  function mark(){ links.forEach(function(a,i){ bar.children[i].classList.toggle('on',a.getAttribute('aria-current')==='page'); }); }
+  new MutationObserver(mark).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-current']}); mark();
+
+  /* ---------- full screen: on by default (starts with the first tap), switch off from the button ---------- */
+  var FSK='lx-fs', docEl=document.documentElement;
+  var fsReq=docEl.requestFullscreen||docEl.webkitRequestFullscreen, fsExit=document.exitFullscreen||document.webkitExitFullscreen;
+  function fsOn(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+  function fsWanted(){ try{ return localStorage.getItem(FSK)!=='0'; }catch(_){ return true; } }
+  function fsSet(v){ try{ localStorage.setItem(FSK,v?'1':'0'); }catch(_){} }
+
+  var fsBtn=null;
+  if(fsReq){ var sep=document.createElement('i'); sep.className='sep'; bar.appendChild(sep); fsBtn=document.createElement('button'); fsBtn.type='button'; bar.appendChild(fsBtn);
+    var paintFs=function(){ var on=fsOn(); fsBtn.innerHTML=on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsBtn.classList.toggle('on',on); fsBtn.setAttribute('aria-label',on?'Exit full screen':'Full screen'); fsBtn.title=fsBtn.getAttribute('aria-label'); };
+    fsBtn.addEventListener('click',function(){ if(fsOn()){ fsSet(false); try{ fsExit.call(document); }catch(_){} } else { fsSet(true); try{ fsReq.call(docEl); }catch(_){} } });
+    document.addEventListener('fullscreenchange',paintFs); document.addEventListener('webkitfullscreenchange',paintFs); paintFs();
+    document.addEventListener('pointerup',function(){ if(fsWanted()&&!fsOn()){ try{ var r=fsReq.call(docEl); if(r&&r.catch) r.catch(function(){}); }catch(_){} } },{once:true,capture:true}); }   /* browsers allow full screen only after a tap */
+  B.appendChild(bar); B.style.paddingBottom='calc('+(66*u)+'px + env(safe-area-inset-bottom,0px))';
+  if(vv) vv.addEventListener('resize',function(){ u=setU(); B.style.paddingBottom='calc('+(66*u)+'px + env(safe-area-inset-bottom,0px))'; });
+})();
+</script>
 </body>
 </html>
