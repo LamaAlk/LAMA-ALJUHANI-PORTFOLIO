@@ -82,6 +82,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
 <script>/* iPhone Safari: fix the page scale to "fit the 1440 width" (portrait and landscape) so it never opens zoomed in / cut on either side */
 (function(){ try{ var ua=navigator.userAgent, ios=/iP(hone|od)/.test(ua)&&/WebKit/.test(ua); if(!ios||window.self!==window.top) return; if(Math.min(screen.width,screen.height)>820) return; var m=document.querySelector('meta[name=viewport]'); function set(){ var land=Math.abs(window.orientation||0)===90, sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height), x=(sw/1440).toFixed(4); m.setAttribute('content','width=1440,initial-scale='+x+',minimum-scale='+x+',maximum-scale=5,viewport-fit=cover'); window.__iosFit=+x; }
   set(); document.documentElement.classList.add('ios-safari'); addEventListener('orientationchange',function(){ setTimeout(set,350); }); }catch(_){ } })();</script>
+<style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#050807">
 <meta name="mobile-web-app-capable" content="yes">
