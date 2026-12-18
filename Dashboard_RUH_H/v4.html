@@ -831,7 +831,7 @@ html:not(.dk) #ruh-boot i{border-color:rgba(11,122,92,.18);border-top-color:#0b7
   html.d4 #d4 .d4sq .zm, html.d4.dk body #d4 .d4sq .zm{position:absolute;top:calc(22px * var(--kk,1));z-index:4;display:flex;align-items:center;gap:6px;margin:0;padding:2px 4px;border:0!important;background:none!important;box-shadow:none!important;outline-offset:2px;cursor:pointer;font:500 12px/1 Alexandria,system-ui,sans-serif;letter-spacing:.04em;color:#1d2b28;direction:ltr;white-space:nowrap}
   html.d4 #d4 .d4sq .zm.zo{left:-6%} html.d4 #d4 .d4sq .zm.zi{right:-6%}
   /* v50: enlarged close-up card */
-  html.d4 body #d4 > .d4sq.d4big{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;transform:translate(-50%,-50%)!important;width:var(--bigsz)!important;height:var(--bigsz)!important;z-index:9000!important;filter:none!important;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(2,10,14,.66)}
+  html.d4 body #d4 > .d4sq.d4big{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;transform:translate(-50%,-50%)!important;width:var(--bigsz)!important;height:var(--bigsz)!important;z-index:9000!important;filter:none!important;background:#03111a!important;border-radius:20px;cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(2,10,14,.66)}
   html.d4 body #d4 > .d4sq.d4big :is(.ttl,.rng){display:none!important}
   html.d4 body #d4 > .d4sq:not(.d4big) canvas{cursor:zoom-in}
 
@@ -1510,7 +1510,7 @@ composer.addPass(n8ao);
 const BLOOM=new BloomEffect({intensity:0.45,luminanceThreshold:0.9,luminanceSmoothing:0.2,mipmapBlur:true,radius:0.75});
 composer.addPass(new EffectPass(cam,BLOOM,new ToneMappingEffect({mode:ToneMappingMode.NEUTRAL??ToneMappingMode.AGX})));
 composer.addPass(new EffectPass(cam,new SMAAEffect({preset:SMAAPreset.ULTRA})));
-function resize(){const w=mapEl.clientWidth,h=mapEl.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
+function resize(){const bf=window.__bigF||1, w=mapEl.clientWidth*bf,h=mapEl.clientHeight*bf; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); composer.setSize(w,h); n8ao.setSize(w,h);}
 new ResizeObserver(()=>{clearTimeout(window.__lt);window.__lt=setTimeout(()=>{if(window.drawAll) drawLogos();},200);}).observe(document.querySelector('.win3'));
 let rT=0; new ResizeObserver(()=>{resize(); clearTimeout(rT); rT=setTimeout(()=>{if(window.drawAll) drawAll();},150);}).observe(mapEl);
 
@@ -1992,11 +1992,11 @@ async function d4Init(){ window.__poster=true; const D=$('d4');
   /* v50 (Lama): click the close-up card → it grows to the middle of the screen and its pixels are re-defined (higher pixel ratio, wider scale) so the picture stays sharp; click outside, Esc or the card again to shrink */
   { const card=cv.closest('.d4sq'); let dn=null, norm=null;
     const small=()=>({w:card.clientWidth,h:card.clientHeight});
-    const open=()=>{ if(D4C.big) return; const sm=small(), W=mapEl.clientWidth, H=mapEl.clientHeight, size=Math.floor(Math.min(W,H,innerHeight*0.9,innerWidth*0.94)); if(size<sm.h*1.2) return;
-      norm={cls:card.className}; D4C.K=size/sm.h; D4C.big=true; D4C.bigPR=Math.min(3,Math.max(2.5,(devicePixelRatio||1)*1.6));
+    const open=()=>{ if(D4C.big) return; const sm=small(), W=mapEl.clientWidth, H=mapEl.clientHeight, size=Math.floor(Math.min(innerHeight*0.92,innerWidth*0.94)); if(size<sm.h*1.2) return; window.__bigF=Math.max(1,size/Math.min(W,H));
+      norm={cls:card.className}; D4C.K=size/sm.h; D4C.big=true; D4C.bigPR=Math.min(2.5,Math.max(2,(devicePixelRatio||1)*1.25));
       card.style.setProperty('--bigsz',size+'px'); card.classList.add('d4big'); document.documentElement.classList.add('d4bigcard');
       renderer.setPixelRatio(D4C.bigPR); resize(); D4C.fr=0; };
-    const close=()=>{ if(!D4C.big) return; D4C.big=false; D4C.K=1; card.classList.remove('d4big'); document.documentElement.classList.remove('d4bigcard');
+    const close=()=>{ if(!D4C.big) return; D4C.big=false; D4C.K=1; window.__bigF=1; card.classList.remove('d4big'); document.documentElement.classList.remove('d4bigcard');
       renderer.setPixelRatio(NEAR_PR); resize(); farRes=null; D4C.fr=0; };
     window.__d4CardClose=close;
     cv.addEventListener('pointerdown',e=>{ dn={x:e.clientX,y:e.clientY}; });
@@ -2168,7 +2168,7 @@ function d4Corner(dt){ bgEnsure();   /* other code resets the sky: keep it dark 
       const f=(performance.now()/1000*0.35)%1; let k=0; for(const i of (D4C.grp||[])){ if(k>=8) break; const F=FAC[i], hb=F.bh?HB.find(b=>b.h===F.bh):null, r=((hb?hb.r/1.25:0.02)+2.0)*f;
         M.makeScale(Math.max(r,0.01),1,Math.max(r,0.01)).setPosition(F.ex,0.024,F.ez); D4C.rip.setMatrixAt(k++,M); } D4C.rip.count=k; D4C.rip.instanceMatrix.needsUpdate=true; D4C.rip.material.opacity=(1-f)*0.85; } }
   const el=THREE.MathUtils.degToRad(30), c=D4C.cam; c.aspect=w/h; c.fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(13))*h/(332*(D4C.K||1)*Math.max(0.2,document.documentElement.clientWidth/1920)))*180/Math.PI;   /* scale with the page (kk) so the disc never outgrows its frame */   /* taller frame, same scale: the whole disc and its rim fit */ c.position.set(D4C.tgt.x+D4C.dist*Math.cos(el)*Math.sin(D4C.az),D4C.dist*Math.sin(el),D4C.tgt.z+D4C.dist*Math.cos(el)*Math.cos(D4C.az)); c.lookAt(D4C.tgt.x,D4C.tgt.y+RD*0.32,D4C.tgt.z); c.updateProjectionMatrix();
-  const W=mapEl.clientWidth, H=mapEl.clientHeight, ww=Math.min(w,W), hh=Math.min(h,H);
+  const W=mapEl.clientWidth*(window.__bigF||1), H=mapEl.clientHeight*(window.__bigF||1), ww=Math.min(w,W), hh=Math.min(h,H);
   { const k0=D4C.tgt0.x.toFixed(2)+','+D4C.tgt0.z.toFixed(2); if(D4C.satKey!==k0&&!D4C.satBusy) d4SatBuild(D4C.tgt0.x,D4C.tgt0.z); }
   const SAT=(D4C.satM&&D4C.satKey===D4C.tgt0.x.toFixed(2)+','+D4C.tgt0.z.toFixed(2))?THREE.MathUtils.clamp((5-D4C.dist)/0.5,0,1):0;   /* imagery under 5 km */
   if(D4C.satM){ D4C.satM.visible=SAT>0; D4C.satM.material.opacity=SAT; } const bldL=SAT>=1?d4Bld():[], bldV=bldL.map(o=>o.visible); bldL.forEach(o=>o.visible=false);
