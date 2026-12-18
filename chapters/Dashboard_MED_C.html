@@ -2499,8 +2499,8 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     nameB.setAttribute('role','link'); nameB.addEventListener('click',function(){ location.href='../#about'; });
     var mb=document.createElement('button'); mb.type='button'; mb.id='mb-menu'; mb.setAttribute('aria-label','Menu · القائمة');
     mb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'; bar.appendChild(mb);
-    var ub=document.createElement('button'); ub.type='button'; ub.id='mb-undo'; ub.setAttribute('aria-label','Back · رجوع'); ub.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>'; bar.appendChild(ub);
-    ub.addEventListener('click',function(e){ e.preventDefault(); document.getElementById('mb-back').click(); });
+    var ub=document.createElement('button'); ub.type='button'; ub.id='mb-undo'; ub.setAttribute('aria-label','Back · رجوع'); ub.innerHTML='<span data-d="1" style="display:flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></span><span data-d="-1" style="display:flex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>'; ub.setAttribute('aria-label','Closer level ▲ · Previous level ▼'); bar.appendChild(ub);
+    ub.addEventListener('click',function(e){ e.preventDefault(); var sp=e.target.closest&&e.target.closest('[data-d]'), d=sp?+sp.getAttribute('data-d'):-1; if(window.__fxStep&&window.__fxStep(d)) return; if(d<0) document.getElementById('mb-back').click(); });   /* ARROWS: ▲ closer level, ▼ previous level */
     (function(){var pb=document.createElement('button');pb.type='button';pb.id='mb-print';pb.setAttribute('aria-label','Print · طباعة');pb.innerHTML='<svg viewBox=\"22 22 56 52\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M 37,39 V 29 A 3,3 0 0 1 40,26 H 60 A 3,3 0 0 1 63,29 V 39\"/><rect x=\"26\" y=\"39\" width=\"48\" height=\"25\" rx=\"5\"/><line x1=\"33\" y1=\"56\" x2=\"67\" y2=\"56\"/><line x1=\"33\" y1=\"46\" x2=\"36\" y2=\"46\" stroke-width=\"1.8\"/><path d=\"M 38,56 V 67 A 3,3 0 0 0 41,70 H 59 A 3,3 0 0 0 62,67 V 56\"/></g></svg>';pb.addEventListener('click',function(e){e.preventDefault();if(window.__openReport){window.__openReport()}else{try{window.print()}catch(_){}}});bar.insertBefore(pb,ub);})();
     var pop=document.createElement('div'); pop.id='mb-pop'; pop.className='mb-keep'; pop.setAttribute('dir','ltr'); B.appendChild(pop);
     function toast(t){ var d=document.createElement('div'); d.className='mb-keep'; d.setAttribute('dir','ltr'); d.textContent=t; d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;background:rgba(8,14,13,.94);color:#effffb;font:700 calc(var(--u,1)*22px)/1.5 system-ui,sans-serif;text-align:center;white-space:nowrap;padding:calc(var(--u,1)*22px) calc(var(--u,1)*38px);border-radius:calc(var(--u,1)*20px);box-shadow:0 20px 60px rgba(0,0,0,.45);pointer-events:none'; B.appendChild(d); setTimeout(function(){ if(d.parentNode) d.remove(); },1800); }
@@ -2524,7 +2524,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   var SEL='#mv-stack,#mv-clrank,#mv-age,#mv-polar,.mapbox,#satbigMap,.fbox';
   var ITEM='svg,canvas,img,figure,.lc-chart';
   var CTRL='button,select,input,textarea,a,label,summary,[role=button],.zm';
-  var zf=1, pan={x:0,y:0}; var stack=[], saved=new Map(), anc=[], lock={x:0,y:0}, down=null, tm=0;
+  var zf=1, pan={x:0,y:0}; var stack=[], saved=new Map(), anc=[], lock={x:0,y:0}, down=null, tm=0, fwd=[];
   function setS(p,k,v){ if(v===''||v==null) p.style.removeProperty(k); else p.style.setProperty(k,v,'important'); }
   function putS(p,k,a){ if(!a[0]) p.style.removeProperty(k); else p.style.setProperty(k,a[0],a[1]); }
   function getS(p,k){ return [p.style.getPropertyValue(k),p.style.getPropertyPriority(k)]; }
@@ -2569,7 +2569,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     for(var n=p.parentElement;n&&n!==B;n=n.parentElement){ n.classList.add('fx-anc'); anc.push(n); }
     p.classList.add('fx-t'); H.classList.add('fx-on'); H.classList.toggle('mb-lfhide',!p.querySelector('.leaflet-control-zoom')&&!p.classList.contains('leaflet-container')); squarify(p); fit(p,animate); }
   function finishExit(){ show.l=null; H.classList.remove('mb-lfhide'); clearTimeout(tm); resetAll(); clearMarks(); H.classList.remove('fx-on'); }
-  function push(p){ if(!stack.length){ clearTimeout(tm); finishExit(); lock={x:scrollX,y:scrollY}; H.style.setProperty('--fxbg',bgFor(p)); }
+  function push(p,keep){ if(!keep) fwd.length=0; if(!stack.length){ clearTimeout(tm); finishExit(); lock={x:scrollX,y:scrollY}; H.style.setProperty('--fxbg',bgFor(p)); }
     stack.push(p); show(p,true); }
   function goBack(){
     if(!stack.length) return; stack.pop();
@@ -2579,6 +2579,7 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
     H.classList.remove('fx-on'); anc.forEach(function(n){ n.classList.remove('fx-anc'); }); anc=[];
     tm=setTimeout(finishExit,520); }
 
+  window.__fxStep=function(d){ if(d<0){ if(!stack.length) return false; fwd.push(stack[stack.length-1]); goBack(); return true; } if(!fwd.length) return false; push(fwd.pop(),true); return true; };   /* ARROWS */
   function drag(e){ return down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8*u; }
   function stopE(e){ e.preventDefault(); e.stopPropagation(); }
   var UNIT=SEL+','+ITEM;
@@ -2635,5 +2636,5 @@ html #mb-bar #mb-home svg{height:calc(var(--u,1)*14px);width:auto}
   /* NOFX: Escape no longer exits the enlarged card */
 })();
 </script>
-<style id="bar-s80">html body #mb-bar#mb-bar#mb-bar #mb-secs a svg.mbi{width:calc(var(--u,1)*20.8px)!important}html body #mb-bar#mb-bar#mb-bar #mb-home svg,html body #mb-bar#mb-bar#mb-bar #mb-dash svg{height:calc(var(--u,1)*16px)!important}html body #mb-bar#mb-bar#mb-bar #mb-menu svg,html body #mb-bar#mb-bar#mb-bar #mb-undo svg,html body #mb-bar#mb-bar#mb-bar #mb-print svg{height:calc(var(--u,1)*15.2px)!important}html body #mb-bar#mb-bar#mb-bar #mb-name{font-size:calc(var(--u,1)*6.4px)!important;font-weight:500!important;letter-spacing:.1em!important}html body #mb-bar#mb-bar#mb-bar #mb-name::before{width:calc(var(--u,1)*5.6px)!important;height:calc(var(--u,1)*5.6px)!important;font-size:calc(var(--u,1)*4.4px)!important;line-height:calc(var(--u,1)*5.6px)!important}html body #mb-bar#mb-bar#mb-bar #mb-menu svg,html body #mb-bar#mb-bar#mb-bar #mb-undo svg,html body #mb-bar#mb-bar#mb-bar #mb-print svg{height:calc(var(--u,1)*11px)!important}html body #mb-bar#mb-bar#mb-bar #mb-print,html body #mb-bar#mb-bar#mb-bar #mb-undo,html body #mb-bar#mb-bar#mb-bar #mb-menu{width:calc(var(--u,1)*24px)!important}</style></body>
+<style id="bar-s80">html body #mb-bar#mb-bar#mb-bar #mb-secs a svg.mbi{width:calc(var(--u,1)*20.8px)!important}html body #mb-bar#mb-bar#mb-bar #mb-home svg,html body #mb-bar#mb-bar#mb-bar #mb-dash svg{height:calc(var(--u,1)*16px)!important}html body #mb-bar#mb-bar#mb-bar #mb-menu svg,html body #mb-bar#mb-bar#mb-bar #mb-undo svg,html body #mb-bar#mb-bar#mb-bar #mb-print svg{height:calc(var(--u,1)*15.2px)!important}html body #mb-bar#mb-bar#mb-bar #mb-name{font-size:calc(var(--u,1)*6.4px)!important;font-weight:500!important;letter-spacing:.1em!important}html body #mb-bar#mb-bar#mb-bar #mb-name::before{width:calc(var(--u,1)*5.6px)!important;height:calc(var(--u,1)*5.6px)!important;font-size:calc(var(--u,1)*4.4px)!important;line-height:calc(var(--u,1)*5.6px)!important}html body #mb-bar#mb-bar#mb-bar #mb-menu svg,html body #mb-bar#mb-bar#mb-bar #mb-undo svg,html body #mb-bar#mb-bar#mb-bar #mb-print svg{height:calc(var(--u,1)*11px)!important}html body #mb-bar#mb-bar#mb-bar #mb-print,html body #mb-bar#mb-bar#mb-bar #mb-undo,html body #mb-bar#mb-bar#mb-bar #mb-menu{width:calc(var(--u,1)*24px)!important}html body #mb-bar#mb-bar#mb-bar #mb-undo{width:calc(var(--u,1)*44px)!important;gap:calc(var(--u,1)*4px)!important}html body #mb-bar#mb-bar#mb-bar #mb-undo{flex-direction:column!important;width:calc(var(--u,1)*30px)!important;gap:0!important}html body #mb-bar#mb-bar#mb-bar #mb-undo span{display:flex!important;align-items:center;justify-content:center;width:calc(var(--u,1)*30px);height:50%}html body #mb-bar#mb-bar#mb-bar #mb-undo svg{height:calc(var(--u,1)*14px)!important;width:auto!important}</style></body>
 </html>
