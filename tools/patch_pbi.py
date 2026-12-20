@@ -1,6 +1,6 @@
 import sys,re
 CSS='''<style id="q-pbi-css">
-#page-gis .q-glass{display:grid!important;place-items:center;background:linear-gradient(150deg,rgba(25,182,141,.30),rgba(11,110,91,.62) 60%,rgba(7,60,50,.78))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 40px -22px rgba(11,110,91,.55);border:0!important;text-align:center;color:#eafff8}
+#page-gis .q-glass{display:grid!important;place-items:center;background:linear-gradient(150deg,rgba(10,84,66,.62),rgba(4,44,37,.88) 55%,rgba(2,22,19,.96))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 40px -22px rgba(4,44,37,.7);border:0!important;text-align:center;color:#eafff8}
 #page-gis .q-glass b{display:block;font:300 30px/1.25 var(--en,system-ui);letter-spacing:.06em;white-space:nowrap;text-transform:none}
 #page-gis .q-glass small{display:block;margin-top:10px;font:300 15px/1.4 var(--en,system-ui);letter-spacing:.3em;opacity:.8}
 #page-gis .q-tags{margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;font:400 15px/1.6 var(--en,system-ui);color:#2e8a66}
