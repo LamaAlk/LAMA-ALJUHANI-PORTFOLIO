@@ -5,6 +5,7 @@ for f in Dashboard_RUH_H/v4.html chapters/Dashboard_MED_H.html chapters/Dashboar
 python3 ~/src/tools/patch_home.py ~/site/public/index.html ~/site/public/site.html ~/site2/public/index.html ~/site2/public/site.html
 python3 ~/src/tools/patch_dashicon.py ~/site/public/index.html ~/site/public/site.html ~/site2/public/index.html ~/site2/public/site.html
 python3 ~/src/tools/patch_fill.py ~/site/public/index.html ~/site/public/site.html ~/site2/public/index.html ~/site2/public/site.html
+python3 ~/src/tools/patch_pbi.py ~/site/public/index.html ~/site/public/site.html ~/site2/public/index.html ~/site2/public/site.html
 cd ~/site && firebase deploy --only hosting --project lama-alkalbi-portfolio 2>&1 | tail -3
 cd ~/site2 && firebase deploy --only hosting --project lama-portfolio-gis 2>&1 | tail -3
 echo ALLDONE
