@@ -7,8 +7,8 @@ CSS='''<style id="q-pbi-css">
 html[lang=ar] #page-gis .q-tags{font-family:var(--font)}
 </style>'''
 ROW='''  <article class="q-row" id="q-pbi">
-    <div class="q-card"><span class="q-img q-glass" dir="ltr"><span><b>Power BI + GIS</b><small>2023 · 2024</small></span></span></div>
-    <div class="q-txt"><i><span class="ds-en">My Work in Power BI + GIS Integration, 2023 &amp; 2024</span><span class="ds-ar">أعمالي في تكامل Power BI وGIS، 2023 و2024</span></i><p class="q-tags"><span class="ds-en">#IrrigationAndAfforestation #VehicleManagement #DashboardProjects</span><span class="ds-ar">#مشاريع_الري_والتشجير #إدارة_المركبات #مشاريع_الداشبورد</span></p></div>
+    <a class="q-card" href="chapters/powerbi-gis.html" target="_blank" rel="noopener" aria-label="Power BI + Esri GIS"><span class="q-img q-glass" dir="ltr"><span><b>Power BI + GIS</b><small>2022 · 2023</small></span></span></a>
+    <div class="q-txt"><a href="chapters/powerbi-gis.html" target="_blank" rel="noopener"><i><span class="ds-en">My Work in Power BI + Esri GIS Integration, 2022 &amp; 2023</span><span class="ds-ar">أعمالي في تكامل Power BI وEsri GIS، 2022 و2023</span></i></a><p class="q-tags"><span class="ds-en">#IrrigationAndAfforestation #VehicleManagement #DashboardProjects</span><span class="ds-ar">#مشاريع_الري_والتشجير #إدارة_المركبات #مشاريع_الداشبورد</span></p></div>
   </article>
 '''
 for f in sys.argv[1:]:
