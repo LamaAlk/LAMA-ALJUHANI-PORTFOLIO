@@ -914,6 +914,12 @@ html body section.web-dashboard{width:100vw!important;margin-inline:calc(50% - 5
 #page-gis .q-glass small{display:block;margin-top:10px;font:300 15px/1.4 var(--en,system-ui);letter-spacing:.3em;opacity:.8}
 #page-gis .q-tags{margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;font:400 15px/1.6 var(--en,system-ui);color:#2e8a66}
 html[lang=ar] #page-gis .q-tags{font-family:var(--font)}
+</style><style id="xg-css">
+#page-3d .xg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100vw;margin:var(--s-5,24px) calc(50% - 50vw) 0;padding:0;background:none;direction:ltr}
+#page-3d .xg i{display:block;position:relative;overflow:hidden;aspect-ratio:1/1;background:#f2f2f2;border:0;border-radius:0}
+#page-3d .xg i.big{grid-column:1 / span 2;grid-row:1 / span 2}
+#page-3d .xg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+#page-3d .xg i:hover img{transform:scale(1.03)}
 </style></head>
 <body>
 <main class="wrap">
@@ -1009,6 +1015,7 @@ html[lang=ar] #page-gis .q-tags{font-family:var(--font)}
    <span class="al-rd"><span class="ds-en">From the first arch to the finished print. Open the story.</span><span class="ds-ar">من القوس الأول إلى القطعة المطبوعة. افتحي القصة.</span></span>
    <span class="ds-chips"><span class="al-chip"><span class="ds-en">3D printing</span><span class="ds-ar">طباعة ثلاثية الأبعاد</span></span></span></span>
   </button>
+  <div class="xg" id="xg"><i class="big"><img src="projects/alula/gal-dallah.webp" alt="" loading="lazy" style="object-position:50% 38%"></i><i><img src="projects/alula/gal-mug.webp" alt="" loading="lazy" style="object-position:50% 45%"></i><i><img src="projects/alula/gal-case.webp" alt="" loading="lazy" style="object-position:50% 60%"></i><i><img src="projects/alula/gal-haramph.webp" alt="" loading="lazy" style="object-position:50% 50%"></i><i><img src="projects/alula/gal-sheet1.webp" alt="" loading="lazy" style="object-position:50% 12%"></i><i><img src="projects/alula/gal-sheet2.webp" alt="" loading="lazy" style="object-position:50% 22%"></i></div>
  </div>
 </div>
 <div class="al-story" id="al-story" data-story="alula" hidden>
